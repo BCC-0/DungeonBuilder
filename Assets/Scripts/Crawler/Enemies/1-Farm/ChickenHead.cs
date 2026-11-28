@@ -166,7 +166,7 @@ public class ChickenHead : EnemyHead
 
     private void TryAttack()
     {
-        if (this.Body != null && this.Body.StatusEffects.PreventsAttack)
+        if (this.Body != null && !this.Body.CanAttack)
         {
             this.nextAttackTime = Time.time + 0.5f;
             return;
@@ -221,6 +221,12 @@ public class ChickenHead : EnemyHead
         if (this.eggSpawnDelay > 0f)
         {
             yield return new WaitForSeconds(this.eggSpawnDelay);
+        }
+
+        // Fear or another effect can start while the attack winds up.
+        if (this.Body != null && !this.Body.CanAttack)
+        {
+            yield break;
         }
 
         // Fire only in the direction the head is looking.

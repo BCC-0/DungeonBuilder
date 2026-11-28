@@ -95,6 +95,7 @@ public abstract class EnemyBody : StatusEffectEntity, IDamageable
     private int currentHealth;
     private float damageMultiplier = 1f;
     private CrawlerPlayerData player;
+    private Transform threat;
     private Direction direction = Direction.Down;
     private Direction visibleDirection = Direction.Down;
     private bool directionSwitchPending;
@@ -161,6 +162,23 @@ public abstract class EnemyBody : StatusEffectEntity, IDamageable
     public bool CanReceiveKnockback => this.canReceiveKnockback;
 
     /// <summary>
+    /// Gets a value indicating whether this enemy may attack. It may not while
+    /// an effect prevents attacks or makes it run away.
+    /// </summary>
+    public bool CanAttack =>
+        this.StatusEffects == null ||
+        (!this.StatusEffects.PreventsAttack &&
+         !this.StatusEffects.FleesFromAttacker);
+
+    /// <summary>
+    /// Gets a value indicating whether this enemy may walk. An effect can
+    /// stop the movement without preventing anything else.
+    /// </summary>
+    public bool CanMove =>
+        this.StatusEffects == null ||
+        !this.StatusEffects.PreventsMovement;
+
+    /// <summary>
     /// Gets the transform the enemy should react to. Usually the player, or
     /// null when there is no player. Status effects can move it to another
     /// position, so every enemy reacts to fear and confusion without extra
@@ -188,14 +206,21 @@ public abstract class EnemyBody : StatusEffectEntity, IDamageable
 
             if (this.StatusEffects.FleesFromAttacker)
             {
-                Vector2 awayFromPlayer = this.Origin - (Vector2)targetPosition;
+                Vector2 threatPosition = this.threat != null
+                    ? (Vector2)this.threat.position
+                    : (Vector2)targetPosition;
 
-                if (awayFromPlayer.sqrMagnitude < 0.01f)
+                Vector2 awayFromThreat = this.Origin - threatPosition;
+
+                if (awayFromThreat.sqrMagnitude < 0.01f)
                 {
-                    awayFromPlayer = Vector2.right;
+                    awayFromThreat = Vector2.right;
                 }
 
-                targetPosition += (Vector3)(awayFromPlayer.normalized * radius);
+                // Keep running from the threat instead of walking to a point
+                // next to it, which would move this enemy towards it again.
+                targetPosition = this.Origin + (awayFromThreat.normalized *
+                    (this.DetectionRange * 0.9f));
             }
 
             if (this.StatusEffects.ConfusesMovement)
@@ -242,7 +267,7 @@ public abstract class EnemyBody : StatusEffectEntity, IDamageable
                 : this.Origin;
 
             return Vector2.Distance(position, (Vector2)playerTransform.position)
-                <= this.detectionRange;
+                <= this.DetectionRange;
         }
     }
 
@@ -360,6 +385,8 @@ public abstract class EnemyBody : StatusEffectEntity, IDamageable
     /// <param name="damage">The damage to apply.</param>
     public void TakeDamage(DamageInfo damage)
     {
+        this.RememberAttacker(damage);
+
         this.OnDamageReceived(ref damage);
 
         if (this.head != null)
@@ -679,6 +706,19 @@ public abstract class EnemyBody : StatusEffectEntity, IDamageable
         if (this.redirectedPlayerTarget != null)
         {
             Destroy(this.redirectedPlayerTarget.gameObject);
+        }
+    }
+
+    /// <summary>
+    /// Remembers where the damage came from, so fear can run away from the
+    /// entity that hit this enemy instead of from the player.
+    /// </summary>
+    /// <param name="damage">The damage this enemy just received.</param>
+    private void RememberAttacker(DamageInfo damage)
+    {
+        if (damage.Source is Component source)
+        {
+            this.threat = source.transform;
         }
     }
 

@@ -17,12 +17,21 @@ MonoBehaviour:
   icon: {fileID: 4881765634506382346, guid: 54e7714a8fddc8e4796f2dfcd96b1de9, type: 3}
   duration: 5
   maxStacks: 1
+  maxLevel: 5
+  levelValues:
+  - stat: 1
+    values:
+    - 0.8
+    - 0.6
+    - 0.4
+    - 0.2
+    - 0
   damageDealtMultiplier: 1
-  damageTakenMultiplier: 1.5
+  damageTakenMultiplier: 1
   attackSpeedMultiplier: 1
   moveSpeedMultiplier: 1
   visionMultiplier: 1
-  damagePerSecond: 1
+  damagePerSecond: 0
   preventsMovement: 0
   preventsAttack: 0
   preventsItemUse: 0

@@ -54,6 +54,12 @@ public class ChickenBody : EnemyBody
     /// </summary>
     protected override void UpdateMovement()
     {
+        if (!this.CanMove)
+        {
+            this.StandStill();
+            return;
+        }
+
         Transform playerTransform = this.PlayerTransform;
 
         if (playerTransform == null || this.Rb == null)
@@ -98,7 +104,26 @@ public class ChickenBody : EnemyBody
     /// </summary>
     protected override void UpdateWander()
     {
+        if (!this.CanMove)
+        {
+            this.StandStill();
+            return;
+        }
+
         this.MoveRandomly();
+    }
+
+    /// <summary>
+    /// Stops the body and shows the idle animation, which is what happens
+    /// while a status effect prevents movement.
+    /// </summary>
+    private void StandStill()
+    {
+        this.movement = Vector2.zero;
+        this.randomWalkTimer = 0f;
+        this.IsMoving = false;
+        this.ApplyMovement();
+        this.UpdateAnimation();
     }
 
     /// <summary>

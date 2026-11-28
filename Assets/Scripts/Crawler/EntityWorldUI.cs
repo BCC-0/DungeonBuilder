@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -7,6 +8,8 @@ using UnityEngine.UI;
 /// </summary>
 public class EntityWorldUI
 {
+    private const float DefaultStatusIconFadeDuration = 0.15f;
+
     private readonly RectTransform uiTransform;
     private readonly Camera worldCamera;
     private readonly Canvas canvas;
@@ -14,12 +17,15 @@ public class EntityWorldUI
     private readonly SpriteFontText nameText;
     private readonly Slider healthSlider;
     private readonly bool showVitals;
+    private readonly List<GameObject> statusIconObjects = new List<GameObject>();
     private readonly List<Image> statusIcons = new List<Image>();
+    private readonly List<Image> statusBadges = new List<Image>();
 
     private readonly Vector3 offset;
 
     private Transform statusContainer;
     private GameObject statusIconTemplate;
+    private StatusEffectLevelIcons levelIcons;
 
     private string displayName;
     private float? currentHealth;
@@ -58,6 +64,8 @@ public class EntityWorldUI
             parent != null ? parent : canvas.transform);
 
         this.uiTransform = instance.GetComponent<RectTransform>();
+        this.levelIcons = instance
+            .GetComponentInChildren<StatusEffectLevelIcons>(true);
 
         Transform statusRoot = instance.transform.Find("StatusEffects");
 
@@ -96,11 +104,21 @@ public class EntityWorldUI
     /// </summary>
     private bool HasContent =>
         this.statusEffectCount > 0 ||
+        this.HasVisibleStatusIcons() ||
         (this.showVitals &&
             (!string.IsNullOrEmpty(this.displayName) ||
              (this.currentHealth.HasValue &&
               this.maxHealth.HasValue &&
               this.maxHealth.Value > 0)));
+
+    /// <summary>
+    /// Gets how long the status icons and level badges take to fade in and
+    /// out, in seconds, from the prefab when it has the settings for it.
+    /// </summary>
+    private float StatusIconFadeDuration =>
+        this.levelIcons != null
+            ? this.levelIcons.FadeDuration
+            : DefaultStatusIconFadeDuration;
 
     /// <summary>
     /// Enables or disables all entity world UI instances.
@@ -186,18 +204,14 @@ public class EntityWorldUI
     }
 
     /// <summary>
-    /// Shows an icon for every active status effect.
+    /// Shows an icon for every active status effect, with the level of the
+    /// effect in front of it when the effect is above its first level.
     /// </summary>
     /// <param name="effects">The active effects, in display order.</param>
-    public void SetStatusEffects(IReadOnlyList<StatusEffectDefinition> effects)
+    public void SetStatusEffects(IReadOnlyList<StatusEffectInstance> effects)
     {
         int count = effects != null ? effects.Count : 0;
         this.statusEffectCount = count;
-
-        if (this.statusContainer != null)
-        {
-            this.statusContainer.gameObject.SetActive(count > 0);
-        }
 
         if (this.statusContainer == null || this.statusIconTemplate == null)
         {
@@ -205,33 +219,40 @@ public class EntityWorldUI
             return;
         }
 
-        while (this.statusIcons.Count < count)
+        while (this.statusIconObjects.Count < count)
         {
-            GameObject iconObject = Object.Instantiate(
-                this.statusIconTemplate,
-                this.statusContainer);
-
-            iconObject.name = "StatusIcon" + this.statusIcons.Count;
-            this.statusIcons.Add(iconObject.GetComponent<Image>());
+            this.CreateStatusIcon();
         }
 
-        for (int i = 0; i < this.statusIcons.Count; i++)
+        for (int i = 0; i < this.statusIconObjects.Count; i++)
         {
+            bool visible = i < count;
+            GameObject iconObject = this.statusIconObjects[i];
             Image icon = this.statusIcons[i];
+            Image badge = this.statusBadges[i];
 
-            if (icon == null)
+            if (!visible)
             {
+                FadeOut(iconObject, icon, this.StatusIconFadeDuration);
+                FadeOut(
+                    badge != null ? badge.gameObject : null,
+                    badge,
+                    this.StatusIconFadeDuration);
+
                 continue;
             }
 
-            bool visible = i < count;
-            icon.gameObject.SetActive(visible);
+            StatusEffectInstance instance = effects[i];
+            StatusEffectDefinition definition = instance.Definition;
 
-            if (visible)
+            if (icon != null)
             {
-                StatusEffectDefinition definition = effects[i];
                 icon.sprite = definition != null ? definition.Icon : null;
             }
+
+            FadeIn(iconObject, icon, this.StatusIconFadeDuration);
+
+            this.UpdateStatusBadge(badge, definition, instance.Level);
         }
 
         this.UpdateVisibility();
@@ -303,6 +324,24 @@ public class EntityWorldUI
         }
     }
 
+    /// <summary>
+    /// Gets a value indicating whether a status icon is still on screen,
+    /// which is the case while the last icons fade out.
+    /// </summary>
+    /// <returns>True when at least one icon is visible.</returns>
+    private bool HasVisibleStatusIcons()
+    {
+        for (int i = 0; i < this.statusIconObjects.Count; i++)
+        {
+            if (this.statusIconObjects[i].activeSelf)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     private void UpdateVisibility()
     {
         if (this.uiTransform == null)
@@ -312,5 +351,149 @@ public class EntityWorldUI
 
         this.uiTransform.gameObject.SetActive(
             IsEnabled && this.HasContent && !this.isBehindCamera);
+    }
+
+    /// <summary>
+    /// Fades an icon in and turns its object on. An icon that is already
+    /// fully visible is left alone, so repeated calls do not restart the fade.
+    /// </summary>
+    /// <param name="target">The object that holds the icon.</param>
+    /// <param name="image">The image to fade, or null for none.</param>
+    /// <param name="duration">The fade duration in seconds.</param>
+    private static void FadeIn(GameObject target, Image image, float duration)
+    {
+        if (target == null)
+        {
+            return;
+        }
+
+        bool wasVisible = target.activeInHierarchy;
+
+        if (image == null)
+        {
+            target.SetActive(true);
+            return;
+        }
+
+        if (wasVisible &&
+            !DOTween.IsTweening(image, true) &&
+            image.color.a >= 1f)
+        {
+            return;
+        }
+
+        image.DOKill();
+        target.SetActive(true);
+
+        if (!wasVisible)
+        {
+            Color color = image.color;
+            color.a = 0f;
+            image.color = color;
+        }
+
+        image.DOFade(1f, duration);
+    }
+
+    /// <summary>
+    /// Fades an icon out and turns its object off when the fade is done.
+    /// </summary>
+    /// <param name="target">The object that holds the icon.</param>
+    /// <param name="image">The image to fade, or null for none.</param>
+    /// <param name="duration">The fade duration in seconds.</param>
+    private static void FadeOut(GameObject target, Image image, float duration)
+    {
+        if (target == null)
+        {
+            return;
+        }
+
+        if (image == null ||
+            !target.activeSelf)
+        {
+            target.SetActive(false);
+            return;
+        }
+
+        if (!DOTween.IsTweening(image, true) &&
+            image.color.a <= 0f)
+        {
+            target.SetActive(false);
+            return;
+        }
+
+        image.DOKill();
+        image.DOFade(0f, duration).OnComplete(() => target.SetActive(false));
+    }
+
+    /// <summary>
+    /// Clones the icon template and remembers its icon and level badge.
+    /// </summary>
+    private void CreateStatusIcon()
+    {
+        GameObject iconObject = Object.Instantiate(
+            this.statusIconTemplate,
+            this.statusContainer);
+
+        iconObject.name = "StatusIcon" + this.statusIconObjects.Count;
+
+        Transform iconTransform = iconObject.transform.Find("Icon");
+        Transform badgeTransform = iconObject.transform.Find("LevelBadge");
+        Image badge = badgeTransform != null
+            ? badgeTransform.GetComponent<Image>()
+            : null;
+
+        // A new badge starts hidden, so it fades in together with its icon.
+        if (badge != null)
+        {
+            Color color = badge.color;
+            color.a = 0f;
+            badge.color = color;
+            badge.gameObject.SetActive(false);
+        }
+
+        this.statusIconObjects.Add(iconObject);
+        this.statusIcons.Add(iconTransform != null
+            ? iconTransform.GetComponent<Image>()
+            : iconObject.GetComponent<Image>());
+        this.statusBadges.Add(badge);
+    }
+
+    /// <summary>
+    /// Shows the sprite of the level in front of the icon of an effect. Level
+    /// one hides the badge, because the weakest level is the normal state.
+    /// </summary>
+    /// <param name="badge">The badge of the icon, or null when there is none.</param>
+    /// <param name="definition">The effect the icon stands for.</param>
+    /// <param name="level">The level the effect runs at.</param>
+    private void UpdateStatusBadge(
+        Image badge,
+        StatusEffectDefinition definition,
+        int level)
+    {
+        if (badge == null)
+        {
+            return;
+        }
+
+        Sprite sprite = null;
+
+        if (definition != null &&
+            definition.LevelCount > 1 &&
+            level > 1 &&
+            this.levelIcons != null)
+        {
+            sprite = this.levelIcons.GetIcon(level);
+        }
+
+        if (sprite != null)
+        {
+            badge.sprite = sprite;
+            FadeIn(badge.gameObject, badge, this.StatusIconFadeDuration);
+        }
+        else
+        {
+            FadeOut(badge.gameObject, badge, this.StatusIconFadeDuration);
+        }
     }
 }

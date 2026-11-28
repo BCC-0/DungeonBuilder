@@ -353,6 +353,10 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
         this.inventoryTween?.Kill();
         this.inventoryTween = null;
 
+        // The close sequence re-enables the world UI in its completion
+        // callback. Killing it here would leave every world UI hidden.
+        EntityWorldUI.SetGlobalEnabled(true);
+
         this.playerData.HideInventory();
         this.inventoryTransitioning = false;
 
@@ -724,6 +728,11 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
         this.deathCanvasGroup.interactable = false;
         this.deathCanvasGroup.blocksRaycasts = false;
         this.deathCanvasGroup.gameObject.SetActive(false);
+
+        // The world UI is switched off while the inventory is open and can
+        // stay off when a playtest ends during that transition, so every
+        // playtest starts with it enabled again.
+        EntityWorldUI.SetGlobalEnabled(true);
 
         this.CreateStatusEffectUI();
     }

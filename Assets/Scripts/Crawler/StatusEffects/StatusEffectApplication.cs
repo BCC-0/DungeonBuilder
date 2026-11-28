@@ -14,8 +14,13 @@ public struct StatusEffectApplication
 
     [SerializeField]
     [Min(0f)]
-    [Tooltip("Overrides the duration of the effect. Zero uses the duration of the definition.")]
+    [Tooltip("The duration in seconds. Zero lasts until the effect is removed.")]
     private float duration;
+
+    [SerializeField]
+    [Min(1)]
+    [Tooltip("The level the effect is applied at. One is the weakest level.")]
+    private int level;
 
     /// <summary>
     /// Gets the effect this application applies.
@@ -23,7 +28,12 @@ public struct StatusEffectApplication
     public StatusEffectDefinition Definition => this.definition;
 
     /// <summary>
-    /// Gets the duration in seconds, or zero to use the duration of the definition.
+    /// Gets the duration in seconds. Zero lasts until the effect is removed.
     /// </summary>
     public float Duration => this.duration;
+
+    /// <summary>
+    /// Gets the level the effect is applied at, starting at one.
+    /// </summary>
+    public int Level => Mathf.Max(1, this.level);
 }

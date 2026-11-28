@@ -35,11 +35,16 @@ public abstract class StatusEffectEntity : HurtFlashEntity
     /// </summary>
     /// <param name="definition">The effect to apply.</param>
     /// <param name="duration">
-    /// The duration in seconds, or zero to use the duration of the definition.
+    /// The duration in seconds. Zero lasts until the effect is removed; leave
+    /// it out to use the duration of the definition.
     /// </param>
-    public void ApplyStatusEffect(StatusEffectDefinition definition, float duration = 0f)
+    /// <param name="level">The level the effect is applied at, starting at one.</param>
+    public void ApplyStatusEffect(
+        StatusEffectDefinition definition,
+        float? duration = null,
+        int level = 1)
     {
-        this.statusEffects?.Apply(definition, duration);
+        this.statusEffects?.Apply(definition, duration, level);
     }
 
     /// <summary>

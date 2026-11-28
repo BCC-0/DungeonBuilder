@@ -72,6 +72,15 @@ public class CameraController : MonoBehaviour
     }
 
     /// <summary>
+    /// Gets the world position in the middle of the screen, which is what the
+    /// position field shows and sets.
+    /// </summary>
+    private Vector3 ViewCenter =>
+        this.cam != null
+            ? this.cam.ViewportToWorldPoint(new Vector3(0.5f, 0.5f, 0f))
+            : this.transform.position;
+
+    /// <summary>
     /// Called by the Pan action in the InputAction map.
     /// Calculates delta based on currentPointerPosition and moves by it.
     /// </summary>
@@ -272,8 +281,8 @@ public class CameraController : MonoBehaviour
     }
 
     /// <summary>
-    /// Shows where the camera is in the world as whole numbers, using the same
-    /// numbers the editor uses for entities and tiles.
+    /// Shows the middle of the view in the world as whole numbers, using the
+    /// same numbers the editor uses for entities and tiles.
     /// </summary>
     private void UpdatePositionText()
     {
@@ -292,7 +301,7 @@ public class CameraController : MonoBehaviour
             return;
         }
 
-        Vector3 position = this.transform.position;
+        Vector3 position = this.ViewCenter;
         int x = Mathf.FloorToInt(position.x);
         int y = Mathf.FloorToInt(position.y);
 
@@ -361,10 +370,12 @@ public class CameraController : MonoBehaviour
             this.navigationTween.Kill();
         }
 
-        this.transform.position = new Vector3(
-            gridPosition.x,
-            gridPosition.y,
-            this.transform.position.z);
+        Vector3 center = this.ViewCenter;
+
+        this.transform.position += new Vector3(
+            gridPosition.x - center.x,
+            gridPosition.y - center.y,
+            0f);
 
         // Rewrite the field in the standard format, e.g. after "3, 4".
         this.shownPositionX = int.MinValue;

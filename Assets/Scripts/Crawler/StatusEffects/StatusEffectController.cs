@@ -66,32 +66,64 @@ public class StatusEffectController : MonoBehaviour
     /// <summary>
     /// Gets the combined multiplier on the damage the entity deals.
     /// </summary>
-    public float DamageDealtMultiplier => this.Multiply(effect => effect.DamageDealtMultiplier);
+    public float DamageDealtMultiplier =>
+        this.Multiply(instance => instance.Definition.GetValue(
+            StatusEffectStat.DamageDealtMultiplier,
+            instance.Level));
 
     /// <summary>
     /// Gets the combined multiplier on the damage the entity takes.
     /// </summary>
-    public float DamageTakenMultiplier => this.Multiply(effect => effect.DamageTakenMultiplier);
+    public float DamageTakenMultiplier =>
+        this.Multiply(instance => instance.Definition.GetValue(
+            StatusEffectStat.DamageTakenMultiplier,
+            instance.Level));
 
     /// <summary>
     /// Gets the combined multiplier on the time between the attacks of the entity.
     /// </summary>
-    public float AttackSpeedMultiplier => this.Multiply(effect => effect.AttackSpeedMultiplier);
+    public float AttackSpeedMultiplier =>
+        this.Multiply(instance => instance.Definition.GetValue(
+            StatusEffectStat.AttackSpeedMultiplier,
+            instance.Level));
 
     /// <summary>
     /// Gets the combined multiplier on the movement speed of the entity.
     /// </summary>
-    public float MoveSpeedMultiplier => this.Multiply(effect => effect.MoveSpeedMultiplier);
+    public float MoveSpeedMultiplier =>
+        this.Multiply(instance => instance.Definition.GetValue(
+            StatusEffectStat.MoveSpeedMultiplier,
+            instance.Level));
 
     /// <summary>
     /// Gets the combined multiplier on the detection range of the entity.
     /// </summary>
-    public float VisionMultiplier => this.Multiply(effect => effect.VisionMultiplier);
+    public float VisionMultiplier =>
+        this.Multiply(instance => instance.Definition.GetValue(
+            StatusEffectStat.VisionMultiplier,
+            instance.Level));
 
     /// <summary>
-    /// Gets the combined fraction of the damage taken that is dealt back to the attacker.
+    /// Gets the combined fraction of the damage taken that is dealt back to the
+    /// attacker. The fractions add up, because an effect that does not
+    /// reflect anything must not cancel the effects that do.
     /// </summary>
-    public float DamageReflection => this.Multiply(effect => effect.DamageReflection);
+    public float DamageReflection
+    {
+        get
+        {
+            float reflection = 0f;
+
+            foreach (StatusEffectInstance instance in this.activeEffects)
+            {
+                reflection += instance.Definition.GetValue(
+                    StatusEffectStat.DamageReflection,
+                    instance.Level);
+            }
+
+            return Mathf.Clamp01(reflection);
+        }
+    }
 
     /// <summary>
     /// Links this controller to the entity that owns it.
@@ -108,25 +140,33 @@ public class StatusEffectController : MonoBehaviour
     /// </summary>
     /// <param name="definition">The effect to apply.</param>
     /// <param name="duration">
-    /// The duration in seconds, or zero to use the duration of the definition.
+    /// The duration in seconds. Zero lasts until the effect is removed; leave
+    /// it out to use the duration of the definition.
     /// </param>
-    public void Apply(StatusEffectDefinition definition, float duration = 0f)
+    /// <param name="level">The level to apply the effect at, starting at one.</param>
+    public void Apply(
+        StatusEffectDefinition definition,
+        float? duration = null,
+        int level = 1)
     {
         if (definition == null)
         {
             return;
         }
 
-        float effectDuration = duration > 0f ? duration : definition.Duration;
+        float effectDuration = duration ?? definition.Duration;
         StatusEffectInstance instance = this.Find(definition);
 
         if (instance == null)
         {
-            this.activeEffects.Add(new StatusEffectInstance(definition, effectDuration));
+            this.activeEffects.Add(new StatusEffectInstance(
+                definition,
+                effectDuration,
+                level));
         }
         else
         {
-            instance.Refresh(effectDuration);
+            instance.Refresh(effectDuration, level);
         }
 
         this.revision++;
@@ -145,7 +185,10 @@ public class StatusEffectController : MonoBehaviour
 
         foreach (StatusEffectApplication application in applications)
         {
-            this.Apply(application.Definition, application.Duration);
+            this.Apply(
+                application.Definition,
+                application.Duration,
+                application.Level);
         }
     }
 
@@ -185,8 +228,9 @@ public class StatusEffectController : MonoBehaviour
                 continue;
             }
 
-            this.pendingDamage +=
-                instance.Definition.DamagePerSecond * instance.Stacks * deltaTime;
+            this.pendingDamage += instance.Definition.GetValue(
+                StatusEffectStat.DamagePerSecond,
+                instance.Level) * instance.Stacks * deltaTime;
         }
 
         // Damage is dealt in whole points, so damage over time that deals a
@@ -212,15 +256,7 @@ public class StatusEffectController : MonoBehaviour
 
         this.pushedRevision = this.revision;
 
-        List<StatusEffectDefinition> definitions =
-            new List<StatusEffectDefinition>(this.activeEffects.Count);
-
-        foreach (StatusEffectInstance instance in this.activeEffects)
-        {
-            definitions.Add(instance.Definition);
-        }
-
-        worldUI.SetStatusEffects(definitions);
+        worldUI.SetStatusEffects(this.activeEffects);
     }
 
     private StatusEffectInstance Find(StatusEffectDefinition definition)
@@ -236,13 +272,13 @@ public class StatusEffectController : MonoBehaviour
         return null;
     }
 
-    private float Multiply(Func<StatusEffectDefinition, float> selector)
+    private float Multiply(Func<StatusEffectInstance, float> selector)
     {
         float result = 1f;
 
         foreach (StatusEffectInstance instance in this.activeEffects)
         {
-            result *= selector(instance.Definition);
+            result *= selector(instance);
         }
 
         return result;

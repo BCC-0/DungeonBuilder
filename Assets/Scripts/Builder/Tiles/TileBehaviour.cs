@@ -11,7 +11,8 @@ public abstract class TileBehaviour : MonoBehaviour
     /// <param name="player">The player that interacts with this tile.</param>
     public virtual void OnInteract(CrawlerPlayerHandler player)
     {
-        Debug.Log($"Interacted with tile at {this.transform.position}");
+        Debug.Log(
+            $"Interacted with tile at {GridPositionText.Format(this.transform.position)}");
     }
 
     /// <summary>

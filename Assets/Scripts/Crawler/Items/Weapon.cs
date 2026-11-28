@@ -71,7 +71,7 @@ public abstract class Weapon : EquippableItem
             direction,
             Team.Player,
             true,
-            this,
+            playerHandler != null ? (object)playerHandler : this,
             this.knockbackForce,
             this.onHitEffects);
     }

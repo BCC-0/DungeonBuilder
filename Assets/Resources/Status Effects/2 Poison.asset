@@ -13,16 +13,25 @@ MonoBehaviour:
   m_Name: 2 Poison
   m_EditorClassIdentifier: Assembly-CSharp::StatusEffectDefinition
   effectName: Poison
-  description: Deals damage every second
+  description: Deals damage over time.
   icon: {fileID: 8710517020915638290, guid: 54e7714a8fddc8e4796f2dfcd96b1de9, type: 3}
   duration: 8
   maxStacks: 1
+  maxLevel: 5
+  levelValues:
+  - stat: 5
+    values:
+    - 0.33
+    - 0.67
+    - 1
+    - 1.5
+    - 2
   damageDealtMultiplier: 1
   damageTakenMultiplier: 1
   attackSpeedMultiplier: 1
   moveSpeedMultiplier: 1
   visionMultiplier: 1
-  damagePerSecond: 1
+  damagePerSecond: 0
   preventsMovement: 0
   preventsAttack: 0
   preventsItemUse: 0

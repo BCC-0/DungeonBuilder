@@ -31,6 +31,16 @@ public class StatusEffectDefinition : ScriptableObject
     [Tooltip("How often the effect can stack. One means a new application only refreshes it.")]
     private int maxStacks = 1;
 
+    [Header("Levels")]
+    [SerializeField]
+    [Min(1)]
+    [Tooltip("The amount of levels this effect has. One means the levels change nothing.")]
+    private int maxLevel = 1;
+
+    [SerializeField]
+    [Tooltip("The stats that change per level. A stat that is not listed keeps its normal value on every level.")]
+    private StatusEffectLevelValues[] levelValues;
+
     [Header("Stat Multipliers")]
     [SerializeField]
     [Min(0f)]
@@ -61,7 +71,7 @@ public class StatusEffectDefinition : ScriptableObject
     [SerializeField]
     [Min(0f)]
     [Tooltip("Damage per second while the effect is active. Scales with the amount of stacks.")]
-    private float damagePerSecond;
+    private float damagePerSecond = 0;
 
     [Header("Restrictions")]
     [SerializeField]
@@ -115,6 +125,35 @@ public class StatusEffectDefinition : ScriptableObject
     /// Gets how often the effect can stack.
     /// </summary>
     public int MaxStacks => this.maxStacks;
+
+    /// <summary>
+    /// Gets the amount of levels this effect has.
+    /// </summary>
+    public int LevelCount => Mathf.Max(1, this.maxLevel);
+
+    /// <summary>
+    /// Gets the value of a stat at the given level.
+    /// </summary>
+    /// <param name="stat">The stat to read.</param>
+    /// <param name="level">The level of the effect, starting at one.</param>
+    /// <returns>The value of the stat at that level.</returns>
+    public float GetValue(StatusEffectStat stat, int level)
+    {
+        int clampedLevel = Mathf.Clamp(level, 1, this.LevelCount);
+
+        if (this.levelValues != null)
+        {
+            foreach (StatusEffectLevelValues entry in this.levelValues)
+            {
+                if (entry != null && entry.Stat == stat)
+                {
+                    return entry.GetValue(clampedLevel);
+                }
+            }
+        }
+
+        return this.GetBaseValue(stat);
+    }
 
     /// <summary>
     /// Gets the multiplier on the damage the entity deals.
@@ -181,4 +220,39 @@ public class StatusEffectDefinition : ScriptableObject
     /// Gets the fraction of the damage taken that is dealt back to the attacker.
     /// </summary>
     public float DamageReflection => this.damageReflection;
+
+    /// <summary>
+    /// Gets the value of a stat when it is not listed in the level table.
+    /// </summary>
+    /// <param name="stat">The stat to read.</param>
+    /// <returns>The normal value of the stat.</returns>
+    private float GetBaseValue(StatusEffectStat stat)
+    {
+        switch (stat)
+        {
+            case StatusEffectStat.DamageDealtMultiplier:
+                return this.damageDealtMultiplier;
+
+            case StatusEffectStat.DamageTakenMultiplier:
+                return this.damageTakenMultiplier;
+
+            case StatusEffectStat.AttackSpeedMultiplier:
+                return this.attackSpeedMultiplier;
+
+            case StatusEffectStat.MoveSpeedMultiplier:
+                return this.moveSpeedMultiplier;
+
+            case StatusEffectStat.VisionMultiplier:
+                return this.visionMultiplier;
+
+            case StatusEffectStat.DamagePerSecond:
+                return this.damagePerSecond;
+
+            case StatusEffectStat.DamageReflection:
+                return this.damageReflection;
+
+            default:
+                return 1f;
+        }
+    }
 }

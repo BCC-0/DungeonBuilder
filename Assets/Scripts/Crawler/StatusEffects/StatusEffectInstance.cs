@@ -14,12 +14,17 @@ public class StatusEffectInstance
     /// </summary>
     /// <param name="definition">The effect this instance runs.</param>
     /// <param name="duration">The duration in seconds. Zero lasts until it is removed.</param>
-    public StatusEffectInstance(StatusEffectDefinition definition, float duration)
+    /// <param name="level">The level the effect runs at, starting at one.</param>
+    public StatusEffectInstance(
+        StatusEffectDefinition definition,
+        float duration,
+        int level)
     {
         this.Definition = definition;
         this.duration = Mathf.Max(0f, duration);
         this.remainingTime = this.duration;
         this.Stacks = 1;
+        this.Level = this.ClampLevel(level);
     }
 
     /// <summary>
@@ -31,6 +36,11 @@ public class StatusEffectInstance
     /// Gets how many times the effect is stacked.
     /// </summary>
     public int Stacks { get; private set; }
+
+    /// <summary>
+    /// Gets the level this instance runs at.
+    /// </summary>
+    public int Level { get; private set; }
 
     /// <summary>
     /// Gets a value indicating whether this instance has run out.
@@ -55,12 +65,24 @@ public class StatusEffectInstance
     /// Restarts the timer and adds a stack, up to the maximum of the definition.
     /// </summary>
     /// <param name="newDuration">The duration to restart with, in seconds.</param>
-    public void Refresh(float newDuration)
+    /// <param name="level">The level of the new application.</param>
+    public void Refresh(float newDuration, int level)
     {
         this.duration = Mathf.Max(0f, newDuration);
         this.remainingTime = this.duration;
+        this.Level = Mathf.Max(this.Level, this.ClampLevel(level));
 
         int maxStacks = Mathf.Max(1, this.Definition.MaxStacks);
         this.Stacks = Mathf.Min(this.Stacks + 1, maxStacks);
+    }
+
+    /// <summary>
+    /// Keeps a level inside the range the definition supports.
+    /// </summary>
+    /// <param name="level">The level to clamp.</param>
+    /// <returns>The clamped level.</returns>
+    private int ClampLevel(int level)
+    {
+        return Mathf.Clamp(level, 1, this.Definition.LevelCount);
     }
 }
