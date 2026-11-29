@@ -48,6 +48,25 @@ public class StatusEffectInstance
     public bool IsExpired => this.duration > 0f && this.remainingTime <= 0f;
 
     /// <summary>
+    /// Gets the duration this instance was applied with, in seconds. Zero
+    /// lasts until the effect is removed.
+    /// </summary>
+    public float Duration => this.duration;
+
+    /// <summary>
+    /// Gets the time left before the effect runs out, in seconds, or zero
+    /// when it lasts forever.
+    /// </summary>
+    public float RemainingDuration => this.duration > 0f
+        ? Mathf.Max(0f, this.remainingTime)
+        : 0f;
+
+    /// <summary>
+    /// Gets a value indicating whether this effect lasts until it is removed.
+    /// </summary>
+    public bool LastsForever => this.duration <= 0f;
+
+    /// <summary>
     /// Advances the timer of this instance.
     /// </summary>
     /// <param name="deltaTime">The time that passed in seconds.</param>

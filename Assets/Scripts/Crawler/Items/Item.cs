@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Reflection;
 using System.Text;
@@ -240,6 +241,13 @@ public abstract class Item : ScriptableObject
         {
             writer.Write((string)value ?? string.Empty);
         }
+        else if (type.IsEnum)
+        {
+            writer.Write(
+                Convert.ToInt32(
+                    value,
+                    CultureInfo.InvariantCulture));
+        }
         else
         {
             Debug.LogError($"Unsupported RuntimeEditable type: {type}");
@@ -249,6 +257,14 @@ public abstract class Item : ScriptableObject
     private object ReadFieldValue(BinaryReader reader, Type type)
     {
         // Always read something to keep the stream aligned, even if the field no longer exists.
+        if (type != null &&
+            type.IsEnum)
+        {
+            return Enum.ToObject(
+                type,
+                reader.ReadInt32());
+        }
+
         if (type == typeof(float) || type == null)
         {
             return reader.ReadSingle();

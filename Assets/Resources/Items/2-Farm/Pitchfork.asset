@@ -26,8 +26,5 @@ MonoBehaviour:
   useRight: {fileID: 7400000, guid: 92574eebc4f30e3478fe010d944bf225, type: 2}
   baseDamage: 5
   knockbackForce: 5
-  onHitEffects:
-  - definition: {fileID: 11400000, guid: 3ff688725015c284badc83b58d9db436, type: 2}
-    duration: 0
-    level: 1
+  onHitEffects: []
   activeDuration: 0.5

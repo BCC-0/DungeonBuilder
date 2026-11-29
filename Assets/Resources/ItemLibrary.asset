@@ -14,3 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemLibrary
   items:
   - {fileID: 11400000, guid: eabeda5558a30924aad7399ccaec1ac6, type: 2}
+  - {fileID: 11400000, guid: 7e676ff7094d87c4ea7becb4b13698db, type: 2}

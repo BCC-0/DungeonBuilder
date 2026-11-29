@@ -18,9 +18,24 @@ public struct StatusEffectApplication
     private float duration;
 
     [SerializeField]
-    [Min(1)]
-    [Tooltip("The level the effect is applied at. One is the weakest level.")]
-    private int level;
+    [Tooltip("The level the effect is applied at. I is the weakest level.")]
+    private StatusEffectLevel level;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="StatusEffectApplication"/> struct.
+    /// </summary>
+    /// <param name="definition">The effect to apply.</param>
+    /// <param name="duration">The duration in seconds. Zero lasts until the effect is removed.</param>
+    /// <param name="level">The level the effect is applied at.</param>
+    public StatusEffectApplication(
+        StatusEffectDefinition definition,
+        float duration,
+        StatusEffectLevel level)
+    {
+        this.definition = definition;
+        this.duration = duration;
+        this.level = level;
+    }
 
     /// <summary>
     /// Gets the effect this application applies.
@@ -33,7 +48,8 @@ public struct StatusEffectApplication
     public float Duration => this.duration;
 
     /// <summary>
-    /// Gets the level the effect is applied at, starting at one.
+    /// Gets the level the effect is applied at, starting at one and capped at
+    /// five, the strongest level.
     /// </summary>
-    public int Level => Mathf.Max(1, this.level);
+    public int Level => Mathf.Clamp((int)this.level, 1, 5);
 }

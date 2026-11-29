@@ -90,6 +90,14 @@ public class EntityWorldUI
             .Find("Health")
             ?.GetComponent<Slider>();
 
+        if (!includeVitals)
+        {
+            // A status only UI never calls UpdateUI, so the name, the health
+            // bar and the hurt flash of the prefab have to be hidden here.
+            this.SetChildActive("DisplayName", false);
+            this.SetChildActive("Health", false);
+        }
+
         this.uiTransform.SetAsFirstSibling();
         this.uiTransform.gameObject.SetActive(false);
     }
@@ -210,6 +218,14 @@ public class EntityWorldUI
     /// <param name="effects">The active effects, in display order.</param>
     public void SetStatusEffects(IReadOnlyList<StatusEffectInstance> effects)
     {
+        if (!this.showVitals)
+        {
+            // A status only UI must never show the vitals of the prefab, even
+            // when something else activated them again.
+            this.SetChildActive("DisplayName", false);
+            this.SetChildActive("Health", false);
+        }
+
         int count = effects != null ? effects.Count : 0;
         this.statusEffectCount = count;
 
@@ -321,6 +337,26 @@ public class EntityWorldUI
         if (this.uiTransform != null)
         {
             Object.Destroy(this.uiTransform.gameObject);
+        }
+    }
+
+    /// <summary>
+    /// Turns a direct child of the UI prefab on or off, when it exists.
+    /// </summary>
+    /// <param name="childName">The name of the child object.</param>
+    /// <param name="active">Whether the child should be active.</param>
+    private void SetChildActive(string childName, bool active)
+    {
+        if (this.uiTransform == null)
+        {
+            return;
+        }
+
+        Transform child = this.uiTransform.Find(childName);
+
+        if (child != null)
+        {
+            child.gameObject.SetActive(active);
         }
     }
 

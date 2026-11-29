@@ -123,7 +123,7 @@ SpriteRenderer:
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 1, y: 1.3125}
+  m_Size: {x: 1, y: 1}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -190,8 +190,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   uniqueID: 
   spriteRenderer: {fileID: 4911899575539996239}
-  hurtColor: {r: 1, g: 0, b: 0, a: 1}
-  hurtFlashDuration: 0.15
+  hoverDescription: A simple melee stabbing weapon.
   originalItem: {fileID: 11400000, guid: eabeda5558a30924aad7399ccaec1ac6, type: 2}
   runtimeItem: {fileID: 0}
 --- !u!212 &4911899575539996239
@@ -287,7 +286,7 @@ CircleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0}
+  m_Offset: {x: 0, y: 0.5}
   m_Radius: 0.5
 --- !u!114 &5460761609657749304
 MonoBehaviour:

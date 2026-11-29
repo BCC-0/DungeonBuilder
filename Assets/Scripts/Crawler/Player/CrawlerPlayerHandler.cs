@@ -801,8 +801,16 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
 
     private void UpdateAnimator()
     {
-        if (!this.CanMove || this.isDead)
+        if (this.isDead)
         {
+            return;
+        }
+
+        if (!this.CanMove)
+        {
+            // Root and stun stop the player; do not leave the last walking
+            // frame playing while movement is prevented.
+            this.animator.SetFloat("Speed", 0f);
             return;
         }
 

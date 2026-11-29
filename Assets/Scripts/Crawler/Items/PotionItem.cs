@@ -1,31 +1,52 @@
 ﻿using UnityEngine;
 
 /// <summary>
-/// A potion that applies status effects to the player and optionally heals.
+/// A potion that applies one status effect to the player and optionally heals.
 /// Create one asset per effect for the simplest way to apply status effects
 /// during play.
 /// </summary>
 [CreateAssetMenu(fileName = "NewPotion", menuName = "Items/Consumables/Potion")]
 public class PotionItem : ConsumableItem
 {
-    [Header("Potion Effects")]
+    [Header("Potion Effect")]
     [SerializeField]
-    private StatusEffectApplication[] effects;
+    [Tooltip("The effect this potion applies. Assign it here; the level and the duration are edited in the builder.")]
+    private StatusEffectDefinition effect;
+
+    [SerializeField]
+    [Min(0f)]
+    [RuntimeEditable(min: 0f, max: 300f, priority: 20, displayName: "Duration (s)", description: "How long the effect lasts in seconds. Zero lasts until the effect is removed.")]
+    private float duration;
+
+    [SerializeField]
+    [RuntimeEditable(priority: 30, displayName: "Level", description: "The strength of the effect. I is the weakest level, V the strongest.")]
+    private StatusEffectLevel level = StatusEffectLevel.I;
 
     [SerializeField]
     [Min(0)]
     private int healAmount;
 
     /// <summary>
-    /// Gets the effects this potion applies.
+    /// Gets the effect this potion applies.
     /// </summary>
-    public StatusEffectApplication[] Effects => this.effects;
+    public StatusEffectDefinition Effect => this.effect;
 
     /// <summary>
-    /// Applies the effects of this potion to the player that uses it.
+    /// Gets the duration in seconds. Zero lasts until the effect is removed.
+    /// </summary>
+    public float Duration => this.duration;
+
+    /// <summary>
+    /// Gets the level the effect is applied at, starting at one and capped at
+    /// five, the strongest level.
+    /// </summary>
+    public int Level => Mathf.Clamp((int)this.level, 1, 5);
+
+    /// <summary>
+    /// Applies the effect of this potion to the player that uses it.
     /// </summary>
     /// <param name="playerHandler">The player handler that uses the potion.</param>
-    /// <param name="playerData">The player data that receives the effects.</param>
+    /// <param name="playerData">The player data that receives the effect.</param>
     public override void Use(CrawlerPlayerHandler playerHandler, CrawlerPlayerData playerData)
     {
         if (playerData == null)
@@ -33,7 +54,17 @@ public class PotionItem : ConsumableItem
             return;
         }
 
-        playerData.ApplyStatusEffects(this.effects);
+        if (this.effect != null)
+        {
+            StatusEffectApplication application =
+                new StatusEffectApplication(
+                    this.effect,
+                    this.duration,
+                    this.level);
+
+            playerData.ApplyStatusEffects(
+                new[] { application });
+        }
 
         if (this.healAmount > 0)
         {
