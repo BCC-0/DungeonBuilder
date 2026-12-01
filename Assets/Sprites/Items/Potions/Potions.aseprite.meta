@@ -503,7 +503,7 @@ ScriptedImporter:
       frameIndex: 0
       additiveSortOrder: 0
       cellRect:
-        x: 3
+        x: 0
         y: 0
         width: 10
         height: 12
@@ -512,7 +512,7 @@ ScriptedImporter:
       frameIndex: 1
       additiveSortOrder: 0
       cellRect:
-        x: 3
+        x: 0
         y: 0
         width: 10
         height: 12
@@ -521,7 +521,7 @@ ScriptedImporter:
       frameIndex: 2
       additiveSortOrder: 0
       cellRect:
-        x: 3
+        x: 0
         y: 0
         width: 10
         height: 12
@@ -530,7 +530,7 @@ ScriptedImporter:
       frameIndex: 3
       additiveSortOrder: 0
       cellRect:
-        x: 3
+        x: 0
         y: 0
         width: 10
         height: 12
@@ -539,7 +539,7 @@ ScriptedImporter:
       frameIndex: 4
       additiveSortOrder: 0
       cellRect:
-        x: 3
+        x: 0
         y: 0
         width: 10
         height: 12
@@ -548,7 +548,7 @@ ScriptedImporter:
       frameIndex: 5
       additiveSortOrder: 0
       cellRect:
-        x: 3
+        x: 0
         y: 0
         width: 10
         height: 12
@@ -557,7 +557,7 @@ ScriptedImporter:
       frameIndex: 6
       additiveSortOrder: 0
       cellRect:
-        x: 3
+        x: 0
         y: 0
         width: 10
         height: 12
@@ -566,7 +566,7 @@ ScriptedImporter:
       frameIndex: 7
       additiveSortOrder: 0
       cellRect:
-        x: 3
+        x: 0
         y: 0
         width: 10
         height: 12
@@ -575,7 +575,7 @@ ScriptedImporter:
       frameIndex: 8
       additiveSortOrder: 0
       cellRect:
-        x: 3
+        x: 0
         y: 0
         width: 10
         height: 12
@@ -584,7 +584,7 @@ ScriptedImporter:
       frameIndex: 9
       additiveSortOrder: 0
       cellRect:
-        x: 3
+        x: 0
         y: 0
         width: 10
         height: 12
@@ -593,7 +593,7 @@ ScriptedImporter:
       frameIndex: 10
       additiveSortOrder: 0
       cellRect:
-        x: 3
+        x: 0
         y: 0
         width: 10
         height: 12
@@ -602,7 +602,7 @@ ScriptedImporter:
       frameIndex: 11
       additiveSortOrder: 0
       cellRect:
-        x: 3
+        x: 0
         y: 0
         width: 10
         height: 12
@@ -611,7 +611,7 @@ ScriptedImporter:
       frameIndex: 12
       additiveSortOrder: 0
       cellRect:
-        x: 3
+        x: 0
         y: 0
         width: 10
         height: 12
@@ -620,7 +620,7 @@ ScriptedImporter:
       frameIndex: 13
       additiveSortOrder: 0
       cellRect:
-        x: 3
+        x: 0
         y: 0
         width: 10
         height: 12
@@ -629,7 +629,7 @@ ScriptedImporter:
       frameIndex: 14
       additiveSortOrder: 0
       cellRect:
-        x: 3
+        x: 0
         y: 0
         width: 10
         height: 12
@@ -638,7 +638,7 @@ ScriptedImporter:
       frameIndex: 15
       additiveSortOrder: 0
       cellRect:
-        x: 3
+        x: 0
         y: 0
         width: 10
         height: 12
@@ -647,7 +647,7 @@ ScriptedImporter:
       frameIndex: 16
       additiveSortOrder: 0
       cellRect:
-        x: 3
+        x: 0
         y: 0
         width: 10
         height: 12
@@ -697,5 +697,5 @@ ScriptedImporter:
   generatePhysicsShape: 0
   secondarySpriteTextures: []
   spritePackingTag: 
-  canvasSize: {x: 16, y: 16}
+  canvasSize: {x: 10, y: 12}
   previousTextureSize: {x: 64, y: 128}

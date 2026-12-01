@@ -153,6 +153,7 @@ GameObject:
   - component: {fileID: 4911899575539996239}
   - component: {fileID: 1786317876283086935}
   - component: {fileID: 5460761609657749304}
+  - component: {fileID: 6625117497757863061}
   m_Layer: 0
   m_Name: Strength Potion
   m_TagString: Item
@@ -242,7 +243,7 @@ SpriteRenderer:
   m_SortingLayer: 3
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -8867491180037835581, guid: 507f3a25b41aa0d4da8369a529a0c478, type: 3}
+  m_Sprite: {fileID: -9124254037612929496, guid: b420c8294a70c354f992c113512f5e0f, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -301,3 +302,25 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PrefabIdentity
   prefabID: Strength Potion
+--- !u!95 &6625117497757863061
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8022417813264199186}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 2020144669808388108, guid: b420c8294a70c354f992c113512f5e0f, type: 3}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
