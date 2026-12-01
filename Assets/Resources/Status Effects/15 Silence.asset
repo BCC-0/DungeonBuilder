@@ -14,9 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::StatusEffectDefinition
   effectName: Silence
   description: Prevents item use
-  icon: {fileID: 4581382239957013126, guid: 54e7714a8fddc8e4796f2dfcd96b1de9, type: 3}
+  icon: {fileID: -930558370, guid: 72a87b22bf557f44383147338d71e446, type: 3}
   duration: 5
   maxStacks: 1
+  maxLevel: 1
+  levelValues: []
   damageDealtMultiplier: 1
   damageTakenMultiplier: 1
   attackSpeedMultiplier: 1

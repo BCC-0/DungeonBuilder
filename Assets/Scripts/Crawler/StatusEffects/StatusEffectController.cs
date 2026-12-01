@@ -104,6 +104,36 @@ public class StatusEffectController : MonoBehaviour
             instance.Level));
 
     /// <summary>
+    /// Gets the smallest radius, in world units, that the entity can see while
+    /// an effect limits its view. Zero means nothing limits the view.
+    /// </summary>
+    public float VisionRadius
+    {
+        get
+        {
+            float radius = 0f;
+
+            foreach (StatusEffectInstance instance in this.activeEffects)
+            {
+                float value = instance.Definition.GetValue(
+                    StatusEffectStat.VisionRadius,
+                    instance.Level);
+
+                if (value <= 0f)
+                {
+                    continue;
+                }
+
+                radius = radius <= 0f
+                    ? value
+                    : Mathf.Min(radius, value);
+            }
+
+            return radius;
+        }
+    }
+
+    /// <summary>
     /// Gets the combined fraction of the damage taken that is dealt back to the
     /// attacker. The fractions add up, because an effect that does not
     /// reflect anything must not cancel the effects that do.

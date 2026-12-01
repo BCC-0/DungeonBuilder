@@ -1,4 +1,4 @@
-/// <summary>
+﻿/// <summary>
 /// The stats of a status effect that can have a different value on every level.
 /// </summary>
 public enum StatusEffectStat
@@ -37,4 +37,10 @@ public enum StatusEffectStat
     /// The fraction of the damage taken that is dealt back to the attacker.
     /// </summary>
     DamageReflection,
+
+    /// <summary>
+    /// The radius around the entity that stays visible, in world units. Zero
+    /// means the view is not limited.
+    /// </summary>
+    VisionRadius,
 }

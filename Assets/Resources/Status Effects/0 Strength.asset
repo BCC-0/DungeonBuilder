@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::StatusEffectDefinition
   effectName: Strength
   description: Multiplies damage
-  icon: {fileID: -8867491180037835581, guid: 54e7714a8fddc8e4796f2dfcd96b1de9, type: 3}
+  icon: {fileID: -8276151570744152833, guid: 72a87b22bf557f44383147338d71e446, type: 3}
   duration: 5
   maxStacks: 1
   maxLevel: 5

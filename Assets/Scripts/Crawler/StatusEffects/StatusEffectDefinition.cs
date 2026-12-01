@@ -67,6 +67,12 @@ public class StatusEffectDefinition : ScriptableObject
     [Tooltip("Multiplier on the detection range. One changes nothing.")]
     private float visionMultiplier = 1f;
 
+    [Header("Vision")]
+    [SerializeField]
+    [Min(0f)]
+    [Tooltip("The radius around the entity that stays visible, in world units. Zero changes nothing.")]
+    private float visionRadius;
+
     [Header("Damage over Time")]
     [SerializeField]
     [Min(0f)]
@@ -181,6 +187,12 @@ public class StatusEffectDefinition : ScriptableObject
     public float VisionMultiplier => this.visionMultiplier;
 
     /// <summary>
+    /// Gets the radius around the entity that stays visible while the effect
+    /// runs, in world units. Zero means the view is not limited.
+    /// </summary>
+    public float VisionRadius => this.visionRadius;
+
+    /// <summary>
     /// Gets the damage per second, before stacks are applied.
     /// </summary>
     public float DamagePerSecond => this.damagePerSecond;
@@ -244,6 +256,9 @@ public class StatusEffectDefinition : ScriptableObject
 
             case StatusEffectStat.VisionMultiplier:
                 return this.visionMultiplier;
+
+            case StatusEffectStat.VisionRadius:
+                return this.visionRadius;
 
             case StatusEffectStat.DamagePerSecond:
                 return this.damagePerSecond;

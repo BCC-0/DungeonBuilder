@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -24,6 +24,19 @@ public class WrapLayoutGroup : LayoutGroup
 
     private readonly List<float> rowHeights = new List<float>();
     private readonly List<int> childRows = new List<int>();
+
+    private float basePositionY;
+    private float lastOffset;
+
+    /// <summary>
+    /// Remembers where the group sits before it starts growing, so the bottom
+    /// row can be kept in that place.
+    /// </summary>
+    protected override void Awake()
+    {
+        base.Awake();
+        this.basePositionY = this.rectTransform.anchoredPosition.y;
+    }
 
     /// <summary>
     /// Sets the layout dirty until this layout is needed.
@@ -91,6 +104,7 @@ public class WrapLayoutGroup : LayoutGroup
     public override void SetLayoutVertical()
     {
         this.LayoutChildren();
+        this.KeepBottomRowInPlace();
     }
 
     /// <summary>
@@ -222,6 +236,64 @@ public class WrapLayoutGroup : LayoutGroup
                 y);
 
             x += child.rect.width + this.spacing;
+        }
+    }
+
+    /// <summary>
+    /// Moves the group up by the height that the rows above the bottom row
+    /// add, so the bottom row keeps its place while the group grows upward.
+    /// </summary>
+    private void KeepBottomRowInPlace()
+    {
+        RectTransform rect = this.rectTransform;
+
+        if (!this.growUpward ||
+            !Mathf.Approximately(rect.anchorMin.y, rect.anchorMax.y))
+        {
+            return;
+        }
+
+        // A position the layout did not write was set by the user or by another
+        // script, so it becomes the new place to grow from.
+        float currentY = rect.anchoredPosition.y;
+
+        if (!Mathf.Approximately(
+                currentY,
+                this.basePositionY + this.lastOffset))
+        {
+            this.basePositionY = currentY - this.lastOffset;
+        }
+
+        float offset = 0f;
+
+        if (this.rowHeights.Count > 0)
+        {
+            // The height of the group with only the bottom row is the height
+            // it is authored at, so only the rows above it are cancelled.
+            float bottomRowHeight =
+                this.rowHeights[0] + this.padding.vertical;
+
+            float height = this.GetContentHeight() + this.padding.vertical;
+
+            offset = rect.pivot.y * (height - bottomRowHeight);
+        }
+
+        this.lastOffset = offset;
+
+        this.SetAnchoredPositionY(this.basePositionY + offset);
+    }
+
+    /// <summary>
+    /// Sets the vertical anchored position, unless it already has that value.
+    /// </summary>
+    /// <param name="y">The vertical anchored position.</param>
+    private void SetAnchoredPositionY(float y)
+    {
+        RectTransform rect = this.rectTransform;
+
+        if (!Mathf.Approximately(rect.anchoredPosition.y, y))
+        {
+            rect.anchoredPosition = new Vector2(rect.anchoredPosition.x, y);
         }
     }
 

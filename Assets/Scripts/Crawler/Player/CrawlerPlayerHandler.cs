@@ -99,9 +99,15 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
     [SerializeField]
     private Vector2 statusEffectUIOffset = new Vector2(0f, 1.5f);
 
+    [SerializeField]
+    [Tooltip("How far above the player the blindness circle is centred, in world units. The sprite pivots at its feet.")]
+    private float blindnessCircleOffset = 0.65f;
+
     private bool isDead;
 
     private EntityWorldUI statusWorldUI;
+
+    private BlindnessOverlay blindnessOverlay;
 
     /// <summary>
     /// Gets the last direction this player was facing.
@@ -109,11 +115,11 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
     public Vector2 LastFacingDirection => this.lastFacingDirection;
 
     /// <summary>
-    /// Gets a value indicating whether the player can currently move.
+    /// Gets a value indicating whether the player is not locked by a pause, a
+    /// stun or an open inventory. Status effects that prevent movement stop
+    /// the player by setting its move speed to zero instead.
     /// </summary>
-    public bool CanMove =>
-        this.movementLockCount <= 0 &&
-        (this.playerData == null || !this.playerData.StatusEffects.PreventsMovement);
+    public bool CanMove => this.movementLockCount <= 0;
 
     /// <summary>
     /// Gets the team of the player.
@@ -128,6 +134,15 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
         this.playerData != null && this.playerData.StatusEffects != null
             ? this.playerData.StatusEffects.DamageDealtMultiplier
             : 1f;
+
+    /// <summary>
+    /// Gets a value indicating whether the player is confused. Confusion turns
+    /// the movement sideways and swaps the attack and the tool buttons.
+    /// </summary>
+    private bool IsConfused =>
+        this.playerData != null &&
+        this.playerData.StatusEffects != null &&
+        this.playerData.StatusEffects.ConfusesMovement;
 
     /// <summary>
     /// Applies damage to the player if the attacking team is allowed to
@@ -204,29 +219,33 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
     }
 
     /// <summary>
-    /// Starts an attack by calling our current weapon's attack function.
+    /// Starts an attack by calling our current weapon's attack function. A
+    /// confused player uses its tool instead.
     /// </summary>
     public void Attack()
     {
-        if (this.CanMove &&
-            !this.isDead &&
-            !this.playerData.StatusEffects.PreventsAttack)
+        if (this.IsConfused)
         {
-            this.playerData.UseWeapon(this);
+            this.UseToolAction();
+            return;
         }
+
+        this.AttackAction();
     }
 
     /// <summary>
-    /// Starts using a tool by calling our current tool's use function.
+    /// Starts using a tool by calling our current tool's use function. A
+    /// confused player attacks with its weapon instead.
     /// </summary>
     public void UseTool()
     {
-        if (this.CanMove &&
-            !this.isDead &&
-            !this.playerData.StatusEffects.PreventsItemUse)
+        if (this.IsConfused)
         {
-            this.playerData.UseTool(this);
+            this.AttackAction();
+            return;
         }
+
+        this.UseToolAction();
     }
 
     /// <summary>
@@ -364,6 +383,32 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
         this.inventoryCanvasGroup.blocksRaycasts = false;
 
         this.StartCoroutine(this.DeathSequence());
+    }
+
+    /// <summary>
+    /// Uses the equipped weapon, when the player is allowed to attack.
+    /// </summary>
+    private void AttackAction()
+    {
+        if (this.CanMove &&
+            !this.isDead &&
+            !this.playerData.StatusEffects.PreventsAttack)
+        {
+            this.playerData.UseWeapon(this);
+        }
+    }
+
+    /// <summary>
+    /// Uses the equipped tool, when the player is allowed to use items.
+    /// </summary>
+    private void UseToolAction()
+    {
+        if (this.CanMove &&
+            !this.isDead &&
+            !this.playerData.StatusEffects.PreventsItemUse)
+        {
+            this.playerData.UseTool(this);
+        }
     }
 
     /// <summary>
@@ -708,6 +753,33 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
         this.playerData.WorldUI = this.statusWorldUI;
     }
 
+    /// <summary>
+    /// Creates the overlay that limits how far the player can see while an
+    /// effect blinds it.
+    /// </summary>
+    private void CreateBlindnessOverlay()
+    {
+        Canvas canvas = EntityWorldUI.FindWorldUICanvas(this.gameObject);
+        Camera worldCamera = this.playerCamera != null
+            ? this.playerCamera
+            : FindAnyObjectByType<Camera>();
+
+        if (canvas == null || worldCamera == null)
+        {
+            Debug.LogWarning(
+                "Could not initialize the blindness overlay: Canvas or Camera not found.",
+                this);
+
+            return;
+        }
+
+        this.blindnessOverlay = BlindnessOverlay.Create(
+            worldCamera,
+            this.playerData,
+            canvas,
+            this.blindnessCircleOffset);
+    }
+
     private void Start()
     {
         this.rigidbody2d = this.GetComponent<Rigidbody2D>();
@@ -735,6 +807,7 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
         EntityWorldUI.SetGlobalEnabled(true);
 
         this.CreateStatusEffectUI();
+        this.CreateBlindnessOverlay();
     }
 
     private void Update()
@@ -749,6 +822,7 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
 
     private void OnDestroy()
     {
+        this.blindnessOverlay?.Destroy();
         this.statusWorldUI?.Destroy();
     }
 
@@ -806,15 +880,9 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
             return;
         }
 
-        if (!this.CanMove)
-        {
-            // Root and stun stop the player; do not leave the last walking
-            // frame playing while movement is prevented.
-            this.animator.SetFloat("Speed", 0f);
-            return;
-        }
-
-        Vector2 dir = this.movementDirection;
+        Vector2 dir = this.CanMove
+            ? this.movementDirection
+            : Vector2.zero;
 
         if (dir != Vector2.zero)
         {
@@ -824,6 +892,12 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
         this.animator.SetFloat("MoveX", this.lastFacingDirection.x);
         this.animator.SetFloat("MoveY", this.lastFacingDirection.y);
 
-        this.animator.SetFloat("Speed", dir.sqrMagnitude > 0 ? 1f : 0f);
+        // A rooted player still turns, but its move speed is zero, so it keeps
+        // the idle animation instead of walking on the spot.
+        bool isWalking =
+            dir.sqrMagnitude > 0f &&
+            this.playerData.MoveSpeed > 0f;
+
+        this.animator.SetFloat("Speed", isWalking ? 1f : 0f);
     }
 }

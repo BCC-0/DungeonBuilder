@@ -21,6 +21,7 @@ public class HoverTooltipManager : MonoBehaviour
 
     private HoverTooltip tooltip;
     private HoverInfoTarget hoveredTarget;
+    private HoverInfoTarget tapTarget;
     private float hoverTime;
     private bool isShown;
     private string shownName = string.Empty;
@@ -33,12 +34,28 @@ public class HoverTooltipManager : MonoBehaviour
     public static HoverTooltipManager Instance { get; private set; }
 
     /// <summary>
+    /// Gets a value indicating whether a finger is on the screen. Only a touch
+    /// shows the popup by tapping, because a mouse already shows it by resting
+    /// on the element.
+    /// </summary>
+    private static bool IsTouchPressing =>
+        Touchscreen.current != null &&
+        Touchscreen.current.primaryTouch.press.isPressed;
+
+    /// <summary>
     /// Starts the hover delay for a UI element.
     /// </summary>
     /// <param name="target">The element the cursor entered.</param>
     /// <param name="screenPosition">The cursor position in screen pixels.</param>
     public void BeginHover(HoverInfoTarget target, Vector2 screenPosition)
     {
+        if (IsTouchPressing)
+        {
+            // A finger cannot rest on an element, so touch screens show the
+            // popup by tapping it instead.
+            return;
+        }
+
         if (target == null ||
             !target.Info.HasContent)
         {
@@ -62,6 +79,13 @@ public class HoverTooltipManager : MonoBehaviour
     public void EndHover(HoverInfoTarget target)
     {
         if (this.hoveredTarget != target)
+        {
+            return;
+        }
+
+        // A tapped element keeps its popup, because a finger has no hover to
+        // leave. The next tap outside the element hides it again.
+        if (target == this.tapTarget)
         {
             return;
         }
@@ -97,10 +121,34 @@ public class HoverTooltipManager : MonoBehaviour
     }
 
     /// <summary>
+    /// Shows the popup at once for an element that was tapped, so a touch
+    /// screen does not have to rest a finger on it. The popup opens beside the
+    /// element and stays until the player taps outside it.
+    /// </summary>
+    /// <param name="target">The element that was tapped.</param>
+    public void Tap(HoverInfoTarget target)
+    {
+        if (!IsTouchPressing ||
+            target == null ||
+            !target.Info.HasContent)
+        {
+            return;
+        }
+
+        this.tapTarget = target;
+        this.hoveredTarget = target;
+        this.lastPointerPosition = GetTopRightScreenPosition(target);
+
+        this.Show(target.Info);
+    }
+
+    /// <summary>
     /// Counts the hover time and keeps the popup next to the cursor.
     /// </summary>
     private void Update()
     {
+        this.UpdateTap();
+
         if (this.hoveredTarget == null)
         {
             if (this.isShown)
@@ -140,6 +188,106 @@ public class HoverTooltipManager : MonoBehaviour
         }
 
         this.UpdatePosition();
+    }
+
+    /// <summary>
+    /// Hides a tapped popup when the player taps outside its element. A tap on
+    /// another element already showed that element's popup, so only taps
+    /// outside the shown element hide it.
+    /// </summary>
+    private void UpdateTap()
+    {
+        HoverInfoTarget tapped = this.tapTarget;
+
+        if (tapped == null)
+        {
+            return;
+        }
+
+        if (!tapped.isActiveAndEnabled)
+        {
+            this.Dismiss();
+            return;
+        }
+
+        if (Touchscreen.current == null ||
+            !Touchscreen.current.primaryTouch.press.wasPressedThisFrame)
+        {
+            return;
+        }
+
+        Vector2 position = Touchscreen.current.primaryTouch.position.ReadValue();
+
+        if (!IsInside(tapped, position))
+        {
+            this.Dismiss();
+        }
+    }
+
+    /// <summary>
+    /// Checks whether a screen position lies on an element.
+    /// </summary>
+    /// <param name="target">The element to check.</param>
+    /// <param name="screenPosition">The position in screen pixels.</param>
+    /// <returns>True when the position is on the element.</returns>
+    private static bool IsInside(HoverInfoTarget target, Vector2 screenPosition)
+    {
+        RectTransform rect = target.transform as RectTransform;
+
+        if (rect == null)
+        {
+            return false;
+        }
+
+        Canvas canvas = rect.GetComponentInParent<Canvas>();
+
+        Camera camera = canvas != null &&
+                        canvas.renderMode != RenderMode.ScreenSpaceOverlay
+            ? canvas.worldCamera
+            : null;
+
+        return RectTransformUtility.RectangleContainsScreenPoint(
+            rect,
+            screenPosition,
+            camera);
+    }
+
+    /// <summary>
+    /// Gets the top right corner of an element in screen pixels, so the popup
+    /// opens beside the element that was tapped.
+    /// </summary>
+    /// <param name="target">The element to read.</param>
+    /// <returns>The screen position of the element's top right corner.</returns>
+    private static Vector2 GetTopRightScreenPosition(HoverInfoTarget target)
+    {
+        RectTransform rect = target.transform as RectTransform;
+        Vector3[] corners = new Vector3[4];
+
+        if (rect == null)
+        {
+            return Vector2.zero;
+        }
+
+        rect.GetWorldCorners(corners);
+
+        Canvas canvas = rect.GetComponentInParent<Canvas>();
+
+        Camera camera = canvas != null &&
+                        canvas.renderMode != RenderMode.ScreenSpaceOverlay
+            ? canvas.worldCamera
+            : null;
+
+        return RectTransformUtility.WorldToScreenPoint(camera, corners[2]);
+    }
+
+    /// <summary>
+    /// Forgets the tapped element and hides the popup.
+    /// </summary>
+    private void Dismiss()
+    {
+        this.tapTarget = null;
+        this.hoveredTarget = null;
+        this.Hide();
     }
 
     /// <summary>
@@ -212,7 +360,8 @@ public class HoverTooltipManager : MonoBehaviour
     }
 
     /// <summary>
-    /// Places the popup next to the cursor.
+    /// Places the popup next to the cursor, or keeps it beside the element that
+    /// was tapped.
     /// </summary>
     private void UpdatePosition()
     {
@@ -221,7 +370,8 @@ public class HoverTooltipManager : MonoBehaviour
             return;
         }
 
-        if (Mouse.current != null)
+        if (this.tapTarget == null &&
+            Mouse.current != null)
         {
             this.lastPointerPosition = Mouse.current.position.ReadValue();
         }

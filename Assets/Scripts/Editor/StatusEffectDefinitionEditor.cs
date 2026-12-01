@@ -1,4 +1,4 @@
-#if UNITY_EDITOR
+﻿#if UNITY_EDITOR
 
 using System;
 using System.Collections.Generic;
@@ -145,6 +145,9 @@ public class StatusEffectDefinitionEditor : Editor
             case StatusEffectStat.VisionMultiplier:
                 return "visionMultiplier";
 
+            case StatusEffectStat.VisionRadius:
+                return "visionRadius";
+
             case StatusEffectStat.DamagePerSecond:
                 return "damagePerSecond";
 
@@ -160,13 +163,14 @@ public class StatusEffectDefinitionEditor : Editor
     /// Gets the value of a stat that changes nothing.
     /// </summary>
     /// <param name="stat">The stat to look up.</param>
-    /// <returns>One for the multipliers, zero for the damage values.</returns>
+    /// <returns>One for the multipliers, zero for the amounts.</returns>
     private static float GetNeutralValue(StatusEffectStat stat)
     {
         switch (stat)
         {
             case StatusEffectStat.DamagePerSecond:
             case StatusEffectStat.DamageReflection:
+            case StatusEffectStat.VisionRadius:
                 return 0f;
 
             default:

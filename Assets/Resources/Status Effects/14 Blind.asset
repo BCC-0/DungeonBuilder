@@ -14,11 +14,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::StatusEffectDefinition
   effectName: Blind
   description: Removes eyesight
-  icon: {fileID: -6709810175830091300, guid: 54e7714a8fddc8e4796f2dfcd96b1de9, type: 3}
+  icon: {fileID: 618255911, guid: 72a87b22bf557f44383147338d71e446, type: 3}
   duration: 5
   maxStacks: 1
   maxLevel: 5
   levelValues:
+  - stat: 7
+    values:
+    - 5
+    - 4
+    - 3
+    - 2
+    - 1
   - stat: 4
     values:
     - 0.8
@@ -31,6 +38,7 @@ MonoBehaviour:
   attackSpeedMultiplier: 1
   moveSpeedMultiplier: 1
   visionMultiplier: 0
+  visionRadius: 0
   damagePerSecond: 0
   preventsMovement: 0
   preventsAttack: 0

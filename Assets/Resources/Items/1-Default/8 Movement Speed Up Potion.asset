@@ -10,16 +10,16 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5f4754794124b6747aad16bd1ea733a8, type: 3}
-  m_Name: 1 Strength Potion
+  m_Name: 8 Movement Speed Up Potion
   m_EditorClassIdentifier: Assembly-CSharp::PotionItem
-  itemID: Weakness Potion
-  itemName: Weakness Potion
-  icon: {fileID: -9124254037612929496, guid: 507f3a25b41aa0d4da8369a529a0c478, type: 3}
-  description: Gives the player the weakness status effect.
+  itemID: Movement Speed Up Potion
+  itemName: Movement Speed Up Potion
+  icon: {fileID: -1846275578833688172, guid: 507f3a25b41aa0d4da8369a529a0c478, type: 3}
+  description: Gives the player the movement speed up status effect.
   prefab: {fileID: 0}
   itemType: 2
   uniqueID: 
-  effect: {fileID: 11400000, guid: 9375f1bdfc0811e409ec3454dfe31e34, type: 2}
+  effect: {fileID: 11400000, guid: 439b638e0f0194149b96c41be544b805, type: 2}
   duration: 0
   level: 1
   healAmount: 0
