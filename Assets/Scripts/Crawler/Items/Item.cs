@@ -141,6 +141,18 @@ public abstract class Item : ScriptableObject
     }
 
     /// <summary>
+    /// Checks whether a runtime editable field is shown in the builder.
+    /// Items can hide a field that changes nothing for them, such as the level
+    /// of an effect that has only one level.
+    /// </summary>
+    /// <param name="fieldName">The name of the runtime editable field.</param>
+    /// <returns>True when the field should be shown.</returns>
+    public virtual bool IsRuntimeFieldVisible(string fieldName)
+    {
+        return true;
+    }
+
+    /// <summary>
     /// Gets the description for all user-editable fields.
     /// </summary>
     /// <returns>A string with the descriptions.</returns>

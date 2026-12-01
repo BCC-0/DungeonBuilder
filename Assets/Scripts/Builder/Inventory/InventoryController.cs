@@ -857,6 +857,7 @@ public class InventoryController : MonoBehaviour
 
             Sprite folderSprite = null;
             List<InventoryItem> items = new();
+            List<InventoryItem> tileItems = new();
 
             foreach (Object asset in loadedAssets)
             {
@@ -868,7 +869,7 @@ public class InventoryController : MonoBehaviour
 
                 if (asset is TileLibrary tileLibrary)
                 {
-                    items.AddRange(
+                    tileItems.AddRange(
                         tileLibrary.GetInventoryItems());
 
                     continue;
@@ -883,6 +884,11 @@ public class InventoryController : MonoBehaviour
                 }
             }
 
+            items.Sort(CompareItemsByName);
+
+            // Keep each tile library together, after the alphabetically sorted prefabs.
+            items.AddRange(tileItems);
+
             InventoryFolder folder =
                 new InventoryFolder(
                     folderName,
@@ -892,6 +898,61 @@ public class InventoryController : MonoBehaviour
 
             this.AddFolder(folder);
         }
+    }
+
+    /// <summary>
+    /// Orders inventory items by the number their name starts with, then by name.
+    /// </summary>
+    /// <param name="first">The first item to compare.</param>
+    /// <param name="second">The second item to compare.</param>
+    /// <returns>A value that indicates the relative order of the two items.</returns>
+    private static int CompareItemsByName(
+        InventoryItem first,
+        InventoryItem second)
+    {
+        bool hasFirstNumber =
+            TryGetLeadingNumber(first.Name, out int firstNumber);
+
+        bool hasSecondNumber =
+            TryGetLeadingNumber(second.Name, out int secondNumber);
+
+        // Compare the leading numbers by value, so 2 comes before 10.
+        if (hasFirstNumber && hasSecondNumber && firstNumber != secondNumber)
+        {
+            return firstNumber.CompareTo(secondNumber);
+        }
+
+        return string.Compare(
+            first.Name,
+            second.Name,
+            System.StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>
+    /// Reads the number a name starts with, if it has one.
+    /// </summary>
+    /// <param name="name">The name to read the leading number from.</param>
+    /// <param name="number">The number found at the start of the name, or zero.</param>
+    /// <returns>Whether the name starts with a number.</returns>
+    private static bool TryGetLeadingNumber(string name, out int number)
+    {
+        number = 0;
+
+        if (string.IsNullOrEmpty(name) || !char.IsDigit(name[0]))
+        {
+            return false;
+        }
+
+        int length = 0;
+
+        while (length < name.Length && char.IsDigit(name[length]))
+        {
+            length++;
+        }
+
+        return int.TryParse(
+            name.Substring(0, length),
+            out number);
     }
 
     /// <summary>

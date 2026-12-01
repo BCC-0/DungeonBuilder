@@ -218,6 +218,10 @@ MonoBehaviour:
   melee: 0
   repeatInterval: 0
   knockback: 0
+  effects:
+  - definition: {fileID: 11400000, guid: 5895677f58cb91748a3125df418e8455, type: 2}
+    duration: 4
+    level: 1
 --- !u!1 &8556236554399217041
 GameObject:
   m_ObjectHideFlags: 0

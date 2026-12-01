@@ -43,6 +43,22 @@ public class PotionItem : ConsumableItem
     public int Level => Mathf.Clamp((int)this.level, 1, 5);
 
     /// <summary>
+    /// Hides the level while the effect of this potion has only one level,
+    /// because the level changes nothing then.
+    /// </summary>
+    /// <param name="fieldName">The name of the runtime editable field.</param>
+    /// <returns>False for the level when the effect has one level.</returns>
+    public override bool IsRuntimeFieldVisible(string fieldName)
+    {
+        if (fieldName == nameof(this.level))
+        {
+            return this.effect != null && this.effect.LevelCount > 1;
+        }
+
+        return base.IsRuntimeFieldVisible(fieldName);
+    }
+
+    /// <summary>
     /// Applies the effect of this potion to the player that uses it.
     /// </summary>
     /// <param name="playerHandler">The player handler that uses the potion.</param>

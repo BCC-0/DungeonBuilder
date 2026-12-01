@@ -673,6 +673,12 @@ public class BuilderEntity : SaveableEntity
                 continue;
             }
 
+            if (source is Item item &&
+                !item.IsRuntimeFieldVisible(field.Name))
+            {
+                continue;
+            }
+
             object value =
                 this.CopyIfEntityList(
                     field,

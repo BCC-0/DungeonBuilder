@@ -111,6 +111,12 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
 
     private AlertLineRenderer alertLines;
 
+    private Transform fearSource;
+
+    private Vector2? fearOrigin;
+
+    private Vector2 lastFleeDirection;
+
     /// <summary>
     /// Gets the last direction this player was facing.
     /// </summary>
@@ -147,6 +153,34 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
         this.playerData.StatusEffects.ConfusesMovement;
 
     /// <summary>
+    /// Gets a value indicating whether a status effect makes the player run
+    /// away from the thing that frightened it.
+    /// </summary>
+    private bool IsFleeing =>
+        this.playerData != null &&
+        this.playerData.StatusEffects != null &&
+        this.playerData.StatusEffects.FleesFromAttacker;
+
+    /// <summary>
+    /// Gets the position the player runs away from, or null while there is
+    /// nothing to run from. A source that still exists is followed; a source
+    /// that is gone, such as an egg that broke on impact or a picked-up potion,
+    /// leaves the last place it was at.
+    /// </summary>
+    private Vector2? FearSourcePosition
+    {
+        get
+        {
+            if (this.fearSource != null)
+            {
+                return (Vector2)this.fearSource.position;
+            }
+
+            return this.fearOrigin;
+        }
+    }
+
+    /// <summary>
     /// Applies damage to the player if the attacking team is allowed to
     /// damage the player. Applies knockback when specified.
     /// </summary>
@@ -157,6 +191,8 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
         {
             return;
         }
+
+        this.RememberFearSource(info);
 
         DamageInfo scaled = info.WithAmount(
             info.Amount * this.playerData.StatusEffects.DamageTakenMultiplier);
@@ -832,10 +868,12 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
 
     private void FixedUpdate()
     {
+        this.UpdateFearSource();
+
         if (this.CanMove && !this.isDead)
         {
             Vector2 targetPosition = this.rigidbody2d.position +
-                (this.movementDirection * this.playerData.MoveSpeed * Time.fixedDeltaTime);
+                (this.GetMovementDirection() * this.playerData.MoveSpeed * Time.fixedDeltaTime);
 
             this.rigidbody2d.MovePosition(targetPosition);
         }
@@ -865,7 +903,18 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
 
             if (item is ConsumableItem consumable)
             {
+                bool wasFleeing = this.IsFleeing;
+
                 consumable.Use(this, this.playerData);
+
+                // A potion that frightens the player is the thing it runs
+                // from, so it runs away from where the potion was picked up.
+                if (!wasFleeing && this.IsFleeing)
+                {
+                    this.fearSource = null;
+                    this.fearOrigin = (Vector2)gameObject.transform.position;
+                }
+
                 Destroy(item);
             }
             else
@@ -885,7 +934,7 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
         }
 
         Vector2 dir = this.CanMove
-            ? this.movementDirection
+            ? this.GetMovementDirection()
             : Vector2.zero;
 
         if (dir != Vector2.zero)
@@ -903,5 +952,104 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
             this.playerData.MoveSpeed > 0f;
 
         this.animator.SetFloat("Speed", isWalking ? 1f : 0f);
+    }
+
+    /// <summary>
+    /// Gets the direction the player moves in. A feared player walks away from
+    /// the source of the fear, whatever direction it presses, until the effect
+    /// is over.
+    /// </summary>
+    /// <returns>The direction to move in.</returns>
+    private Vector2 GetMovementDirection()
+    {
+        return this.IsFleeing
+            ? this.GetFleeDirection()
+            : this.movementDirection;
+    }
+
+    /// <summary>
+    /// Gets the direction that leads away from the source of the fear.
+    /// </summary>
+    /// <returns>
+    /// The direction to run away in, or the pressed direction when there is
+    /// nothing left to run from.
+    /// </returns>
+    private Vector2 GetFleeDirection()
+    {
+        Vector2? source = this.FearSourcePosition;
+
+        if (!source.HasValue)
+        {
+            return this.movementDirection;
+        }
+
+        Vector2 position = this.rigidbody2d != null
+            ? this.rigidbody2d.position
+            : (Vector2)this.transform.position;
+
+        Vector2 away = position - source.Value;
+
+        if (away.sqrMagnitude < 0.0001f)
+        {
+            // Standing on the source leaves no direction away from it, so the
+            // player keeps running the way it already ran instead of steering.
+            return this.lastFleeDirection != Vector2.zero
+                ? this.lastFleeDirection
+                : this.movementDirection;
+        }
+
+        this.lastFleeDirection = away.normalized;
+
+        return this.lastFleeDirection;
+    }
+
+    /// <summary>
+    /// Keeps the position the player runs away from up to date. A source that
+    /// still exists is followed, and the last place it was at is kept when it
+    /// disappears, so a fear never ends early because its source broke.
+    /// </summary>
+    private void UpdateFearSource()
+    {
+        if (!this.IsFleeing)
+        {
+            // Forget the source once the fear is over, so the next fear starts
+            // from whatever applies it.
+            this.fearSource = null;
+            this.fearOrigin = null;
+            this.lastFleeDirection = Vector2.zero;
+            return;
+        }
+
+        if (this.fearSource != null)
+        {
+            this.fearOrigin = (Vector2)this.fearSource.position;
+        }
+    }
+
+    /// <summary>
+    /// Remembers where a fear came from, so the player runs away from the
+    /// entity or trap that applied it.
+    /// </summary>
+    /// <param name="damage">The damage that may apply fear.</param>
+    private void RememberFearSource(DamageInfo damage)
+    {
+        if (damage.Effects == null || !(damage.Source is Component source))
+        {
+            return;
+        }
+
+        foreach (StatusEffectApplication application in damage.Effects)
+        {
+            if (application.Definition != null &&
+                application.Definition.FleesFromAttacker)
+            {
+                this.fearSource = source.transform;
+
+                // Keep the place the source was at, so a source that breaks on
+                // impact still leaves something to run away from.
+                this.fearOrigin = (Vector2)source.transform.position;
+                return;
+            }
+        }
     }
 }
