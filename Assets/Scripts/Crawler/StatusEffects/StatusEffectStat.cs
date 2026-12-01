@@ -43,4 +43,10 @@ public enum StatusEffectStat
     /// means the view is not limited.
     /// </summary>
     VisionRadius,
+
+    /// <summary>
+    /// How many lines are drawn towards the closest enemies while the effect
+    /// reveals the target. Zero draws none.
+    /// </summary>
+    AlertTargets,
 }

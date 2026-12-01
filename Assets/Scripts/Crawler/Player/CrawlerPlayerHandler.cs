@@ -109,6 +109,8 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
 
     private BlindnessOverlay blindnessOverlay;
 
+    private AlertLineRenderer alertLines;
+
     /// <summary>
     /// Gets the last direction this player was facing.
     /// </summary>
@@ -808,6 +810,7 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
 
         this.CreateStatusEffectUI();
         this.CreateBlindnessOverlay();
+        this.alertLines = AlertLineRenderer.Create(this.playerData);
     }
 
     private void Update()
@@ -823,6 +826,7 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
     private void OnDestroy()
     {
         this.blindnessOverlay?.Destroy();
+        this.alertLines?.Destroy();
         this.statusWorldUI?.Destroy();
     }
 

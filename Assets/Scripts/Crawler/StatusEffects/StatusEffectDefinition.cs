@@ -107,6 +107,11 @@ public class StatusEffectDefinition : ScriptableObject
     [Tooltip("Fraction of the damage taken that is dealt back to the attacker.")]
     private float damageReflection;
 
+    [Header("Alert Lines")]
+    [SerializeField]
+    [Tooltip("The line drawn towards the closest enemies while this effect reveals the target. Its colours, width, material and child effects are edited on that prefab.")]
+    private StatusEffectLineVisual alertLineVisual;
+
     /// <summary>
     /// Gets the name shown to the player.
     /// </summary>
@@ -234,6 +239,11 @@ public class StatusEffectDefinition : ScriptableObject
     public float DamageReflection => this.damageReflection;
 
     /// <summary>
+    /// Gets the line that is drawn towards the closest enemies.
+    /// </summary>
+    public StatusEffectLineVisual AlertLineVisual => this.alertLineVisual;
+
+    /// <summary>
     /// Gets the value of a stat when it is not listed in the level table.
     /// </summary>
     /// <param name="stat">The stat to read.</param>
@@ -265,6 +275,10 @@ public class StatusEffectDefinition : ScriptableObject
 
             case StatusEffectStat.DamageReflection:
                 return this.damageReflection;
+
+            case StatusEffectStat.AlertTargets:
+                // One line is the normal amount, even without alert levels.
+                return 1f;
 
             default:
                 return 1f;
