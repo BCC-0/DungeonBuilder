@@ -12,11 +12,11 @@ public class CrawlerPlayerData : StatusEffectEntity
 {
     [Header("Player Attributes")]
     [SerializeField]
-    [SaveField(1, 200, displayName: "health", description: "The max amount of health the player can have.")]
-    private int maxHealth = 100;
+    [SaveField(1, 100, displayName: "health", description: "The max amount of health the player can have.")]
+    private float maxHealth = 50f;
 
     [SerializeField]
-    private int currentHealth = 100;
+    private float currentHealth = 50f;
 
     [SerializeField]
     private Slider healthSlider;
@@ -24,8 +24,8 @@ public class CrawlerPlayerData : StatusEffectEntity
     private SpriteFontText healthText;
 
     [SerializeField]
-    [SaveField(1, 12, displayName: "speed", description: "The speed the player walks at.")]
-    private float moveSpeed = 5f;
+    [SaveField(1, 5, displayName: "speed", description: "The speed the player walks at.")]
+    private float moveSpeed = 3f;
 
     [Header("Inventory")]
     private List<Item> inventory = new List<Item>();
@@ -60,12 +60,12 @@ public class CrawlerPlayerData : StatusEffectEntity
     /// <summary>
     /// Gets the player's maximum health.
     /// </summary>
-    public int MaxHealth => this.maxHealth;
+    public float MaxHealth => this.maxHealth;
 
     /// <summary>
     /// Gets the player's current health.
     /// </summary>
-    public int CurrentHealth => this.currentHealth;
+    public float CurrentHealth => this.currentHealth;
 
     /// <summary>
     /// Gets the player's move speed, including status effect multipliers. It
@@ -124,7 +124,7 @@ public class CrawlerPlayerData : StatusEffectEntity
     /// </summary>
     /// <param name="amount">Amount to heal.</param>
     /// <returns>The amount of health left after taking damage.</returns>
-    public int Heal(int amount)
+    public float Heal(float amount)
     {
         if (amount <= 0)
         {
@@ -141,7 +141,7 @@ public class CrawlerPlayerData : StatusEffectEntity
     /// </summary>
     /// <param name="amount">Amount of damage.</param>
     /// <returns>The amount of health left after taking damage.</returns>
-    public int TakeDamage(int amount)
+    public float TakeDamage(float amount)
     {
         if (amount <= 0)
         {
@@ -167,7 +167,7 @@ public class CrawlerPlayerData : StatusEffectEntity
             return;
         }
 
-        int health = this.TakeDamage(Mathf.Max(1, Mathf.RoundToInt(amount)));
+        float health = this.TakeDamage(amount);
 
         if (health > 0)
         {
@@ -322,13 +322,15 @@ public class CrawlerPlayerData : StatusEffectEntity
 
     private void SetHealthSlider()
     {
-        int damage = this.maxHealth - this.currentHealth;
+        float damage = this.maxHealth - this.currentHealth;
         if (damage > 0f)
         {
             this.healthSlider.value = damage;
         }
 
-        this.healthText.SetText(this.currentHealth + "/" + this.maxHealth);
+        this.healthText.SetText(
+            Mathf.CeilToInt(this.currentHealth) + "/" +
+            Mathf.RoundToInt(this.maxHealth));
     }
 
     private void OnInventoryChange()

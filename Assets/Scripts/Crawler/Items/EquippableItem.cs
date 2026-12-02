@@ -8,7 +8,8 @@ public abstract class EquippableItem : Item
 {
     [Header("Equippable Item Settings")]
     [SerializeField]
-    private float cooldown;
+    [RuntimeEditable(min: 1f, max: 3f, priority: 5, displayName: "Attack speed", description: "The amount of attacks this item can make per second.")]
+    private float attackSpeed = 2f;
 
     [Header("Directional Animations")]
     [SerializeField]
@@ -23,9 +24,9 @@ public abstract class EquippableItem : Item
     private GameObject spawnedInstance;
 
     /// <summary>
-    /// Gets the cooldown of this item between uses.
+    /// Gets the amount of attacks this item can make per second.
     /// </summary>
-    public float Cooldown => this.cooldown;
+    public float AttackSpeed => this.attackSpeed;
 
     /// <summary>
     /// Gets the currently spawned instance of this equippable item.
@@ -93,8 +94,10 @@ public abstract class EquippableItem : Item
 
         Vector2 direction = playerHandler.LastFacingDirection;
         AnimationClip clip = this.GetAnimation(direction);
-        playerHandler.PlayUseAnimation(clip);
-        playerHandler.PausePlayerMovement(clip.length);
+        float interval = this.GetAttackInterval(playerData);
+
+        playerHandler.PlayUseAnimation(clip, interval);
+        playerHandler.PausePlayerMovement(interval);
         playerData.SetLastUseTime(Time.time);
         this.PerformAction(direction, playerHandler);
     }
@@ -107,8 +110,7 @@ public abstract class EquippableItem : Item
     /// <returns>Whether the item can be used.</returns>
     public bool CanUse(CrawlerPlayerData playerData)
     {
-        float cooldown = this.cooldown * playerData.StatusEffects.AttackSpeedMultiplier;
-        float lastUse = playerData.LastUseTime + cooldown;
+        float lastUse = playerData.LastUseTime + this.GetAttackInterval(playerData);
         return Time.time >= lastUse;
     }
 
@@ -131,5 +133,17 @@ public abstract class EquippableItem : Item
     protected virtual void PerformAction(Vector2 direction, CrawlerPlayerHandler playerHandler)
     {
         this.PerformAction();
+    }
+
+    /// <summary>
+    /// Gets the time between two uses of this item, including the attack speed
+    /// status effects of the player.
+    /// </summary>
+    /// <param name="playerData">The player that uses the item.</param>
+    /// <returns>The time between two uses in seconds.</returns>
+    private float GetAttackInterval(CrawlerPlayerData playerData)
+    {
+        float interval = 1f / Mathf.Max(0.1f, this.attackSpeed);
+        return interval * playerData.StatusEffects.AttackSpeedMultiplier;
     }
 }

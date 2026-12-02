@@ -105,6 +105,8 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
 
     private bool isDead;
 
+    private Coroutine useAnimationRestore;
+
     private EntityWorldUI statusWorldUI;
 
     private BlindnessOverlay blindnessOverlay;
@@ -199,7 +201,7 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
 
         this.playerData.ProcessIncomingDamage(scaled);
 
-        this.playerData.TakeDamage(Mathf.RoundToInt(scaled.Amount));
+        this.playerData.TakeDamage(scaled.Amount);
 
         if (info.Knockback > 0f)
         {
@@ -355,11 +357,26 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
     /// Plays a weapon/tool animation dynamically via override controller.
     /// </summary>
     /// <param name="clip">The clip to set.</param>
-    public void PlayUseAnimation(AnimationClip clip)
+    /// <param name="duration">
+    /// How long the animation should take in seconds. The clip is played at the
+    /// speed that fits this duration, so it matches the attack interval.
+    /// </param>
+    public void PlayUseAnimation(AnimationClip clip, float duration)
     {
         this.overrideController["Use"] = clip;
 
+        float clampedDuration = Mathf.Max(0.01f, duration);
+
+        this.animator.speed = clip.length / clampedDuration;
         this.animator.SetTrigger("Use");
+
+        if (this.useAnimationRestore != null)
+        {
+            this.StopCoroutine(this.useAnimationRestore);
+        }
+
+        this.useAnimationRestore = this.StartCoroutine(
+            this.RestoreAnimatorSpeed(clampedDuration));
     }
 
     /// <summary>
@@ -750,6 +767,14 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
         }
 
         this.inventoryBreathingCoroutine = null;
+    }
+
+    private IEnumerator RestoreAnimatorSpeed(float delay)
+    {
+        yield return new WaitForSeconds(delay);
+
+        this.animator.speed = 1f;
+        this.useAnimationRestore = null;
     }
 
     private IEnumerator PlayerPauser(float time)

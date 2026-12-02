@@ -9,21 +9,21 @@ using Direction = EnemyBody.Direction;
 public class ChickenHead : EnemyHead
 {
     [Header("Attack")]
-    [SaveField(1, 10, displayName: "Attack speed", description: "The speed at which this enemy attacks.")]
+    [SaveField(1, 3, displayName: "Attack speed", description: "The speed at which this enemy attacks.")]
     [SerializeField]
-    private float attackSpeed = 1f;
+    private float attackSpeed = 2f;
 
     [SaveField(1, 20, displayName: "Egg speed", description: "The speed at which an egg moves.")]
     [SerializeField]
-    private float eggSpeed = 6f;
+    private float eggSpeed = 10.5f;
 
-    [SaveField(1, 50, displayName: "Egg damage", description: "The damage an egg deals.")]
+    [SaveField(1, 100, displayName: "Egg damage", description: "The damage an egg deals.")]
     [SerializeField]
-    private int eggDamage = 1;
+    private float eggDamage = 50f;
 
-    [SaveField(0, 10, displayName: "Knockback", description: "The knockback an egg deals.")]
+    [SaveField(1, 10, displayName: "Knockback", description: "The knockback an egg deals.")]
     [SerializeField]
-    private int eggKnockback = 5;
+    private float eggKnockback = 5.5f;
 
     [SerializeField]
     private EggProjectile eggPrefab;
@@ -101,7 +101,7 @@ public class ChickenHead : EnemyHead
         this.state = State.Idle;
         this.currentAnimation = null;
 
-        this.ScheduleNextAttack();
+        this.nextAttackTime = Time.time + this.GetAttackInterval();
         this.ScheduleAmbient();
 
         this.UpdateSortingOrder();
@@ -190,11 +190,13 @@ public class ChickenHead : EnemyHead
             return;
         }
 
+        float interval = this.GetAttackInterval();
+
         // Each time the interval expires, only attack with a certain chance.
         // Otherwise wait for the next interval and roll again.
         if (Random.value > this.attackChance)
         {
-            this.ScheduleNextAttack();
+            this.nextAttackTime = Time.time + interval;
             return;
         }
 
@@ -209,10 +211,11 @@ public class ChickenHead : EnemyHead
         string attackAnimation = "Attack" + this.attackDirection;
         this.Play(attackAnimation, true);
 
-        // The next attack is scheduled when this attack animation ends,
-        // so the cooldown can never expire while the chicken is still attacking.
+        // The animation is stretched over the interval, so the swing ends
+        // exactly when the next attack is allowed.
+        this.nextAttackTime = Time.time + interval;
         this.StopAllCoroutines();
-        this.StartCoroutine(this.WaitForAttackAnimation(attackAnimation));
+        this.StartCoroutine(this.WaitForAttackAnimation(attackAnimation, interval));
         this.StartCoroutine(this.ShootEggAfterDelay());
     }
 
@@ -233,13 +236,12 @@ public class ChickenHead : EnemyHead
         this.ShootEgg(DirectionToVector(this.attackDirection));
     }
 
-    private IEnumerator WaitForAttackAnimation(string animationName)
+    private IEnumerator WaitForAttackAnimation(string animationName, float interval)
     {
         if (this.animator == null)
         {
             this.state = State.Idle;
             this.UpdateSortingOrder();
-            this.ScheduleNextAttack();
             this.ScheduleAmbient();
             this.RefreshAnimation();
             yield break;
@@ -247,6 +249,13 @@ public class ChickenHead : EnemyHead
 
         // Wait until Unity has entered the attack animation.
         yield return null;
+
+        AnimatorStateInfo info = this.animator.GetCurrentAnimatorStateInfo(0);
+
+        if (info.IsName(animationName) && info.length > 0f)
+        {
+            this.animator.speed = info.length / Mathf.Max(0.01f, interval);
+        }
 
         while (this.animator != null &&
                this.animator.GetCurrentAnimatorStateInfo(0).IsName(animationName) &&
@@ -270,17 +279,21 @@ public class ChickenHead : EnemyHead
             yield return null;
         }
 
+        if (this.animator != null)
+        {
+            this.animator.speed = 1f;
+        }
+
         if (this.state == State.Attacking)
         {
             this.state = State.Idle;
             this.UpdateSortingOrder();
-            this.ScheduleNextAttack();
             this.ScheduleAmbient();
             this.RefreshAnimation();
         }
     }
 
-    private void ScheduleNextAttack()
+    private float GetAttackInterval()
     {
         // attackSpeed represents the approximate number of attacks
         // per second. Randomize the delay around its base interval.
@@ -298,7 +311,7 @@ public class ChickenHead : EnemyHead
             minMultiplier,
             maxMultiplier);
 
-        this.nextAttackTime = Time.time + this.ScaleAttackInterval(randomInterval);
+        return this.ScaleAttackInterval(randomInterval);
     }
 
     private void ShootEgg(Vector2 direction)

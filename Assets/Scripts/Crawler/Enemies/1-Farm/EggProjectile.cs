@@ -36,7 +36,7 @@ public class EggProjectile : MonoBehaviour
     /// <param name="speed">The speed of the egg.</param>
     /// <param name="damageAmount">The damage before scaling by the shooter.</param>
     /// <param name="knockback">The knockback the egg should have.</param>
-    public void Initialize(EnemyBody shooter, Vector2 direction, float speed, int damageAmount, float knockback)
+    public void Initialize(EnemyBody shooter, Vector2 direction, float speed, float damageAmount, float knockback)
     {
         this.owner = shooter;
         this.rb.linearVelocity = direction * speed;

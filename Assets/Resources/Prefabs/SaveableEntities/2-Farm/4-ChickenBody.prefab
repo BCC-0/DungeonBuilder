@@ -214,8 +214,8 @@ MonoBehaviour:
   hoverDescription: Tries to keep a minimum distance from the player.
   hurtColor: {r: 1, g: 0, b: 0, a: 1}
   hurtFlashDuration: 0.15
-  maxHealth: 10
-  moveSpeed: 2
+  maxHealth: 50
+  moveSpeed: 3
   detectionRange: 8
   head: {fileID: 0}
   headAnchor: {fileID: 8365387579630754373}
@@ -230,6 +230,7 @@ MonoBehaviour:
   canReceiveKnockback: 1
   worldUIPrefab: {fileID: 8618921704680522894, guid: e3e1404445a2b3b43b3814de6884c868, type: 3}
   worldUIOffset: {x: 0, y: 2}
+  deathBurstPrefab: {fileID: 3392129956307623918, guid: 58f4eac72adf6b74a99c83fb47b0b9a0, type: 3}
   knockbackDuration: 0.2
   bodyAnimator: {fileID: 9182072126310494902}
 --- !u!50 &2839116584964622822

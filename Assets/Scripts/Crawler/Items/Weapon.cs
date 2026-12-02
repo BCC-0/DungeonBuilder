@@ -9,10 +9,11 @@ public abstract class Weapon : EquippableItem
     [Header("Weapon Stats")]
     [SerializeField]
     [RuntimeEditable(min: 1, 100, priority: 10, displayName: "Damage", description: "The damage this weapon deals.")]
-    private float baseDamage;
+    private float baseDamage = 50f;
 
     [SerializeField]
-    private float knockbackForce;
+    [RuntimeEditable(min: 1f, max: 10f, priority: 20, displayName: "Knockback", description: "The knockback this weapon deals.")]
+    private float knockbackForce = 5.5f;
 
     [Header("Status Effects")]
     [SerializeField]
