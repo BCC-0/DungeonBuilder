@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f4754794124b6747aad16bd1ea733a8, type: 3}
+  m_Name: 7 Attack Speed Down Potion
+  m_EditorClassIdentifier: Assembly-CSharp::PotionItem
+  itemID: Attack Speed Down Potion
+  itemName: Attack Speed Down Potion
+  icon: {fileID: -5647842302676152296, guid: 507f3a25b41aa0d4da8369a529a0c478, type: 3}
+  description: Gives the player the attack speed down status effect.
+  prefab: {fileID: 0}
+  itemType: 2
+  uniqueID: 
+  effect: {fileID: 11400000, guid: 90a25c7baca807a4987f3fd965c656dd, type: 2}
+  duration: 0
+  level: 1
+  healAmount: 0

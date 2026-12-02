@@ -5,7 +5,7 @@ using UnityEngine.EventSystems;
 /// Shows the hover popup for the UI element it is attached to after the
 /// player rested the cursor on it.
 /// </summary>
-public class HoverInfoTarget : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
+public class HoverInfoTarget : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler
 {
     private HoverInfo info = HoverInfo.Empty;
 
@@ -73,6 +73,18 @@ public class HoverInfoTarget : MonoBehaviour, IPointerEnterHandler, IPointerExit
         if (HoverTooltipManager.Instance != null)
         {
             HoverTooltipManager.Instance.EndHover(this);
+        }
+    }
+
+    /// <summary>
+    /// Shows the popup at once when the element is tapped on a touch screen.
+    /// </summary>
+    /// <param name="eventData">The pointer event data.</param>
+    public void OnPointerDown(PointerEventData eventData)
+    {
+        if (HoverTooltipManager.Instance != null)
+        {
+            HoverTooltipManager.Instance.Tap(this);
         }
     }
 

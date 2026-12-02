@@ -673,6 +673,12 @@ public class BuilderEntity : SaveableEntity
                 continue;
             }
 
+            if (source is Item item &&
+                !item.IsRuntimeFieldVisible(field.Name))
+            {
+                continue;
+            }
+
             object value =
                 this.CopyIfEntityList(
                     field,
@@ -819,8 +825,8 @@ public class BuilderEntity : SaveableEntity
         else
         {
             Debug.Log(
-                $"BuilderEntity is invisible: " +
-                $"{this.PrefabID} at {this.transform.position}");
+                $"BuilderEntity is invisible: {this.PrefabID} at " +
+                GridPositionText.Format(this.transform.position));
         }
     }
 

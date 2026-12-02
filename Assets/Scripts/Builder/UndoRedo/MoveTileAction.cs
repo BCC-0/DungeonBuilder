@@ -46,8 +46,10 @@ public class MoveTileAction : IUndoableAction
 
         if (!this.tilemap.MoveTile(from, to))
         {
-            WarningManager.Warn(
-                $"Could not move tile from {from} to {to}.");
+                            WarningManager.Warn(
+                    $"Could not move tile from {GridPositionText.Format(from)} " +
+                    $"to {GridPositionText.Format(to)}.");
+
         }
     }
 }

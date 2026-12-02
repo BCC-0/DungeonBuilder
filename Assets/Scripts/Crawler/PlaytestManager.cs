@@ -296,6 +296,11 @@ public class PlaytestManager : MonoBehaviour
     /// <returns>The coroutine enumerator.</returns>
     private IEnumerator LoadBuilderAsync()
     {
+        // Leaving a playtest while the inventory is open would otherwise keep
+        // the builder paused and every world UI hidden in the next playtest.
+        Time.timeScale = 1f;
+        EntityWorldUI.SetGlobalEnabled(true);
+
         BuilderLoadingOverlay.Show();
 
         // Let the loading screen draw before the scene load takes over the frame.
@@ -371,7 +376,8 @@ public class PlaytestManager : MonoBehaviour
                 {
                     errors.Add(
                         $"Item entity '{entity.PrefabID}' at " +
-                        $"{entity.transform.position} has no valid ItemID.");
+                        $"{GridPositionText.Format(entity.transform.position)} " +
+                        "has no valid ItemID.");
                 }
             }
         }
@@ -534,8 +540,9 @@ public class PlaytestManager : MonoBehaviour
             if (isEnemy && !hasHead)
             {
                 errors.Add(
-                    $"Enemy '{entity.name}' at {entity.transform.position} " +
-                    $"has no head assigned.");
+                    $"Enemy '{entity.name}' at " +
+                    $"{GridPositionText.Format(entity.transform.position)} " +
+                    "has no head assigned.");
             }
         }
 
@@ -550,8 +557,9 @@ public class PlaytestManager : MonoBehaviour
                 owners.Count == 0)
             {
                 errors.Add(
-                    $"Head '{head.name}' at {head.transform.position} " +
-                    $"is not consumed by any enemy.");
+                    $"Head '{head.name}' at " +
+                    $"{GridPositionText.Format(head.transform.position)} " +
+                    "is not consumed by any enemy.");
                 continue;
             }
 
@@ -560,7 +568,8 @@ public class PlaytestManager : MonoBehaviour
                 if (!IsPrefabOfType<EnemyBody>(owner))
                 {
                     errors.Add(
-                        $"Head '{head.name}' at {head.transform.position} " +
+                        $"Head '{head.name}' at " +
+                        $"{GridPositionText.Format(head.transform.position)} " +
                         $"is consumed by '{owner.name}', which is not an enemy body.");
                 }
             }
@@ -568,7 +577,8 @@ public class PlaytestManager : MonoBehaviour
             if (owners.Count > 1)
             {
                 errors.Add(
-                    $"Head '{head.name}' at {head.transform.position} " +
+                    $"Head '{head.name}' at " +
+                    $"{GridPositionText.Format(head.transform.position)} " +
                     $"is consumed by {owners.Count} entities; it must be exactly one.");
             }
         }

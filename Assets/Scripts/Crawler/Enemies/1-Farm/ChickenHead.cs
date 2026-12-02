@@ -166,6 +166,12 @@ public class ChickenHead : EnemyHead
 
     private void TryAttack()
     {
+        if (this.Body != null && !this.Body.CanAttack)
+        {
+            this.nextAttackTime = Time.time + 0.5f;
+            return;
+        }
+
         Transform player = this.Body != null
             ? this.Body.PlayerTransform
             : null;
@@ -215,6 +221,12 @@ public class ChickenHead : EnemyHead
         if (this.eggSpawnDelay > 0f)
         {
             yield return new WaitForSeconds(this.eggSpawnDelay);
+        }
+
+        // Fear or another effect can start while the attack winds up.
+        if (this.Body != null && !this.Body.CanAttack)
+        {
+            yield break;
         }
 
         // Fire only in the direction the head is looking.
@@ -286,7 +298,7 @@ public class ChickenHead : EnemyHead
             minMultiplier,
             maxMultiplier);
 
-        this.nextAttackTime = Time.time + randomInterval;
+        this.nextAttackTime = Time.time + this.ScaleAttackInterval(randomInterval);
     }
 
     private void ShootEgg(Vector2 direction)

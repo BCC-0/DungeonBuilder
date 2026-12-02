@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Reflection;
 using System.Text;
@@ -140,6 +141,18 @@ public abstract class Item : ScriptableObject
     }
 
     /// <summary>
+    /// Checks whether a runtime editable field is shown in the builder.
+    /// Items can hide a field that changes nothing for them, such as the level
+    /// of an effect that has only one level.
+    /// </summary>
+    /// <param name="fieldName">The name of the runtime editable field.</param>
+    /// <returns>True when the field should be shown.</returns>
+    public virtual bool IsRuntimeFieldVisible(string fieldName)
+    {
+        return true;
+    }
+
+    /// <summary>
     /// Gets the description for all user-editable fields.
     /// </summary>
     /// <returns>A string with the descriptions.</returns>
@@ -240,6 +253,13 @@ public abstract class Item : ScriptableObject
         {
             writer.Write((string)value ?? string.Empty);
         }
+        else if (type.IsEnum)
+        {
+            writer.Write(
+                Convert.ToInt32(
+                    value,
+                    CultureInfo.InvariantCulture));
+        }
         else
         {
             Debug.LogError($"Unsupported RuntimeEditable type: {type}");
@@ -249,6 +269,14 @@ public abstract class Item : ScriptableObject
     private object ReadFieldValue(BinaryReader reader, Type type)
     {
         // Always read something to keep the stream aligned, even if the field no longer exists.
+        if (type != null &&
+            type.IsEnum)
+        {
+            return Enum.ToObject(
+                type,
+                reader.ReadInt32());
+        }
+
         if (type == typeof(float) || type == null)
         {
             return reader.ReadSingle();

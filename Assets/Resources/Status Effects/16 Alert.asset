@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f0861c154583daa45a3b167e282772fd, type: 3}
+  m_Name: 16 Alert
+  m_EditorClassIdentifier: Assembly-CSharp::StatusEffectDefinition
+  effectName: Alert
+  description: Finds the nearest target
+  icon: {fileID: 1569274756, guid: 72a87b22bf557f44383147338d71e446, type: 3}
+  duration: 5
+  maxStacks: 1
+  maxLevel: 5
+  levelValues:
+  - stat: 8
+    values:
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+  damageDealtMultiplier: 1
+  damageTakenMultiplier: 1
+  attackSpeedMultiplier: 1
+  moveSpeedMultiplier: 1
+  visionMultiplier: 1
+  visionRadius: 0
+  damagePerSecond: 0
+  preventsMovement: 0
+  preventsAttack: 0
+  preventsItemUse: 0
+  fleesFromAttacker: 0
+  confusesMovement: 0
+  revealsTarget: 1
+  damageReflection: 0
+  alertLineVisual: {fileID: 8742737794987564597, guid: 5e299778f741e2e4ea241361b06cbadc, type: 3}

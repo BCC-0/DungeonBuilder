@@ -218,6 +218,7 @@ MonoBehaviour:
   melee: 0
   repeatInterval: 0
   knockback: 0
+  effects: []
 --- !u!1 &8556236554399217041
 GameObject:
   m_ObjectHideFlags: 0

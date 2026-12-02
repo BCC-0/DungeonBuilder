@@ -6527,6 +6527,8 @@ MonoBehaviour:
   m_ChildAlignment: 0
   spacing: 50
   rowSpacing: 50
+  maxPerRow: 0
+  growUpward: 0
 --- !u!1 &907279046
 GameObject:
   m_ObjectHideFlags: 0
