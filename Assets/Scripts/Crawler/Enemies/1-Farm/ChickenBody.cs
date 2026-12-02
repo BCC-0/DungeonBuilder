@@ -6,8 +6,8 @@
 public class ChickenBody : EnemyBody
 {
     [Header("Movement")]
-    [SaveField(min: 1, max: 10, displayName: "distance", description: "The distance this enemy tries to be from the player.")]
-    private int minDistance = 3;
+    [SaveField(min: 1, max: 15, displayName: "distance", description: "The distance this enemy tries to be from the player.")]
+    private int minDistance = 8;
 
     private float distanceTolerance = 0.2f;
     private float randomWalkDuration = 1f;

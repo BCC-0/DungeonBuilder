@@ -16,15 +16,15 @@ public class PotionItem : ConsumableItem
     [SerializeField]
     [Min(0f)]
     [RuntimeEditable(min: 0f, max: 300f, priority: 20, displayName: "Duration (s)", description: "How long the effect lasts in seconds. Zero lasts until the effect is removed.")]
-    private float duration;
+    private float duration = 150f;
 
     [SerializeField]
     [RuntimeEditable(priority: 30, displayName: "Level", description: "The strength of the effect. I is the weakest level, V the strongest.")]
     private StatusEffectLevel level = StatusEffectLevel.I;
 
     [SerializeField]
-    [Min(0)]
-    private int healAmount;
+    [Min(0f)]
+    private float healAmount;
 
     /// <summary>
     /// Gets the effect this potion applies.

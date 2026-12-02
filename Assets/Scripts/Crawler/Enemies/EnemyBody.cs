@@ -19,22 +19,22 @@ public abstract class EnemyBody : StatusEffectEntity, IDamageable
     /// The maximum health.
     /// </summary>
     [SerializeField]
-    [SaveField(1, 500, priority: 8, displayName: "health", description: "The max amount of health the enemy can have.")]
-    private int maxHealth = 10;
+    [SaveField(1, 100, priority: 8, displayName: "health", description: "The max amount of health the enemy can have.")]
+    private float maxHealth = 50f;
 
     /// <summary>
     /// The movement speed.
     /// </summary>
     [SerializeField]
-    [SaveField(0, 12, priority: 7, displayName: "speed", description: "The speed the enemy moves at.")]
-    private float moveSpeed = 2f;
+    [SaveField(1, 5, priority: 7, displayName: "speed", description: "The speed the enemy moves at.")]
+    private float moveSpeed = 3f;
 
     /// <summary>
     /// The distance within which the enemy detects the player. Outside of
     /// this range the enemy wanders instead of reacting to the player.
     /// </summary>
     [SerializeField]
-    [SaveField(1, 30, priority: 6, displayName: "range", description: "The range from where the enemy can spot the player.")]
+    [SaveField(1, 15, priority: 6, displayName: "range", description: "The range from where the enemy can spot the player.")]
     private float detectionRange = 8f;
 
     /// <summary>
@@ -88,11 +88,16 @@ public abstract class EnemyBody : StatusEffectEntity, IDamageable
 
     private EntityWorldUI entityWorldUI;
 
+    [Header("Death")]
+    [SerializeField]
+    [Tooltip("Optional effect that bursts into the pixels of this enemy when it dies.")]
+    private PixelBurstEffect deathBurstPrefab;
+
     private Transform redirectedPlayerTarget;
 
     private float bobTime;
 
-    private int currentHealth;
+    private float currentHealth;
     private float damageMultiplier = 1f;
     private CrawlerPlayerData player;
     private Transform threat;
@@ -314,12 +319,12 @@ public abstract class EnemyBody : StatusEffectEntity, IDamageable
     /// <summary>
     /// Gets the maximum health.
     /// </summary>
-    protected int MaxHealth => this.maxHealth;
+    protected float MaxHealth => this.maxHealth;
 
     /// <summary>
     /// Gets the current health. Only the enemy itself can change it.
     /// </summary>
-    protected int CurrentHealth => this.currentHealth;
+    protected float CurrentHealth => this.currentHealth;
 
     /// <summary>
     /// Gets the head of this enemy.
@@ -408,8 +413,8 @@ public abstract class EnemyBody : StatusEffectEntity, IDamageable
         }
 
         this.currentHealth = Mathf.Max(
-            this.currentHealth - Mathf.RoundToInt(damage.Amount),
-            0);
+            this.currentHealth - damage.Amount,
+            0f);
 
         this.entityWorldUI?.UpdateUI(
             this.DisplayName,
@@ -423,7 +428,7 @@ public abstract class EnemyBody : StatusEffectEntity, IDamageable
             this.ApplyKnockback(damage.Direction, damage.Knockback);
         }
 
-        if (this.currentHealth == 0)
+        if (this.currentHealth <= 0f)
         {
             this.Die();
         }
@@ -443,8 +448,8 @@ public abstract class EnemyBody : StatusEffectEntity, IDamageable
         }
 
         this.currentHealth = Mathf.Max(
-            this.currentHealth - Mathf.RoundToInt(amount),
-            0);
+            this.currentHealth - amount,
+            0f);
 
         this.entityWorldUI?.UpdateUI(
             this.DisplayName,
@@ -453,7 +458,7 @@ public abstract class EnemyBody : StatusEffectEntity, IDamageable
 
         this.FlashHurtEffect();
 
-        if (this.currentHealth == 0)
+        if (this.currentHealth <= 0f)
         {
             this.Die();
         }
@@ -625,7 +630,44 @@ public abstract class EnemyBody : StatusEffectEntity, IDamageable
             this.head.OnDeath();
         }
 
+        this.SpawnDeathBurst();
+
         Destroy(this.gameObject);
+    }
+
+    private void SpawnDeathBurst()
+    {
+        if (this.deathBurstPrefab == null)
+        {
+            return;
+        }
+
+        List<SpriteRenderer> renderers = new List<SpriteRenderer>();
+
+        foreach (SpriteRenderer renderer in this.GetComponentsInChildren<SpriteRenderer>(true))
+        {
+            if (renderer == null ||
+                !renderer.enabled ||
+                renderer.sprite == null ||
+                renderer.GetComponent<EntitySelectionOutline>() != null)
+            {
+                continue;
+            }
+
+            renderers.Add(renderer);
+        }
+
+        if (renderers.Count == 0)
+        {
+            return;
+        }
+
+        PixelBurstEffect burst = Instantiate(
+            this.deathBurstPrefab,
+            this.transform.position,
+            Quaternion.identity);
+
+        burst.Play(renderers);
     }
 
     private void OnEnable()

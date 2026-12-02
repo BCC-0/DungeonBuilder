@@ -23,8 +23,8 @@ public class DamageSource : MonoBehaviour
     private float repeatInterval;
 
     [SerializeField]
-    [Min(0f)]
-    private float knockback;
+    [Range(1f, 10f)]
+    private float knockback = 5.5f;
 
     [Header("Status Effects")]
     [SerializeField]

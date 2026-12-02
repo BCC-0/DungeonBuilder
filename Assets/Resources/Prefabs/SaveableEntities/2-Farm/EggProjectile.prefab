@@ -217,7 +217,7 @@ MonoBehaviour:
   team: 2
   melee: 0
   repeatInterval: 0
-  knockback: 0
+  knockback: 1
   effects: []
 --- !u!1 &8556236554399217041
 GameObject:

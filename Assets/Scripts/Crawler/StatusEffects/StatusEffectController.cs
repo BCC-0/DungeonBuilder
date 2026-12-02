@@ -263,12 +263,12 @@ public class StatusEffectController : MonoBehaviour
                 instance.Level) * instance.Stacks * deltaTime;
         }
 
-        // Damage is dealt in whole points, so damage over time that deals a
-        // fraction per frame still hurts the integer health of the entity.
+        // Batch the damage so the hurt flash does not run every frame, but
+        // keep the fraction, because health is a float now.
         if (this.pendingDamage >= 1f)
         {
-            float damage = Mathf.Floor(this.pendingDamage);
-            this.pendingDamage -= damage;
+            float damage = this.pendingDamage;
+            this.pendingDamage = 0f;
             this.entity.ApplyStatusDamage(damage);
         }
 
