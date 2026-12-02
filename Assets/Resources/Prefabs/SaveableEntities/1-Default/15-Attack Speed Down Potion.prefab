@@ -154,7 +154,7 @@ GameObject:
   - component: {fileID: 1786317876283086935}
   - component: {fileID: 5460761609657749304}
   - component: {fileID: 7322142211290202320}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: 15-Attack Speed Down Potion
   m_TagString: Item
   m_Icon: {fileID: 0}
@@ -252,7 +252,7 @@ SpriteRenderer:
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
-  m_SpriteSortPoint: 0
+  m_SpriteSortPoint: 1
 --- !u!58 &1786317876283086935
 CircleCollider2D:
   m_ObjectHideFlags: 0
