@@ -128,7 +128,7 @@ MonoBehaviour:
   currentHealth: 50
   healthSlider: {fileID: 0}
   healthText: {fileID: 0}
-  moveSpeed: 3
+  moveSpeed: 4
   inventoryCanvas: {fileID: 0}
   inventoryDescriptionText: {fileID: 0}
   inventoryWeaponsUI: {fileID: 0}

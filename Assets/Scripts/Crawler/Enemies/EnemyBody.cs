@@ -26,8 +26,8 @@ public abstract class EnemyBody : StatusEffectEntity, IDamageable
     /// The movement speed.
     /// </summary>
     [SerializeField]
-    [SaveField(1, 5, priority: 7, displayName: "speed", description: "The speed the enemy moves at.")]
-    private float moveSpeed = 3f;
+    [SaveField(1, 7, priority: 7, displayName: "speed", description: "The speed the enemy moves at.")]
+    private float moveSpeed = 4f;
 
     /// <summary>
     /// The distance within which the enemy detects the player. Outside of
@@ -519,12 +519,12 @@ public abstract class EnemyBody : StatusEffectEntity, IDamageable
             ? this.headAnchor
             : this.transform;
 
-        this.UpdateHeadAnchorPosition();
-
         this.head.transform.SetParent(parent, false);
-        this.head.transform.localPosition = Vector3.zero;
         this.head.transform.localRotation = Quaternion.identity;
         this.head.transform.localScale = Vector3.one;
+        this.head.transform.localPosition = Vector3.zero;
+
+        this.UpdateHeadAnchorPosition();
 
         this.head.Attach(this);
         this.head.SetFacingDirection(this.visibleDirection);
@@ -805,12 +805,7 @@ public abstract class EnemyBody : StatusEffectEntity, IDamageable
 
     private void UpdateHeadAnchorPosition()
     {
-        if (this.headAnchor == null)
-        {
-            return;
-        }
-
-        this.headAnchor.localPosition = this.visibleDirection switch
+        Vector3 position = this.visibleDirection switch
         {
             Direction.Down => this.headDownPosition,
             Direction.Right => this.headRightPosition,
@@ -818,5 +813,14 @@ public abstract class EnemyBody : StatusEffectEntity, IDamageable
             Direction.Left => this.headLeftPosition,
             _ => Vector3.zero
         };
+
+        if (this.headAnchor != null)
+        {
+            this.headAnchor.localPosition = position;
+        }
+        else if (this.head != null)
+        {
+            this.head.transform.localPosition = position;
+        }
     }
 }

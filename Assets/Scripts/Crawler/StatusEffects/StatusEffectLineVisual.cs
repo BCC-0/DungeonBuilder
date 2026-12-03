@@ -35,6 +35,7 @@ public class StatusEffectLineVisual : MonoBehaviour
     private bool colorsStored;
     private Vector3 shapeScale;
     private bool shapeScaleStored;
+    private float shownOpacity = 1f;
 
     /// <summary>
     /// Shows this line between the entity and its target.
@@ -61,9 +62,48 @@ public class StatusEffectLineVisual : MonoBehaviour
         renderer.SetPosition(0, from + (Vector3.up * this.startHeight));
         renderer.SetPosition(1, to + (Vector3.up * this.endHeight));
 
-        float opacity = Mathf.Clamp01(
+        this.shownOpacity = Mathf.Clamp01(
             1f - (this.opacityFalloffPerExtraLine * targetIndex));
 
+        this.ApplyColors(renderer, this.shownOpacity);
+
+        this.PlaceParticles(from, to);
+    }
+
+    /// <summary>
+    /// Hides this line until it is shown again.
+    /// </summary>
+    public void Hide()
+    {
+        this.gameObject.SetActive(false);
+    }
+
+    /// <summary>
+    /// Sets how transparent this line is drawn, where zero hides it and one
+    /// draws it at the opacity it was shown with. The hue of the prefab is
+    /// never changed, so a fade only touches the alpha of its colours.
+    /// </summary>
+    /// <param name="opacity">The opacity from zero to one.</param>
+    public void SetOpacity(float opacity)
+    {
+        LineRenderer renderer = this.GetLine();
+
+        if (renderer == null)
+        {
+            return;
+        }
+
+        this.StoreColors(renderer);
+        this.ApplyColors(renderer, Mathf.Clamp01(opacity) * this.shownOpacity);
+    }
+
+    /// <summary>
+    /// Draws the colours of the prefab with the given opacity.
+    /// </summary>
+    /// <param name="renderer">The renderer to colour.</param>
+    /// <param name="opacity">The opacity from zero to one.</param>
+    private void ApplyColors(LineRenderer renderer, float opacity)
+    {
         renderer.startColor = new Color(
             this.startColor.r,
             this.startColor.g,
@@ -75,16 +115,6 @@ public class StatusEffectLineVisual : MonoBehaviour
             this.endColor.g,
             this.endColor.b,
             this.endColor.a * opacity);
-
-        this.PlaceParticles(from, to);
-    }
-
-    /// <summary>
-    /// Hides this line until it is shown again.
-    /// </summary>
-    public void Hide()
-    {
-        this.gameObject.SetActive(false);
     }
 
     /// <summary>

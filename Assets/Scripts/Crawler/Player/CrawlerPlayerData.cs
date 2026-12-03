@@ -24,8 +24,8 @@ public class CrawlerPlayerData : StatusEffectEntity
     private SpriteFontText healthText;
 
     [SerializeField]
-    [SaveField(1, 5, displayName: "speed", description: "The speed the player walks at.")]
-    private float moveSpeed = 3f;
+    [SaveField(1, 7, displayName: "speed", description: "The speed the player walks at.")]
+    private float moveSpeed = 4f;
 
     [Header("Inventory")]
     private List<Item> inventory = new List<Item>();
