@@ -12,6 +12,14 @@ public class ChickenBody : EnemyBody
     private float distanceTolerance = 0.2f;
     private float randomWalkDuration = 1f;
 
+    [SerializeField]
+    [Tooltip("How long the chicken stands still before it walks again while it does not target the player, at least, in seconds.")]
+    private float minIdleDuration = 2f;
+
+    [SerializeField]
+    [Tooltip("How long the chicken stands still before it walks again while it does not target the player, at most, in seconds.")]
+    private float maxIdleDuration = 5f;
+
     [Header("Knockback")]
     [SerializeField]
     private float knockbackDuration = 0.2f;
@@ -166,36 +174,46 @@ public class ChickenBody : EnemyBody
 
         if (this.randomWalkTimer <= 0f)
         {
-            // Pick a random cardinal direction, or stand still.
-            int choice = Random.Range(0, 5);
+            if (this.movement == Vector2.zero)
+            {
+                // Pick a random cardinal direction and walk it for a moment.
+                int choice = Random.Range(0, 4);
 
-            this.movement = choice switch
-            {
-                0 => Vector2.up,
-                1 => Vector2.down,
-                2 => Vector2.left,
-                3 => Vector2.right,
-                _ => Vector2.zero
-            };
+                this.movement = choice switch
+                {
+                    0 => Vector2.up,
+                    1 => Vector2.down,
+                    2 => Vector2.left,
+                    _ => Vector2.right
+                };
 
-            if (this.movement == Vector2.up)
-            {
-                this.FacingDirection = Direction.Up;
-            }
-            else if (this.movement == Vector2.down)
-            {
-                this.FacingDirection = Direction.Down;
-            }
-            else if (this.movement == Vector2.left)
-            {
-                this.FacingDirection = Direction.Left;
-            }
-            else if (this.movement == Vector2.right)
-            {
-                this.FacingDirection = Direction.Right;
-            }
+                if (this.movement == Vector2.up)
+                {
+                    this.FacingDirection = Direction.Up;
+                }
+                else if (this.movement == Vector2.down)
+                {
+                    this.FacingDirection = Direction.Down;
+                }
+                else if (this.movement == Vector2.left)
+                {
+                    this.FacingDirection = Direction.Left;
+                }
+                else
+                {
+                    this.FacingDirection = Direction.Right;
+                }
 
-            this.randomWalkTimer = this.randomWalkDuration;
+                this.randomWalkTimer = this.randomWalkDuration;
+            }
+            else
+            {
+                // Stand still again for a while before the next walk.
+                this.movement = Vector2.zero;
+                this.randomWalkTimer = Random.Range(
+                    Mathf.Min(this.minIdleDuration, this.maxIdleDuration),
+                    Mathf.Max(this.minIdleDuration, this.maxIdleDuration));
+            }
         }
 
         this.IsMoving = this.movement != Vector2.zero;
