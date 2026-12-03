@@ -215,7 +215,7 @@ MonoBehaviour:
   hurtColor: {r: 1, g: 0, b: 0, a: 1}
   hurtFlashDuration: 0.15
   maxHealth: 50
-  moveSpeed: 3
+  moveSpeed: 4
   detectionRange: 8
   head: {fileID: 0}
   headAnchor: {fileID: 8365387579630754373}
