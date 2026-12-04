@@ -10,6 +10,8 @@ using UnityEngine.Rendering;
 [RequireComponent(typeof(SortingGroup))]
 public abstract class EnemyBody : StatusEffectEntity, IDamageable
 {
+    private static int wallLayerMask;
+
     private static List<EnemyBody> activeEnemies = new List<EnemyBody>();
 
     [SaveField(priority: 10, displayName: "Name", description: "The name of this enemy.")]
@@ -249,7 +251,7 @@ public abstract class EnemyBody : StatusEffectEntity, IDamageable
 
     /// <summary>
     /// Gets a value indicating whether the player is within the detection
-    /// range. False when there is no player.
+    /// range and no wall blocks the view. False when there is no player.
     /// </summary>
     public bool IsPlayerDetected
     {
@@ -271,8 +273,11 @@ public abstract class EnemyBody : StatusEffectEntity, IDamageable
                 ? this.Rb.position
                 : this.Origin;
 
-            return Vector2.Distance(position, (Vector2)playerTransform.position)
-                <= this.DetectionRange;
+            Vector2 targetPosition = playerTransform.position;
+
+            return Vector2.Distance(position, targetPosition)
+                <= this.DetectionRange &&
+                HasClearView(position, targetPosition);
         }
     }
 
@@ -381,6 +386,23 @@ public abstract class EnemyBody : StatusEffectEntity, IDamageable
 
             return this.redirectedPlayerTarget;
         }
+    }
+
+    /// <summary>
+    /// Gets a value indicating whether no wall blocks the view between two
+    /// points.
+    /// </summary>
+    /// <param name="from">The position the view starts at.</param>
+    /// <param name="to">The position that is looked at.</param>
+    /// <returns>True when no wall is between the two positions.</returns>
+    public static bool HasClearView(Vector2 from, Vector2 to)
+    {
+        if (wallLayerMask == 0)
+        {
+            wallLayerMask = LayerMask.GetMask("Wall");
+        }
+
+        return !Physics2D.Linecast(from, to, wallLayerMask);
     }
 
     /// <summary>

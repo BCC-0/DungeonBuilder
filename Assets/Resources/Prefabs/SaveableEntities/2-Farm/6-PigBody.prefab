@@ -211,7 +211,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PigBody
   uniqueID: 
   spriteRenderer: {fileID: 6041290313076171271}
-  hoverDescription: 
+  hoverDescription: Bounces away any melee attacks.
   hurtColor: {r: 1, g: 0, b: 0, a: 1}
   hurtFlashDuration: 0.15
   maxHealth: 50
