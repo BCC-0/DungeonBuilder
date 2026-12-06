@@ -1,10 +1,11 @@
 ﻿using UnityEngine;
 
 /// <summary>
-/// The ram enemy body. While the head attacks it charges towards the player at
-/// the attacking speed of the head, and otherwise it wanders around like the
-/// pig. Its woolly body slows the player down on contact with the movement
-/// speed down status effect.
+/// The ram enemy body. While the head attacks it holds still for the attack
+/// start animation and then charges towards the player at the charge speed
+/// of the head; otherwise it wanders around like the pig. Its woolly body slows
+/// the player down on contact with the movement speed down status effect, and a
+/// hit ends the charge and pushes the ram back.
 /// </summary>
 public class RamBody : EnemyBody
 {
@@ -34,7 +35,7 @@ public class RamBody : EnemyBody
 
     [SerializeField]
     [Min(0f)]
-    [SaveField(0f, 300f, displayName: "slow time", description: "How long the slow lasts after the player touches the ram, in seconds. Zero lasts until the effect is removed, like the potion.")]
+    [SaveField(0, 300, displayName: "slow time (s)", description: "How long the slow lasts after the player touches the ram, in seconds. Zero lasts until the effect is removed, like the potion.")]
     private float slowTime = 5f;
 
     [Header("Knockback")]
@@ -55,41 +56,8 @@ public class RamBody : EnemyBody
     private float nextSlowTime;
 
     /// <summary>
-    /// Gets the head of this body as a ram head, or null when another head is
-    /// attached.
-    /// </summary>
-    private RamHead Ram => this.Head as RamHead;
-
-    /// <summary>
-    /// Gets the speed of the current step: the attacking speed of the head
-    /// while it attacks, and the normal move speed otherwise. Both follow the
-    /// movement speed status effects.
-    /// </summary>
-    private float CurrentSpeed
-    {
-        get
-        {
-            RamHead head = this.Ram;
-
-            if (head == null || !head.IsAttacking)
-            {
-                return this.MoveSpeed;
-            }
-
-            if (this.StatusEffects != null && this.StatusEffects.PreventsMovement)
-            {
-                return 0f;
-            }
-
-            return this.StatusEffects != null
-                ? head.AttackingSpeed * this.StatusEffects.MoveSpeedMultiplier
-                : head.AttackingSpeed;
-        }
-    }
-
-    /// <summary>
-    /// Charges towards the player while the head attacks, and wanders
-    /// otherwise. Only called while the body detects the player.
+    /// Wanders while the head does not move the ram itself. Only called while
+    /// the body detects the player.
     /// </summary>
     protected override void UpdateMovement()
     {
@@ -97,7 +65,7 @@ public class RamBody : EnemyBody
     }
 
     /// <summary>
-    /// Also charges while the body itself does not detect the player, because
+    /// Also wanders while the body itself does not detect the player, because
     /// the eyesight of the head decides when the ram attacks.
     /// </summary>
     protected override void UpdateWander()
@@ -124,26 +92,40 @@ public class RamBody : EnemyBody
     }
 
     /// <summary>
+    /// Moves the ram where its head wants it to go, keeping the knockback pause
+    /// and the walk animation of the body.
+    /// </summary>
+    /// <param name="direction">The direction to move in.</param>
+    /// <param name="speed">The speed to move at.</param>
+    protected override void ApplyHeadMovement(Vector2 direction, float speed)
+    {
+        speed = this.ApplyMovementEffects(speed);
+
+        this.movement = direction;
+        this.IsMoving = speed > 0f;
+
+        if (direction != Vector2.zero)
+        {
+            this.FacingDirection = ToCardinalDirection(direction);
+        }
+
+        this.ApplyMovement(speed);
+        this.UpdateAnimation();
+    }
+
+    /// <summary>
     /// Slows the player that touches the woolly body.
     /// </summary>
-    /// <param name="collision">The collision with the player.</param>
-    private void OnCollisionEnter2D(Collision2D collision)
+    /// <param name="player">The player that touches the ram.</param>
+    protected override void OnPlayerContact(CrawlerPlayerData player)
     {
-        this.TrySlow(collision.collider);
+        this.TrySlow(player);
+
+        base.OnPlayerContact(player);
     }
 
     /// <summary>
-    /// Keeps the slow refreshed while the player stays in contact with the
-    /// woolly body.
-    /// </summary>
-    /// <param name="collision">The collision with the player.</param>
-    private void OnCollisionStay2D(Collision2D collision)
-    {
-        this.TrySlow(collision.collider);
-    }
-
-    /// <summary>
-    /// Charges or wanders, depending on whether the head attacks.
+    /// Wanders while the head does not move the ram itself.
     /// </summary>
     private void UpdateWalking()
     {
@@ -153,56 +135,7 @@ public class RamBody : EnemyBody
             return;
         }
 
-        if (this.Ram != null && this.Ram.IsAttacking)
-        {
-            this.ChargePlayer();
-        }
-        else
-        {
-            this.MoveRandomly();
-        }
-    }
-
-    /// <summary>
-    /// Walks towards the player along one axis, with the attacking speed of
-    /// the head, which is the attack of the ram.
-    /// </summary>
-    private void ChargePlayer()
-    {
-        Transform playerTransform = this.PlayerTransform;
-
-        if (playerTransform == null || this.Rb == null)
-        {
-            this.StandStill();
-            return;
-        }
-
-        Vector2 toPlayer = (Vector2)playerTransform.position - this.Rb.position;
-
-        this.randomWalkTimer = 0f;
-        this.MoveAlongOneAxis(toPlayer);
-        this.ApplyMovement();
-        this.UpdateAnimation();
-    }
-
-    /// <summary>
-    /// Picks the cardinal direction of the given vector and walks that way.
-    /// </summary>
-    /// <param name="direction">The direction to walk in.</param>
-    private void MoveAlongOneAxis(Vector2 direction)
-    {
-        if (Mathf.Abs(direction.x) > Mathf.Abs(direction.y))
-        {
-            this.movement = direction.x >= 0f ? Vector2.right : Vector2.left;
-            this.FacingDirection = direction.x >= 0f ? Direction.Right : Direction.Left;
-        }
-        else
-        {
-            this.movement = direction.y >= 0f ? Vector2.up : Vector2.down;
-            this.FacingDirection = direction.y >= 0f ? Direction.Up : Direction.Down;
-        }
-
-        this.IsMoving = this.movement != Vector2.zero;
+        this.MoveRandomly();
     }
 
     /// <summary>
@@ -256,20 +189,21 @@ public class RamBody : EnemyBody
         }
 
         this.IsMoving = this.movement != Vector2.zero;
-        this.ApplyMovement();
+        this.ApplyMovement(this.WanderSpeed);
         this.UpdateAnimation();
     }
 
     /// <summary>
     /// Stops the body and shows the idle animation, which happens while a
-    /// status effect prevents movement.
+    /// status effect prevents movement or while the attack start animation
+    /// plays.
     /// </summary>
     private void StandStill()
     {
         this.movement = Vector2.zero;
         this.randomWalkTimer = 0f;
         this.IsMoving = false;
-        this.ApplyMovement();
+        this.ApplyMovement(0f);
         this.UpdateAnimation();
     }
 
@@ -277,7 +211,8 @@ public class RamBody : EnemyBody
     /// Moves the rigidbody one step, unless the physics push of the knockback
     /// is still moving the ram.
     /// </summary>
-    private void ApplyMovement()
+    /// <param name="speed">The speed to move at.</param>
+    private void ApplyMovement(float speed)
     {
         if (this.Rb == null)
         {
@@ -297,20 +232,30 @@ public class RamBody : EnemyBody
         }
 
         Vector2 nextPosition = this.Rb.position
-            + (this.movement * this.CurrentSpeed * Time.fixedDeltaTime);
+            + (this.movement * speed * Time.fixedDeltaTime);
 
         this.Rb.MovePosition(nextPosition);
     }
 
     /// <summary>
-    /// Plays the walk or idle animation immediately on the first frame and
-    /// whenever the ram starts or stops walking.
+    /// Keeps the walk playback speed in step with the attack speed while the
+    /// ram charges, and plays the walk or idle animation immediately on the
+    /// first frame and whenever the ram starts or stops walking.
     /// </summary>
     private void UpdateAnimation()
     {
         if (this.bodyAnimator == null)
         {
             return;
+        }
+
+        if (this.Head is RamHead ramHead && ramHead.IsCharging)
+        {
+            this.bodyAnimator.speed = ramHead.ChargeAnimationSpeed;
+        }
+        else
+        {
+            this.bodyAnimator.speed = 1f;
         }
 
         if (!this.animationInitialized ||
@@ -341,17 +286,10 @@ public class RamBody : EnemyBody
     /// Applies the slow to the player, at most once per refresh interval, so
     /// the effect does not expire while the player keeps touching the ram.
     /// </summary>
-    /// <param name="collider">The collider that touched the ram.</param>
-    private void TrySlow(Collider2D collider)
+    /// <param name="player">The player that touches the ram.</param>
+    private void TrySlow(CrawlerPlayerData player)
     {
-        if (this.slowEffect == null || Time.time < this.nextSlowTime)
-        {
-            return;
-        }
-
-        CrawlerPlayerData player = collider.GetComponentInParent<CrawlerPlayerData>();
-
-        if (player == null)
+        if (player == null || this.slowEffect == null || Time.time < this.nextSlowTime)
         {
             return;
         }

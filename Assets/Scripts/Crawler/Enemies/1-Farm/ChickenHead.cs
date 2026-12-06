@@ -9,7 +9,7 @@ using Direction = EnemyBody.Direction;
 public class ChickenHead : EnemyHead
 {
     [Header("Attack")]
-    [SaveField(1, 3, displayName: "Attack speed", description: "The speed at which this enemy attacks.")]
+    [SaveField(1, 3, displayName: "Attack speed", description: "The amount of attack chances per second.")]
     [SerializeField]
     private float attackSpeed = 2f;
 

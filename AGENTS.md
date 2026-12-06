@@ -140,7 +140,40 @@ behalf without approval, or "fix" import settings.
 
 ---
 
-## 5. Working checklist
+## 5. SaveField ranges and defaults
+
+Fields that mean the same thing must use the same `[SaveField]` range and the
+same default value on every entity, so the builder shows one consistent field
+per concept. Use these values for anything new, and extend the table in the same
+change when a concept is genuinely new:
+
+| Concept | `[SaveField]` range | Default |
+| --- | --- | --- |
+| health | `1`–`100` | `50f` |
+| speed (movement, including the charge speed of a head) | `1`–`7` | `4f` |
+| attack speed (attack chances per second) | `1`–`3` | `2f` |
+| range, distance, eyesight | `1`–`15` | `8f` |
+| damage | `1`–`100` | `1f` |
+| knockback | `1`–`10` | `5.5f` |
+| duration, time (seconds) | `0`–`300` | `5f` |
+
+- Write the bounds as integer literals, like the existing fields:
+  `[SaveField(1, 10, displayName: "knockback", description: "...")]`.
+- `displayName` capitalisation does not matter, because the builder draws the
+  names in uppercase. Match the wording of a concept, not the casing.
+- A damage or knockback value that is **not** builder-editable still follows the
+  same range and default, using `[Range(1f, 10f)]` on the inspector field, the
+  way `DamageSource.Knockback` does.
+- Current references: `EnemyBody` (health, speed, range), `CrawlerPlayerData`
+  (health, speed), `ChickenBody.minDistance` (distance), `ChickenHead` (attack
+  speed, damage, knockback), `RamHead` (attack speed, charge speed), `RamBody`
+  (slow time), `PigHead` (alert duration) and `DamageSource` (knockback).
+- Do not widen a range "just in case". A value that needs a bigger maximum is a
+  new concept and needs its own row here.
+
+---
+
+## 6. Working checklist
 
 1. Read the relevant code and its neighbours; check existing style.
 2. Write out the proposal: files, methods, exact line-level changes.

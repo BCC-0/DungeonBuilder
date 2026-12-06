@@ -66,6 +66,10 @@ MonoBehaviour:
   hoverDescription: Tries to ram when the player gets in their direct eyesight.
   eyesightLength: 8
   attackingSpeed: 7
+  attackCooldown: 5
+  knockbackForce: 5.5
+  contactDamage: 1
+  playerKnockback: 5.5
   animator: {fileID: 4110574955272484897}
 --- !u!212 &8832082082192167856
 SpriteRenderer:

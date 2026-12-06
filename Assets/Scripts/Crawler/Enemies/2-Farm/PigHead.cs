@@ -15,7 +15,8 @@ public class PigHead : EnemyHead
 
     [Header("Alert")]
     [SerializeField]
-    [SaveField(0.5f, 60f, displayName: "alert duration", description: "How long the alerted enemies stay alerted, in seconds.")]
+    [Min(0f)]
+    [SaveField(0, 300, displayName: "alert duration (s)", description: "How long the alerted enemies stay alerted, in seconds. Zero lasts until the effect is removed, like the potion.")]
     private float alertDuration = 5f;
 
     [SerializeField]
@@ -274,7 +275,12 @@ public class PigHead : EnemyHead
         float elapsed = Time.time - this.alertLinesShownTime;
 
         float fadeIn = Mathf.Max(0f, this.alertLineFadeInDuration);
-        float hold = Mathf.Max(0f, this.alertDuration);
+
+        // A duration of zero lasts until the effect is removed, so the lines never fade out.
+        float hold = this.alertDuration > 0f
+            ? this.alertDuration
+            : float.PositiveInfinity;
+
         float fadeOut = Mathf.Max(0f, this.alertLineFadeOutDuration);
 
         float opacity;

@@ -220,9 +220,9 @@ MonoBehaviour:
   head: {fileID: 0}
   headAnchor: {fileID: 8365387579630754373}
   headDownPosition: {x: 0, y: 0.5, z: 0}
-  headRightPosition: {x: 0.375, y: 0.5, z: 0}
+  headRightPosition: {x: 0.5625, y: 0.5, z: 0}
   headUpPosition: {x: 0, y: 0.5, z: 0}
-  headLeftPosition: {x: -0.375, y: 0.5, z: 0}
+  headLeftPosition: {x: -0.5625, y: 0.5, z: 0}
   directionSwitchDelay: 0.2
   visualRoot: {fileID: 8456700637839932628}
   bobHeight: 0.05
@@ -340,7 +340,7 @@ Transform:
   m_GameObject: {fileID: 7529226007846776587}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.5, z: 0}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
