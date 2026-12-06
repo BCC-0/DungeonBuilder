@@ -102,7 +102,7 @@ public class ChickenBody : EnemyBody
             this.IsMoving = false;
         }
 
-        this.ApplyMovement();
+        this.ApplyMovement(this.MoveSpeed);
         this.UpdateAnimation();
     }
 
@@ -130,7 +130,7 @@ public class ChickenBody : EnemyBody
         this.movement = Vector2.zero;
         this.randomWalkTimer = 0f;
         this.IsMoving = false;
-        this.ApplyMovement();
+        this.ApplyMovement(this.MoveSpeed);
         this.UpdateAnimation();
     }
 
@@ -217,11 +217,16 @@ public class ChickenBody : EnemyBody
         }
 
         this.IsMoving = this.movement != Vector2.zero;
-        this.ApplyMovement();
+        this.ApplyMovement(this.WanderSpeed);
         this.UpdateAnimation();
     }
 
-    private void ApplyMovement()
+    /// <summary>
+    /// Moves the rigidbody one step, unless the physics push of the knockback
+    /// is still moving the chicken.
+    /// </summary>
+    /// <param name="speed">The speed to move at.</param>
+    private void ApplyMovement(float speed)
     {
         if (this.Rb == null)
         {
@@ -242,7 +247,7 @@ public class ChickenBody : EnemyBody
         }
 
         Vector2 nextPosition = this.Rb.position
-            + (this.movement * this.MoveSpeed * Time.fixedDeltaTime);
+            + (this.movement * speed * Time.fixedDeltaTime);
 
         this.Rb.MovePosition(nextPosition);
     }

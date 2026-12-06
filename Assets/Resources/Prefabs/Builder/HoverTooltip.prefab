@@ -592,6 +592,7 @@ MonoBehaviour:
   caretCharacter: 124
   caretBlinkSeconds: 0.5
   caretColor: {r: 0, g: 0, b: 0, a: 0}
+  maxCharacters: 10
 --- !u!1 &3802998515221241847
 GameObject:
   m_ObjectHideFlags: 0
@@ -697,7 +698,7 @@ MonoBehaviour:
   m_fontSizeMax: 72
   m_fontStyle: 0
   m_HorizontalAlignment: 2
-  m_VerticalAlignment: 512
+  m_VerticalAlignment: 1024
   m_textAlignment: 65535
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
@@ -778,6 +779,7 @@ MonoBehaviour:
   caretCharacter: 124
   caretBlinkSeconds: 0.5
   caretColor: {r: 0, g: 0, b: 0, a: 0}
+  maxCharacters: 10
 --- !u!1 &6332218384478560126
 GameObject:
   m_ObjectHideFlags: 0

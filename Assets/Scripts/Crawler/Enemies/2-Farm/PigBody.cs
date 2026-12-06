@@ -199,7 +199,7 @@ public class PigBody : EnemyBody
         }
 
         Vector2 nextPosition = this.Rb.position
-            + (this.movement * this.MoveSpeed * Time.fixedDeltaTime);
+            + (this.movement * this.WanderSpeed * Time.fixedDeltaTime);
 
         this.Rb.MovePosition(nextPosition);
     }

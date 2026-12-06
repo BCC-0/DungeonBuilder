@@ -84,6 +84,38 @@ public abstract class EnemyHead : SaveableEntity
     public abstract void Tick();
 
     /// <summary>
+    /// Gets the movement this head forces on its body, such as a charge. The
+    /// body then ignores its own movement until the head stops overriding it.
+    /// </summary>
+    /// <param name="direction">The direction the body should move in.</param>
+    /// <param name="speed">The speed to move at. Zero holds the body still.</param>
+    /// <returns>True when the head overrides the movement of the body.</returns>
+    public virtual bool TryGetMovement(out Vector2 direction, out float speed)
+    {
+        direction = Vector2.zero;
+        speed = 0f;
+        return false;
+    }
+
+    /// <summary>
+    /// Called when the body this head belongs to touches the player, every
+    /// physics step for as long as the contact lasts.
+    /// </summary>
+    /// <param name="player">The player that touches the body.</param>
+    public virtual void OnContactPlayer(CrawlerPlayerData player)
+    {
+    }
+
+    /// <summary>
+    /// Called when the body this head belongs to runs into something that is not
+    /// the player, such as a wall.
+    /// </summary>
+    /// <param name="other">The collider the body ran into.</param>
+    public virtual void OnContactObstacle(Collider2D other)
+    {
+    }
+
+    /// <summary>
     /// Updates the head's sorting order. The head renders behind the body
     /// when looking up, and in front of the body in every other direction.
     /// </summary>

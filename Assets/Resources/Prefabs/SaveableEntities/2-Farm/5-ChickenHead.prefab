@@ -64,7 +64,7 @@ MonoBehaviour:
   uniqueID: 
   spriteRenderer: {fileID: 8832082082192167856}
   hoverDescription: Shoots an egg at the player in straight lines.
-  attackSpeed: 3
+  attackSpeed: 2
   eggSpeed: 10
   eggDamage: 1
   eggKnockback: 5.5

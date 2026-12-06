@@ -10,7 +10,19 @@ using UnityEngine.Rendering;
 [RequireComponent(typeof(SortingGroup))]
 public abstract class EnemyBody : StatusEffectEntity, IDamageable
 {
+    /// <summary>
+    /// How much of the normal movement speed an enemy uses while it wanders.
+    /// </summary>
+    private const float WanderSpeedMultiplier = 0.5f;
+
+    private static int wallLayerMask;
+
     private static List<EnemyBody> activeEnemies = new List<EnemyBody>();
+
+    /// <summary>
+    /// The colliders that are read by the overlap check for the player.
+    /// </summary>
+    private readonly Collider2D[] contactBuffer = new Collider2D[8];
 
     [SaveField(priority: 10, displayName: "Name", description: "The name of this enemy.")]
     private string displayName;
@@ -105,6 +117,9 @@ public abstract class EnemyBody : StatusEffectEntity, IDamageable
     private Direction visibleDirection = Direction.Down;
     private bool directionSwitchPending;
     private float directionSwitchTime;
+
+    private Collider2D bodyCollider;
+    private ContactFilter2D contactFilter;
 
     /// <summary>
     /// The four directions an enemy can face.
@@ -249,7 +264,7 @@ public abstract class EnemyBody : StatusEffectEntity, IDamageable
 
     /// <summary>
     /// Gets a value indicating whether the player is within the detection
-    /// range. False when there is no player.
+    /// range and no wall blocks the view. False when there is no player.
     /// </summary>
     public bool IsPlayerDetected
     {
@@ -271,8 +286,11 @@ public abstract class EnemyBody : StatusEffectEntity, IDamageable
                 ? this.Rb.position
                 : this.Origin;
 
-            return Vector2.Distance(position, (Vector2)playerTransform.position)
-                <= this.DetectionRange;
+            Vector2 targetPosition = playerTransform.position;
+
+            return Vector2.Distance(position, targetPosition)
+                <= this.DetectionRange &&
+                HasClearView(position, targetPosition);
         }
     }
 
@@ -315,6 +333,13 @@ public abstract class EnemyBody : StatusEffectEntity, IDamageable
             return this.moveSpeed * this.StatusEffects.MoveSpeedMultiplier;
         }
     }
+
+    /// <summary>
+    /// Gets the speed the enemy walks at while it wanders, which is half of the
+    /// normal movement speed. A movement that reacts to the player, such as
+    /// walking towards it, keeps the full speed.
+    /// </summary>
+    protected float WanderSpeed => this.MoveSpeed * WanderSpeedMultiplier;
 
     /// <summary>
     /// Gets the maximum health.
@@ -384,6 +409,38 @@ public abstract class EnemyBody : StatusEffectEntity, IDamageable
     }
 
     /// <summary>
+    /// Gets a value indicating whether no wall blocks the view between two
+    /// points.
+    /// </summary>
+    /// <param name="from">The position the view starts at.</param>
+    /// <param name="to">The position that is looked at.</param>
+    /// <returns>True when no wall is between the two positions.</returns>
+    public static bool HasClearView(Vector2 from, Vector2 to)
+    {
+        if (wallLayerMask == 0)
+        {
+            wallLayerMask = LayerMask.GetMask("Wall");
+        }
+
+        return !Physics2D.Linecast(from, to, wallLayerMask);
+    }
+
+    /// <summary>
+    /// Snaps a vector to the cardinal direction it points to most.
+    /// </summary>
+    /// <param name="vector">The vector to snap.</param>
+    /// <returns>The closest cardinal direction.</returns>
+    public static Direction ToCardinalDirection(Vector2 vector)
+    {
+        if (Mathf.Abs(vector.x) > Mathf.Abs(vector.y))
+        {
+            return vector.x >= 0f ? Direction.Right : Direction.Left;
+        }
+
+        return vector.y >= 0f ? Direction.Up : Direction.Down;
+    }
+
+    /// <summary>
     /// Damages this enemy. The body and head can change or block the damage
     /// first, and react to being hit.
     /// </summary>
@@ -391,6 +448,9 @@ public abstract class EnemyBody : StatusEffectEntity, IDamageable
     public void TakeDamage(DamageInfo damage)
     {
         this.RememberAttacker(damage);
+
+        // Damage travels away from its source, so the enemy turns back to it.
+        this.FaceDirection(-damage.Direction);
 
         this.OnDamageReceived(ref damage);
 
@@ -482,6 +542,22 @@ public abstract class EnemyBody : StatusEffectEntity, IDamageable
     }
 
     /// <summary>
+    /// Turns the enemy towards the given direction. The visible direction and the
+    /// head follow with the usual switch delay. A vector that is too small to
+    /// mean anything is ignored.
+    /// </summary>
+    /// <param name="direction">The direction to face.</param>
+    public void FaceDirection(Vector2 direction)
+    {
+        if (direction.sqrMagnitude < 0.01f)
+        {
+            return;
+        }
+
+        this.FacingDirection = ToCardinalDirection(direction);
+    }
+
+    /// <summary>
     /// Called after knockback has been successfully applied.
     /// Override for enemy-specific reactions.
     /// </summary>
@@ -547,6 +623,87 @@ public abstract class EnemyBody : StatusEffectEntity, IDamageable
     }
 
     /// <summary>
+    /// Called when the body touches the player, every physics step for as long
+    /// as the contact lasts. Passes the contact on to the head.
+    /// </summary>
+    /// <param name="player">The player that touches the body.</param>
+    protected virtual void OnPlayerContact(CrawlerPlayerData player)
+    {
+        if (this.head != null)
+        {
+            this.head.OnContactPlayer(player);
+        }
+    }
+
+    /// <summary>
+    /// Passes a collision on to the head: the player is a contact, anything else
+    /// is an obstacle such as a wall.
+    /// </summary>
+    /// <param name="collision">The collision with the player or another object.</param>
+    protected virtual void OnCollisionEnter2D(Collision2D collision)
+    {
+        CrawlerPlayerData player =
+            collision.collider.GetComponentInParent<CrawlerPlayerData>();
+
+        if (player != null)
+        {
+            this.OnPlayerContact(player);
+            return;
+        }
+
+        if (this.head != null)
+        {
+            this.head.OnContactObstacle(collision.collider);
+        }
+    }
+
+    /// <summary>
+    /// Applies the status effects that change the movement of the body to a
+    /// speed, so a head cannot move a body that is rooted or slowed.
+    /// </summary>
+    /// <param name="speed">The speed the head wants to move at.</param>
+    /// <returns>The speed after the movement effects of the body.</returns>
+    protected float ApplyMovementEffects(float speed)
+    {
+        if (this.StatusEffects == null)
+        {
+            return speed;
+        }
+
+        if (this.StatusEffects.PreventsMovement)
+        {
+            return 0f;
+        }
+
+        return speed * this.StatusEffects.MoveSpeedMultiplier;
+    }
+
+    /// <summary>
+    /// Moves the body the way its head wants. A body that has its own knockback
+    /// pause or animation overrides this and moves itself instead.
+    /// </summary>
+    /// <param name="direction">The direction to move in.</param>
+    /// <param name="speed">The speed to move at. Zero holds the body still.</param>
+    protected virtual void ApplyHeadMovement(Vector2 direction, float speed)
+    {
+        if (this.Rb == null)
+        {
+            return;
+        }
+
+        speed = this.ApplyMovementEffects(speed);
+        this.IsMoving = speed > 0f;
+
+        if (direction != Vector2.zero)
+        {
+            this.FacingDirection = ToCardinalDirection(direction);
+        }
+
+        this.Rb.MovePosition(this.Rb.position +
+            (direction * speed * Time.fixedDeltaTime));
+    }
+
+    /// <summary>
     /// Gets the rigidbody, and keeps health valid before the map is loaded.
     /// </summary>
     protected override void Awake()
@@ -554,6 +711,9 @@ public abstract class EnemyBody : StatusEffectEntity, IDamageable
         base.Awake();
 
         this.Rb = this.GetComponent<Rigidbody2D>();
+        this.bodyCollider = this.GetComponent<Collider2D>();
+        this.contactFilter = default(ContactFilter2D);
+        this.contactFilter.useTriggers = true;
         this.currentHealth = this.maxHealth;
     }
 
@@ -705,6 +865,16 @@ public abstract class EnemyBody : StatusEffectEntity, IDamageable
             return;
         }
 
+        // Contact is checked before the movement, also while the head moves the body.
+        this.UpdateContact();
+
+        if (this.head != null &&
+            this.head.TryGetMovement(out Vector2 direction, out float speed))
+        {
+            this.ApplyHeadMovement(direction, speed);
+            return;
+        }
+
         // React to the player when detected, otherwise wander.
         if (this.IsPlayerDetected)
         {
@@ -748,6 +918,32 @@ public abstract class EnemyBody : StatusEffectEntity, IDamageable
         if (this.redirectedPlayerTarget != null)
         {
             Destroy(this.redirectedPlayerTarget.gameObject);
+        }
+    }
+
+    /// <summary>
+    /// Checks the contact with the player every physics step. The player and the
+    /// enemies do not collide in the physics settings, so the overlap is checked
+    /// with a query instead of collision callbacks.
+    /// </summary>
+    private void UpdateContact()
+    {
+        if (this.bodyCollider == null)
+        {
+            return;
+        }
+
+        int count = this.bodyCollider.Overlap(this.contactFilter, this.contactBuffer);
+
+        for (int i = 0; i < count; i++)
+        {
+            CrawlerPlayerData player =
+                this.contactBuffer[i].GetComponentInParent<CrawlerPlayerData>();
+
+            if (player != null)
+            {
+                this.OnPlayerContact(player);
+            }
         }
     }
 
