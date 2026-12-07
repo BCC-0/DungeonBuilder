@@ -173,7 +173,32 @@ change when a concept is genuinely new:
 
 ---
 
-## 6. Working checklist
+## 6. Standardized animation names
+
+Every enemy animator state is named after the action plus the direction the
+enemy faces, spelled exactly like `EnemyBody.Direction` (`Down`, `Right`, `Up`,
+`Left`):
+
+| Animation | Name | Example |
+| --- | --- | --- |
+| idle | `Idle` + direction | `IdleDown` |
+| walk, the movement of a body | `Walk` + direction | `WalkLeft` |
+| attack, the action of a head | `Attack` + direction | `AttackRight` |
+
+- The body plays `Walk`/`Idle`; the head plays `Attack`/`Idle`.
+- An attack does not get an enemy-specific name. The moo of a cow is an attack,
+  so it is `Attack` + direction, the same name the chicken and the pig use.
+- A multi-part attack adds a prefix to the ordinary attack name and keeps the
+  direction suffix: `RamHead` plays `StartAttack` + direction once, then
+  `Attack` + direction for the loop.
+- Ambient idle animations use their own verb: `ChickenHead` plays `Ambient` +
+  direction.
+- When a new animation concept is genuinely needed, add its row here in the
+  same change.
+
+---
+
+## 7. Working checklist
 
 1. Read the relevant code and its neighbours; check existing style.
 2. Write out the proposal: files, methods, exact line-level changes.
