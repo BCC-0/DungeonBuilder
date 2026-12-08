@@ -108,6 +108,17 @@ public class PigBody : EnemyBody
     }
 
     /// <summary>
+    /// Shows the walk or idle animation while a head moves the body, so the body
+    /// walks instead of sliding around in its idle animation.
+    /// </summary>
+    /// <param name="direction">The direction the head moved the body in.</param>
+    /// <param name="speed">The speed the head moved the body at.</param>
+    protected override void OnHeadMovementApplied(Vector2 direction, float speed)
+    {
+        this.UpdateAnimation();
+    }
+
+    /// <summary>
     /// Stops the body and shows the idle animation, which happens while a
     /// status effect prevents movement.
     /// </summary>

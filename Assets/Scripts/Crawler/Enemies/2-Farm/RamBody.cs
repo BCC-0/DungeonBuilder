@@ -2,8 +2,8 @@
 
 /// <summary>
 /// The ram enemy body. While the head attacks it holds still for the attack
-/// start animation and then charges towards the player at the charge speed
-/// of the head; otherwise it wanders around like the pig. Its woolly body slows
+/// start animation and then charges at the charge speed of the head to the spot
+/// the target stood on; otherwise it wanders around like the pig. Its woolly body slows
 /// the player down on contact with the movement speed down status effect, and a
 /// hit ends the charge and pushes the ram back.
 /// </summary>

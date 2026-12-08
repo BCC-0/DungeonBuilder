@@ -74,7 +74,7 @@ MonoBehaviour:
   animator: {fileID: 4110574955272484897}
   minAmbientInterval: 4
   maxAmbientInterval: 8
-  attackChance: 0.33333334
+  attackChance: 0.2
   minAttackIntervalMultiplier: 0.75
   maxAttackIntervalMultiplier: 1.25
 --- !u!212 &8832082082192167856

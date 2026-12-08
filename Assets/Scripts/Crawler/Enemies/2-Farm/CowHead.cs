@@ -14,12 +14,6 @@ public class CowHead : EnemyHead
     /// </summary>
     private const int MooAnimationSettleFrames = 2;
 
-    /// <summary>
-    /// The share of the wave lifetime spent travelling to the attack range.
-    /// The rest of the lifetime fades the wave out where it has reached.
-    /// </summary>
-    private const float TravelLifetimeShare = 0.5f;
-
     [Header("Moo")]
     [SaveField(1, 3, displayName: "Attack speed", description: "The amount of attack chances per second.")]
     [SerializeField]
@@ -42,7 +36,7 @@ public class CowHead : EnemyHead
     [Header("Moo Wave")]
     [SerializeField]
     [Min(0.01f)]
-    [Tooltip("How many seconds the wave takes to reach the attack range. The particle speed is calculated from it.")]
+    [Tooltip("How many seconds the wave takes to reach the attack range and fade out. The particle speed is calculated from it.")]
     private float particleSpeed = 0.5f;
 
     [SerializeField]
@@ -95,15 +89,7 @@ public class CowHead : EnemyHead
             this.mooParticles = this.GetComponentInChildren<ParticleSystem>(true);
         }
 
-        if (this.mooParticles != null)
-        {
-            ParticleSystem.MainModule main = this.mooParticles.main;
-            main.loop = false;
-            main.playOnAwake = false;
-            this.mooParticles.Stop(
-                true,
-                ParticleSystemStopBehavior.StopEmittingAndClear);
-        }
+        this.EnableMooParticles();
 
         this.isMooing = false;
         this.currentAnimation = null;
@@ -253,8 +239,81 @@ public class CowHead : EnemyHead
     }
 
     /// <summary>
-    /// Plays the weakening wave, scaled so it reaches the attack range in
-    /// exactly the configured particle speed and fades out after that.
+    /// Gets the distance the particles start away from the head, which the
+    /// wave does not have to travel to reach the attack range.
+    /// </summary>
+    /// <returns>The radius of the emission shape in world units.</returns>
+    private float GetWaveStartRadius()
+    {
+        ParticleSystem.ShapeModule shape = this.mooParticles.shape;
+
+        if (shape.shapeType != ParticleSystemShapeType.Circle)
+        {
+            return 0f;
+        }
+
+        Vector3 lossyScale = this.mooParticles.transform.lossyScale;
+        float shapeScale = Mathf.Max(shape.scale.x, shape.scale.y);
+        float transformScale = Mathf.Max(
+            Mathf.Abs(lossyScale.x),
+            Mathf.Abs(lossyScale.y));
+
+        return shape.radius * shapeScale * transformScale;
+    }
+
+    /// <summary>
+    /// Gets the factor the particle system applies to the start speed to get
+    /// world units per second.
+    /// </summary>
+    /// <returns>The scale applied to the speed of the particles.</returns>
+    private float GetSpeedScale()
+    {
+        ParticleSystem.MainModule main = this.mooParticles.main;
+
+        if (main.simulationSpace == ParticleSystemSimulationSpace.World ||
+            main.scalingMode == ParticleSystemScalingMode.Shape)
+        {
+            return 1f;
+        }
+
+        Vector3 scale = main.scalingMode == ParticleSystemScalingMode.Local
+            ? this.mooParticles.transform.localScale
+            : this.mooParticles.transform.lossyScale;
+
+        return Mathf.Max(
+            0.0001f,
+            Mathf.Max(Mathf.Abs(scale.x), Mathf.Abs(scale.y)));
+    }
+
+    /// <summary>
+    /// Turns off every module that would change the distance the particles
+    /// travel, so the distance is exactly the speed times the lifetime.
+    /// </summary>
+    private void LockWaveMotion()
+    {
+        ParticleSystem.MainModule main = this.mooParticles.main;
+        main.gravityModifier = 0f;
+        main.simulationSpeed = 1f;
+
+        ParticleSystem.VelocityOverLifetimeModule velocity =
+            this.mooParticles.velocityOverLifetime;
+        velocity.enabled = false;
+
+        ParticleSystem.LimitVelocityOverLifetimeModule limit =
+            this.mooParticles.limitVelocityOverLifetime;
+        limit.enabled = false;
+
+        ParticleSystem.ForceOverLifetimeModule force =
+            this.mooParticles.forceOverLifetime;
+        force.enabled = false;
+
+        ParticleSystem.NoiseModule noise = this.mooParticles.noise;
+        noise.enabled = false;
+    }
+
+    /// <summary>
+    /// Configures the wave so that it reaches the attack range in exactly the
+    /// configured time, fully faded out at that moment, and plays it.
     /// </summary>
     private void PlayMooParticles()
     {
@@ -263,7 +322,6 @@ public class CowHead : EnemyHead
             return;
         }
 
-        float reachTime = Mathf.Max(0.01f, this.particleSpeed);
         float range = this.GetWaveRange();
 
         if (range <= 0f)
@@ -271,13 +329,18 @@ public class CowHead : EnemyHead
             return;
         }
 
-        // The particles fly straight out of the circle, so the distance they
-        // cover is the speed times the lifetime. The wave travels for the
-        // configured time and fades out over the same time afterwards, which
-        // makes it reach the attack range at exactly the configured time.
+        this.mooParticles.Stop(
+            true,
+            ParticleSystemStopBehavior.StopEmittingAndClear);
+
+        this.LockWaveMotion();
+
+        float travelTime = Mathf.Max(0.01f, this.particleSpeed);
+        float distance = Mathf.Max(0.01f, range - this.GetWaveStartRadius());
+
         ParticleSystem.MainModule main = this.mooParticles.main;
-        main.startSpeed = range / reachTime;
-        main.startLifetime = reachTime / TravelLifetimeShare;
+        main.startLifetime = travelTime;
+        main.startSpeed = distance / travelTime / this.GetSpeedScale();
 
         ParticleSystem.ColorOverLifetimeModule fade =
             this.mooParticles.colorOverLifetime;
@@ -285,15 +348,33 @@ public class CowHead : EnemyHead
         fade.enabled = true;
         fade.color = new ParticleSystem.MinMaxGradient(this.BuildWaveFade());
 
-        this.mooParticles.Stop(
-            true,
-            ParticleSystemStopBehavior.StopEmittingAndClear);
         this.mooParticles.Play();
     }
 
     /// <summary>
-    /// Builds the colour fade that keeps the wave visible until it reaches the
-    /// attack range and fades it out afterwards.
+    /// Turns the renderer of the wave back on. Consuming the head disables
+    /// every renderer under it, and attaching the head only turns the sprite
+    /// back on, so without this the wave stays off for good.
+    /// </summary>
+    private void EnableMooParticles()
+    {
+        if (this.mooParticles == null)
+        {
+            return;
+        }
+
+        ParticleSystemRenderer renderer =
+            this.mooParticles.GetComponent<ParticleSystemRenderer>();
+
+        if (renderer != null)
+        {
+            renderer.enabled = true;
+        }
+    }
+
+    /// <summary>
+    /// Builds the colour fade that turns the wave invisible by the time its
+    /// particles have reached the attack range, which is the end of their life.
     /// </summary>
     /// <returns>The gradient of the wave over its lifetime.</returns>
     private Gradient BuildWaveFade()
@@ -309,7 +390,6 @@ public class CowHead : EnemyHead
         GradientAlphaKey[] alphaKeys = new GradientAlphaKey[]
         {
             new GradientAlphaKey(1f, 0f),
-            new GradientAlphaKey(1f, TravelLifetimeShare),
             new GradientAlphaKey(0f, 1f),
         };
 

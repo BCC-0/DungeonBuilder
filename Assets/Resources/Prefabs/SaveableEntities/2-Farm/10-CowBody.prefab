@@ -228,7 +228,7 @@ MonoBehaviour:
   bobHeight: 0.05
   bobSpeed: 12
   canReceiveKnockback: 0
-  worldUIPrefab: {fileID: 0}
+  worldUIPrefab: {fileID: 8618921704680522894, guid: e3e1404445a2b3b43b3814de6884c868, type: 3}
   worldUIOffset: {x: 0, y: 2}
   deathBurstPrefab: {fileID: 3392129956307623918, guid: 58f4eac72adf6b74a99c83fb47b0b9a0, type: 3}
   randomWalkDuration: 1
