@@ -118,7 +118,8 @@ public class SpriteFontText : MonoBehaviour
 
     /// <summary>
     /// Uses the small font size when the current text is wider than the
-    /// component, so it would no longer fit on one line.
+    /// component, and breaks a text that is still too wide with a hyphen and a
+    /// newline, the same way the tooltip wraps its text.
     /// </summary>
     /// <param name="normalSize">Font size used when the text fits.</param>
     /// <param name="smallSize">Font size used when the text is too wide.</param>
@@ -131,23 +132,29 @@ public class SpriteFontText : MonoBehaviour
             return;
         }
 
-        target.fontSize = normalSize;
-
         float availableWidth = this.GetWrapWidth();
 
         if (availableWidth <= 0f)
         {
+            target.fontSize = normalSize;
             return;
         }
 
-        float width = target.GetPreferredValues(
-            target.text,
-            MeasureWidthLimit,
-            MeasureWidthLimit).x;
+        target.fontSize = normalSize;
 
-        if (width > availableWidth)
+        bool wrap = this.MeasureWidth(this.sourceText) > availableWidth;
+
+        if (wrap)
         {
             target.fontSize = smallSize;
+            wrap = this.MeasureWidth(this.sourceText) > availableWidth;
+        }
+
+        this.keepWordsWhole = wrap;
+
+        if (this.spriteAsset != null)
+        {
+            this.Refresh();
         }
     }
 

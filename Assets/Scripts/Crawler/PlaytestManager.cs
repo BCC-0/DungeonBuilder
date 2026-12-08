@@ -23,6 +23,12 @@ public class PlaytestManager : MonoBehaviour
     private InventoryController inventoryController;
 
     /// <summary>
+    /// Whether a scene change to or from the crawler is already running, so a
+    /// second click does not start a second load.
+    /// </summary>
+    private bool isLoadingScene;
+
+    /// <summary>
     /// Gets the instance of the PlaytestManager.
     /// </summary>
     public static PlaytestManager Instance
@@ -46,6 +52,11 @@ public class PlaytestManager : MonoBehaviour
     /// </summary>
     public void PlayTest()
     {
+        if (this.isLoadingScene)
+        {
+            return;
+        }
+
         try
         {
             this.VerifyMap();
@@ -72,7 +83,7 @@ public class PlaytestManager : MonoBehaviour
     /// </summary>
     public void StopPlaytest()
     {
-        this.StartCoroutine(this.LoadBuilderAsync());
+        this.StartBuilderLoad();
     }
 
     /// <summary>
@@ -80,13 +91,18 @@ public class PlaytestManager : MonoBehaviour
     /// </summary>
     public void EditHere()
     {
+        if (this.isLoadingScene)
+        {
+            return;
+        }
+
         if (Camera.main != null)
         {
             this.storedBuilderState.CameraPosition =
                 Camera.main.transform.position;
         }
 
-        this.StartCoroutine(this.LoadBuilderAsync());
+        this.StartBuilderLoad();
     }
 
     /// <summary>
@@ -94,6 +110,13 @@ public class PlaytestManager : MonoBehaviour
     /// </summary>
     public void StartCrawler()
     {
+        if (this.isLoadingScene)
+        {
+            return;
+        }
+
+        this.isLoadingScene = true;
+
         BuilderLoadingOverlay.Show();
 
         this.StartCoroutine(this.LoadCrawlerAsync());
@@ -259,6 +282,22 @@ public class PlaytestManager : MonoBehaviour
     }
 
     /// <summary>
+    /// Starts the return to the builder unless a scene change is already running,
+    /// so a second click cannot start a second load and restore.
+    /// </summary>
+    private void StartBuilderLoad()
+    {
+        if (this.isLoadingScene)
+        {
+            return;
+        }
+
+        this.isLoadingScene = true;
+
+        this.StartCoroutine(this.LoadBuilderAsync());
+    }
+
+    /// <summary>
     /// Loads the crawler scene and then loads the map into it, keeping the loading
     /// screen up until the map is ready.
     /// </summary>
@@ -267,26 +306,34 @@ public class PlaytestManager : MonoBehaviour
     {
         BuilderLoadingOverlay.Show();
 
-        // Let the loading screen draw before the scene load takes over the frame.
-        yield return null;
-
-        AsyncOperation op =
-            SceneManager.LoadSceneAsync("CrawlerMode");
-
-        while (!op.isDone)
+        try
         {
-            BuilderLoadingOverlay.SetProgress(op.progress);
+            // Let the loading screen draw before the scene load takes over the frame.
             yield return null;
+
+            AsyncOperation op =
+                SceneManager.LoadSceneAsync("CrawlerMode");
+
+            while (!op.isDone)
+            {
+                BuilderLoadingOverlay.SetProgress(op.progress);
+                yield return null;
+            }
+
+            BuilderLoadingOverlay.SetProgress(1f);
+
+            // The map is read in one go, so give the loading screen one more frame first.
+            yield return null;
+
+            SaveManager.LoadMap(this.mapName);
         }
-
-        BuilderLoadingOverlay.SetProgress(1f);
-
-        // The map is read in one go, so give the loading screen one more frame first.
-        yield return null;
-
-        SaveManager.LoadMap(this.mapName);
-
-        BuilderLoadingOverlay.Hide();
+        finally
+        {
+            // A load that fails must not leave the loading screen up, because
+            // its backdrop blocks every click in the scene that follows.
+            this.isLoadingScene = false;
+            BuilderLoadingOverlay.Hide();
+        }
     }
 
     /// <summary>
@@ -303,42 +350,50 @@ public class PlaytestManager : MonoBehaviour
 
         BuilderLoadingOverlay.Show();
 
-        // Let the loading screen draw before the scene load takes over the frame.
-        yield return null;
-
-        AsyncOperation op =
-            SceneManager.LoadSceneAsync("BuilderMode");
-
-        while (!op.isDone)
+        try
         {
-            BuilderLoadingOverlay.SetProgress(op.progress);
+            // Let the loading screen draw before the scene load takes over the frame.
             yield return null;
+
+            AsyncOperation op =
+                SceneManager.LoadSceneAsync("BuilderMode");
+
+            while (!op.isDone)
+            {
+                BuilderLoadingOverlay.SetProgress(op.progress);
+                yield return null;
+            }
+
+            // Wait for scene Start methods to initialize.
+            yield return null;
+            yield return null;
+
+            // Wait for Unity to finish calculating UI layout.
+            Canvas.ForceUpdateCanvases();
+            yield return new WaitForEndOfFrame();
+            Canvas.ForceUpdateCanvases();
+
+            BuilderLoadingOverlay.SetProgress(1f);
+
+            // The map is read in one go, so give the loading screen one more frame first.
+            yield return null;
+
+            this.RestoreBuilder();
+
+            // Allow restored UI changes to be laid out.
+            yield return new WaitForEndOfFrame();
+            Canvas.ForceUpdateCanvases();
+
+            MapEditorManager.Instance.SetLayer(
+                this.storedBuilderState.ActiveLayer);
         }
-
-        // Wait for scene Start methods to initialize.
-        yield return null;
-        yield return null;
-
-        // Wait for Unity to finish calculating UI layout.
-        Canvas.ForceUpdateCanvases();
-        yield return new WaitForEndOfFrame();
-        Canvas.ForceUpdateCanvases();
-
-        BuilderLoadingOverlay.SetProgress(1f);
-
-        // The map is read in one go, so give the loading screen one more frame first.
-        yield return null;
-
-        this.RestoreBuilder();
-
-        // Allow restored UI changes to be laid out.
-        yield return new WaitForEndOfFrame();
-        Canvas.ForceUpdateCanvases();
-
-        MapEditorManager.Instance.SetLayer(
-            this.storedBuilderState.ActiveLayer);
-
-        BuilderLoadingOverlay.Hide();
+        finally
+        {
+            // A load that fails must not leave the loading screen up, because
+            // its backdrop blocks every click in the scene that follows.
+            this.isLoadingScene = false;
+            BuilderLoadingOverlay.Hide();
+        }
     }
 
     /// <summary>
@@ -597,6 +652,11 @@ public class PlaytestManager : MonoBehaviour
 
     private void Start()
     {
+        if (instance != this)
+        {
+            return;
+        }
+
         DontDestroyOnLoad(this.gameObject);
 
         this.storedBuilderState = new BuilderState

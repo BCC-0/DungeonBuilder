@@ -281,7 +281,17 @@ public static class SaveManager
             SaveRegistry.InitializeRegistryFromResources();
         }
 
-        Transform entityParent = GameObject.FindWithTag("Entity parent").transform;
+        GameObject entityParentObject = GameObject.FindWithTag("Entity parent");
+
+        if (entityParentObject == null)
+        {
+            Debug.LogError("Builder load: no object tagged 'Entity parent' in the scene.");
+
+            return;
+        }
+
+        Transform entityParent = entityParentObject.transform;
+
         path = Application.persistentDataPath + "/" + path;
         if (!File.Exists(path))
         {

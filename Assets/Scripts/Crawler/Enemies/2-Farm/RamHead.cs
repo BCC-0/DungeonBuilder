@@ -5,10 +5,11 @@ using UnityEngine.Serialization;
 /// The ram head. It attacks as soon as the player stands directly in front of
 /// it: on the same row or column as its face, within the eyesight length and
 /// without a wall in between. The body holds still for the attack start
-/// animation, then charges towards the player at the charge speed while the
-/// attack animation plays. The attack ends when the player leaves that line or
-/// the charge hits something, and every hit pushes the ram back before it may
-/// attack again.
+/// animation, then charges at the charge speed to the spot the target stood on
+/// when the attack started, while the attack animation plays. The charge ends
+/// when the ram reaches that spot or hits something. When the target left the
+/// spot, the ram charges twice that distance instead. Every hit pushes the ram
+/// back before it may attack again.
 /// </summary>
 public class RamHead : EnemyHead
 {
@@ -36,6 +37,21 @@ public class RamHead : EnemyHead
     /// speed. A higher attack speed plays it proportionally faster.
     /// </summary>
     private const float StandardAttackSpeed = 2f;
+
+    /// <summary>
+    /// How many times the distance to the spot the target stood on the ram
+    /// charges when the target has left that spot, so the charge runs past the
+    /// old spot instead of stopping on it.
+    /// </summary>
+    private const float MovedTargetRunMultiplier = 2f;
+
+    /// <summary>
+    /// How far the target may move from the spot it stood on when the attack
+    /// started, in world units, before the ram doubles the distance it charges.
+    /// Half a tile keeps a target that only jitters in place from stretching
+    /// every charge.
+    /// </summary>
+    private const float MovedTargetTolerance = 0.5f;
 
     [Header("Eyesight")]
     [SerializeField]
@@ -73,6 +89,11 @@ public class RamHead : EnemyHead
 
     private bool isAttacking;
     private bool isCharging;
+    private bool chargeExtended;
+    private Vector2 attackTargetPosition;
+    private Vector2 chargeStartPosition;
+    private Vector2 chargeDirection;
+    private float chargeDistance;
     private int attackStartFrame;
     private float startAttackEndTime;
     private float nextAttackTime;
@@ -130,6 +151,20 @@ public class RamHead : EnemyHead
     private bool IsOnCooldown => Time.time < this.nextAttackTime;
 
     /// <summary>
+    /// Gets the spot the target stands on right now, or the position of the ram
+    /// when there is no target to look at.
+    /// </summary>
+    private Vector2 TargetPosition
+    {
+        get
+        {
+            Transform target = this.Body != null ? this.Body.PlayerTransform : null;
+
+            return target != null ? (Vector2)target.position : this.Origin;
+        }
+    }
+
+    /// <summary>
     /// Gets the unit vector of the direction the head faces.
     /// </summary>
     private Vector2 FacingVector => this.FacingDirection switch
@@ -141,10 +176,12 @@ public class RamHead : EnemyHead
     };
 
     /// <summary>
-    /// Checks every frame whether the player stands directly in sight, starts or
-    /// stops the attack when that changes, and switches from the start
-    /// animation to the attack loop once the start has played. While the cooldown
-    /// of the last attack runs, the ram wanders and does not attack.
+    /// Checks every frame whether the player stands directly in sight and starts
+    /// the attack when it does, switches from the start animation to the attack
+    /// loop once the start has played, and ends the attack when the charge ran
+    /// its distance. The ram no longer stops early when the player leaves the
+    /// line of sight. While the cooldown of the last attack runs, the ram
+    /// wanders and does not attack.
     /// </summary>
     public override void Tick()
     {
@@ -152,20 +189,13 @@ public class RamHead : EnemyHead
 
         bool canAttack = this.CanSeePlayer() && !this.IsOnCooldown;
 
-        if (this.isAttacking && !canAttack)
+        if (this.isAttacking && this.CanEndAttack())
         {
-            this.isAttacking = false;
-            this.isCharging = false;
-            this.StartCooldown();
-            this.RefreshAnimation();
+            this.EndAttack();
         }
         else if (!this.isAttacking && canAttack)
         {
-            this.isAttacking = true;
-            this.isCharging = false;
-            this.attackStartFrame = Time.frameCount;
-            this.startAttackEndTime = 0f;
-            this.RefreshAnimation();
+            this.BeginAttack();
         }
 
         if (this.isAttacking)
@@ -187,22 +217,15 @@ public class RamHead : EnemyHead
             return;
         }
 
-        this.isAttacking = false;
-        this.isCharging = false;
-        this.StartCooldown();
+        this.EndAttack();
         this.DamagePlayer(player);
-        this.RefreshAnimation();
-
-        if (this.Body != null)
-        {
-            this.Body.ApplyKnockback(this.FacingVector * -1f, this.knockbackForce);
-        }
+        this.PushBack();
     }
 
     /// <summary>
-    /// Charges the body along the line the ram faces while it attacks, and holds
-    /// it still during the start animation. The body itself does not need to
-    /// know about the ram for this.
+    /// Charges the body along the line that was locked when the charge began,
+    /// even after the target left it, and holds the body still during the start
+    /// animation. The body itself does not need to know about the ram for this.
     /// </summary>
     /// <param name="direction">The direction the body should move in.</param>
     /// <param name="speed">The speed the body should move at.</param>
@@ -216,7 +239,7 @@ public class RamHead : EnemyHead
             return false;
         }
 
-        direction = this.FacingVector;
+        direction = this.isCharging ? this.chargeDirection : this.FacingVector;
         speed = this.isCharging ? this.chargeSpeed : 0f;
         return true;
     }
@@ -236,6 +259,8 @@ public class RamHead : EnemyHead
 
     /// <summary>
     /// Ends the charge on anything else, such as a wall, without dealing damage.
+    /// Only a charge that runs into a wall pushes the ram back; a wall that stops
+    /// the ram while it wanders does nothing.
     /// </summary>
     /// <param name="other">The collider the body ran into.</param>
     public override void OnContactObstacle(Collider2D other)
@@ -348,6 +373,100 @@ public class RamHead : EnemyHead
     }
 
     /// <summary>
+    /// Starts the attack and remembers the spot the target stands on, so the
+    /// charge keeps running to that spot after the target leaves it.
+    /// </summary>
+    private void BeginAttack()
+    {
+        this.isAttacking = true;
+        this.isCharging = false;
+        this.chargeExtended = false;
+        this.attackTargetPosition = this.TargetPosition;
+        this.attackStartFrame = Time.frameCount;
+        this.startAttackEndTime = 0f;
+        this.RefreshAnimation();
+    }
+
+    /// <summary>
+    /// Ends the attack and starts the cooldown before the ram may attack again.
+    /// </summary>
+    private void EndAttack()
+    {
+        this.isAttacking = false;
+        this.isCharging = false;
+        this.StartCooldown();
+        this.RefreshAnimation();
+    }
+
+    /// <summary>
+    /// Pushes the ram back the way its attack pushes it back after a hit, using
+    /// the inspector knockback of the head.
+    /// </summary>
+    private void PushBack()
+    {
+        if (this.Body != null)
+        {
+            this.Body.ApplyKnockback(this.FacingVector * -1f, this.knockbackForce);
+        }
+    }
+
+    /// <summary>
+    /// Gets a value indicating whether the current attack is over: the charge
+    /// ran its distance, the body cannot move anymore, or a status effect took
+    /// the attack away from the ram.
+    /// </summary>
+    /// <returns>True when the attack has to end.</returns>
+    private bool CanEndAttack()
+    {
+        if (this.Body == null || !this.Body.CanAttack)
+        {
+            return true;
+        }
+
+        return this.isCharging &&
+            (!this.Body.CanMove || this.HasFinishedCharge());
+    }
+
+    /// <summary>
+    /// Gets a value indicating whether the charge covered the whole distance it
+    /// needs: first to the spot the target stood on, and then, when the target
+    /// left that spot, twice that distance instead.
+    /// </summary>
+    /// <returns>True when the ram may stop.</returns>
+    private bool HasFinishedCharge()
+    {
+        float travelled = Vector2.Dot(
+            this.Origin - this.chargeStartPosition,
+            this.chargeDirection);
+
+        if (travelled < this.chargeDistance)
+        {
+            return false;
+        }
+
+        if (!this.chargeExtended && this.HasTargetMoved())
+        {
+            this.chargeExtended = true;
+            this.chargeDistance =
+                this.chargeDistance * MovedTargetRunMultiplier;
+            return false;
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// Gets a value indicating whether the target left the spot it stood on when
+    /// the attack started.
+    /// </summary>
+    /// <returns>True when the target is no longer on that spot.</returns>
+    private bool HasTargetMoved()
+    {
+        return Vector2.Distance(this.TargetPosition, this.attackTargetPosition) >
+            MovedTargetTolerance;
+    }
+
+    /// <summary>
     /// Switches to the attack loop once the start animation has played for its
     /// whole length. The start animation may loop in the animator, so the switch
     /// is timed with the length of the state instead of its normalized time,
@@ -390,11 +509,20 @@ public class RamHead : EnemyHead
     }
 
     /// <summary>
-    /// Shows the attack loop and lets the body start charging.
+    /// Shows the attack loop, lets the body start charging and locks the line
+    /// the charge runs along together with the distance to the spot the target
+    /// stood on when the attack started.
     /// </summary>
     private void BeginCharging()
     {
         this.isCharging = true;
+        this.chargeStartPosition = this.Origin;
+        this.chargeDirection = this.FacingVector;
+        this.chargeDistance = Mathf.Max(
+            0f,
+            Vector2.Dot(
+                this.attackTargetPosition - this.chargeStartPosition,
+                this.chargeDirection));
         this.RefreshAnimation();
     }
 

@@ -6,8 +6,9 @@
 public class ChickenBody : EnemyBody
 {
     [Header("Movement")]
+    [SerializeField]
     [SaveField(min: 1, max: 15, displayName: "distance", description: "The distance this enemy tries to be from the player.")]
-    private int minDistance = 8;
+    private int minDistance = 3;
 
     private float distanceTolerance = 0.2f;
     private float randomWalkDuration = 1f;
@@ -146,6 +147,17 @@ public class ChickenBody : EnemyBody
         }
 
         this.PlayAnimation();
+    }
+
+    /// <summary>
+    /// Shows the walk or idle animation while a head moves the body, so the body
+    /// walks instead of sliding around in its idle animation.
+    /// </summary>
+    /// <param name="direction">The direction the head moved the body in.</param>
+    /// <param name="speed">The speed the head moved the body at.</param>
+    protected override void OnHeadMovementApplied(Vector2 direction, float speed)
+    {
+        this.UpdateAnimation();
     }
 
     private void MoveAlongOneAxis(Vector2 direction)

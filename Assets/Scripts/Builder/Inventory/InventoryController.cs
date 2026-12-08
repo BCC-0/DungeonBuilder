@@ -960,26 +960,10 @@ public class InventoryController : MonoBehaviour
     /// </summary>
     private void RebuildSlotLayouts()
     {
-        Canvas.ForceUpdateCanvases();
-
-        HashSet<Canvas> done = new();
-
-        foreach (ItemBarSlot slot in this.itemSlots)
-        {
-            Canvas root = slot.GetComponentInParent<Canvas>()?.rootCanvas;
-
-            if (root == null || !done.Add(root))
-            {
-                continue;
-            }
-
-            foreach (RectTransform rt in
-                root.GetComponentsInChildren<RectTransform>(true))
-            {
-                LayoutRebuilder.ForceRebuildLayoutImmediate(rt);
-            }
-        }
-
+        // One canvas update lays every canvas out once, which is all the slot
+        // positions need. Rebuilding each RectTransform on its own repeated that
+        // work across the whole UI and stalled the editor when a playtest
+        // returned to a full inventory.
         Canvas.ForceUpdateCanvases();
     }
 

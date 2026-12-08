@@ -121,6 +121,11 @@ public abstract class EnemyBody : StatusEffectEntity, IDamageable
     private Collider2D bodyCollider;
     private ContactFilter2D contactFilter;
 
+    private Animator bodyAnimator;
+    private bool bodyAnimationInitialized;
+    private bool lastBodyAnimationMoving;
+    private Direction lastBodyAnimationDirection;
+
     /// <summary>
     /// The four directions an enemy can face.
     /// Values correspond to the Animator direction parameter.
@@ -701,6 +706,20 @@ public abstract class EnemyBody : StatusEffectEntity, IDamageable
 
         this.Rb.MovePosition(this.Rb.position +
             (direction * speed * Time.fixedDeltaTime));
+
+        this.OnHeadMovementApplied(direction, speed);
+    }
+
+    /// <summary>
+    /// Called after the head moved the body, so the body can show its walking
+    /// animation the same way it does while it moves itself. Bodies that keep
+    /// their own animation, like the ram, still override
+    /// <see cref="ApplyHeadMovement"/>.
+    /// </summary>
+    /// <param name="direction">The direction the head moved the body in.</param>
+    /// <param name="speed">The speed the head moved the body at, after the movement effects of the body.</param>
+    protected virtual void OnHeadMovementApplied(Vector2 direction, float speed)
+    {
     }
 
     /// <summary>
@@ -714,6 +733,9 @@ public abstract class EnemyBody : StatusEffectEntity, IDamageable
         this.bodyCollider = this.GetComponent<Collider2D>();
         this.contactFilter = default(ContactFilter2D);
         this.contactFilter.useTriggers = true;
+        this.bodyAnimator = this.SpriteRenderer != null
+            ? this.SpriteRenderer.GetComponent<Animator>()
+            : null;
         this.currentHealth = this.maxHealth;
     }
 
@@ -886,8 +908,46 @@ public abstract class EnemyBody : StatusEffectEntity, IDamageable
         }
     }
 
+    /// <summary>
+    /// Shows the walk animation while the body moves and the idle animation
+    /// while it stands still, in the direction that is shown. Every movement of
+    /// every body ends up in <see cref="IsMoving"/> and <see cref="VisibleDirection"/>,
+    /// so a new enemy animates without any animation code of its own, also
+    /// while a head moves it.
+    /// </summary>
+    private void UpdateBodyAnimation()
+    {
+        if (this.bodyAnimator == null)
+        {
+            return;
+        }
+
+        if (this.bodyAnimationInitialized &&
+            this.IsMoving == this.lastBodyAnimationMoving &&
+            this.VisibleDirection == this.lastBodyAnimationDirection)
+        {
+            return;
+        }
+
+        this.bodyAnimationInitialized = true;
+        this.lastBodyAnimationMoving = this.IsMoving;
+        this.lastBodyAnimationDirection = this.VisibleDirection;
+
+        string stateName = (this.IsMoving ? "Walk" : "Idle") +
+            this.VisibleDirection;
+
+        if (!this.bodyAnimator.HasState(0, Animator.StringToHash(stateName)))
+        {
+            return;
+        }
+
+        this.bodyAnimator.Play(stateName);
+    }
+
     private void LateUpdate()
     {
+        this.UpdateBodyAnimation();
+
         if (this.visualRoot != null)
         {
             float offset = 0f;
