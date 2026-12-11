@@ -64,7 +64,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CowHead
   uniqueID: 
   spriteRenderer: {fileID: 8832082082192167856}
-  hoverDescription: Weakens the enemy when in range.
+  hoverDescription: Weakens the player when in range.
   attackSpeed: 2
   attackChance: 0.2
   minAttackIntervalMultiplier: 0.75
