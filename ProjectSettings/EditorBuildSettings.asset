@@ -11,6 +11,12 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/CrawlerMode.unity
     guid: 8c9cfa26abfee488c85f1582747f6a02
+  - enabled: 1
+    path: Assets/Scenes/MainMenu.unity
+    guid: 1b937f3ecb37c164495de07bc0c5cbfb
+  - enabled: 1
+    path: Assets/Scenes/MapList.unity
+    guid: e846dba74d937724fa75c23ff06fa4b2
   m_configObjects:
     com.unity.adaptivePerformance.basic.provider_settings: {fileID: 11400000, guid: abbcc7f617e403444a1c3049b761a393, type: 2}
     com.unity.adaptiveperformance.loader_settings: {fileID: 11400000, guid: 5cc992f803be16246830f29d50b59dfe, type: 2}

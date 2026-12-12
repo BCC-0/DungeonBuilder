@@ -9,10 +9,15 @@ using UnityEngine;
 /// </summary>
 public static class SaveManager
 {
-    private const int SaveVersion = 3;
+    private const int SaveVersion = 4;
 
     private static Dictionary<string, SaveableEntity> saveables =
         new Dictionary<string, SaveableEntity>();
+
+    /// <summary>
+    /// Gets the folder that holds the map files.
+    /// </summary>
+    public static string MapsFolder => Application.persistentDataPath + "/Maps";
 
     /// <summary>
     /// Clears the registry.
@@ -43,6 +48,115 @@ public static class SaveManager
     {
         saveables.TryGetValue(id, out SaveableEntity entity);
         return entity;
+    }
+
+    /// <summary>
+    /// Gets the full path of a map file. One map is one file, so a map can be
+    /// shared as a single file.
+    /// </summary>
+    /// <param name="mapId">The id of the map.</param>
+    /// <returns>The path of the map file.</returns>
+    public static string GetMapPath(string mapId)
+    {
+        return Application.persistentDataPath + "/Maps/" + mapId + ".map";
+    }
+
+    /// <summary>
+    /// Reads the file version and the map definition at the top of a map file,
+    /// and stops at the first entity record. A version 3 file has no definition,
+    /// so the reader stops right after the version.
+    /// </summary>
+    /// <param name="reader">The reader for the map file.</param>
+    /// <param name="version">The version that was read.</param>
+    /// <returns>The definition, or null when the file has none.</returns>
+    public static MapDefinition ReadMapDefinition(BinaryReader reader, out int version)
+    {
+        version = reader.ReadInt32();
+
+        if (version < 4)
+        {
+            return null;
+        }
+
+        return new MapDefinition
+        {
+            MapId = reader.ReadString(),
+            Name = reader.ReadString(),
+            AuthorId = reader.ReadString(),
+            AuthorName = reader.ReadString(),
+            CreatedUtcTicks = reader.ReadInt64(),
+            UpdatedUtcTicks = reader.ReadInt64(),
+        };
+    }
+
+    /// <summary>
+    /// Writes the file version and the map definition at the top of a map file.
+    /// The update time is set to the current time.
+    /// </summary>
+    /// <param name="writer">The writer for the map file.</param>
+    /// <param name="map">The definition to write.</param>
+    public static void WriteMapDefinition(BinaryWriter writer, MapDefinition map)
+    {
+        map.UpdatedUtcTicks = System.DateTime.UtcNow.Ticks;
+
+        writer.Write(SaveVersion);
+        writer.Write(map.MapId);
+        writer.Write(map.Name);
+        writer.Write(map.AuthorId);
+        writer.Write(map.AuthorName);
+        writer.Write(map.CreatedUtcTicks);
+        writer.Write(map.UpdatedUtcTicks);
+    }
+
+    /// <summary>
+    /// Writes the definition of an existing map again, for example after a
+    /// rename, and keeps its entities. The whole file is copied, because the
+    /// definition has a variable length.
+    /// </summary>
+    /// <param name="map">The map whose definition changed.</param>
+    /// <returns>True when the file was written.</returns>
+    public static bool RewriteMapDefinition(MapDefinition map)
+    {
+        string path = GetMapPath(map.MapId);
+
+        if (!File.Exists(path))
+        {
+            Debug.LogWarning("Map file not found.");
+            return false;
+        }
+
+        string temporaryPath = path + ".tmp";
+        byte[] body;
+
+        using (FileStream source = File.OpenRead(path))
+        using (BinaryReader reader = new BinaryReader(source))
+        {
+            ReadMapDefinition(reader, out _);
+
+            body = reader.ReadBytes((int)(source.Length - source.Position));
+        }
+
+        EnsureDirectory(path);
+
+        using (FileStream target = File.Create(temporaryPath))
+        using (BinaryWriter writer = new BinaryWriter(target))
+        {
+            WriteMapDefinition(writer, map);
+            writer.Write(body);
+        }
+
+        try
+        {
+            File.Delete(path);
+            File.Move(temporaryPath, path);
+        }
+        catch (IOException exception)
+        {
+            Debug.LogError($"Could not write map file: {exception.Message}");
+            return false;
+        }
+
+        return true;
     }
 
     /// <summary>
@@ -89,19 +203,34 @@ public static class SaveManager
     }
 
     /// <summary>
-    /// DO NOT USE!
-    /// Saves this map to it's own file using raw entities.
+    /// Creates the folder of a map file when it does not exist yet.
     /// </summary>
-    /// <param name="path">The path to save this map to.
-    /// Format: /[username]/[mapName]</param>
-    public static void SaveMap(string path)
+    /// <param name="filePath">The full path of the file that will be written.</param>
+    private static void EnsureDirectory(string filePath)
     {
-        path = Application.persistentDataPath + "/" + path;
+        string directory = Path.GetDirectoryName(filePath);
+
+        if (!string.IsNullOrEmpty(directory))
+        {
+            Directory.CreateDirectory(directory);
+        }
+    }
+
+    /// <summary>
+    /// DO NOT USE!
+    /// Saves this map to its own file using raw entities.
+    /// </summary>
+    /// <param name="map">The map to save.</param>
+    public static void SaveMap(MapDefinition map)
+    {
+        string path = GetMapPath(map.MapId);
+
+        EnsureDirectory(path);
 
         using FileStream stream = File.Create(path);
         using BinaryWriter writer = new BinaryWriter(stream);
 
-        writer.Write(SaveVersion);
+        WriteMapDefinition(writer, map);
 
         List<SaveableEntity> runtimeEntities = saveables.Values
             .Where(e => !(e is BuilderEntity))
@@ -120,8 +249,8 @@ public static class SaveManager
     /// <summary>
     /// Loads this map into the current scene.
     /// </summary>
-    /// <param name="path">The path to load from. Format: /[username]/[mapName]</param>
-    public static void LoadMap(string path)
+    /// <param name="map">The map to load.</param>
+    public static void LoadMap(MapDefinition map)
     {
         ClearRegistry();
 
@@ -130,7 +259,7 @@ public static class SaveManager
             SaveRegistry.InitializeRegistryFromResources();
         }
 
-        path = Application.persistentDataPath + "/" + path;
+        string path = GetMapPath(map.MapId);
         if (!File.Exists(path))
         {
             Debug.LogWarning("Save file not found.");
@@ -143,7 +272,18 @@ public static class SaveManager
         using FileStream stream = File.Open(path, FileMode.Open);
         using BinaryReader reader = new BinaryReader(stream);
 
-        int version = reader.ReadInt32();
+        MapDefinition stored = ReadMapDefinition(reader, out int version);
+
+        if (version > SaveVersion)
+        {
+            Debug.LogWarning($"Map was saved by a newer version ({version}).");
+        }
+
+        if (stored != null)
+        {
+            MapSession.Current = stored;
+        }
+
         int count = reader.ReadInt32();
         int loadedCount = 0;
 
@@ -212,17 +352,19 @@ public static class SaveManager
     /// <summary>
     /// Saves the map from the builder.
     /// </summary>
-    /// <param name="path">The path to save to. Format: /[username]/[mapName]</param>
-    public static void SaveBuilderMap(string path)
+    /// <param name="map">The map to save.</param>
+    public static void SaveBuilderMap(MapDefinition map)
     {
-        path = Application.persistentDataPath + "/" + path;
+        string path = GetMapPath(map.MapId);
         List<BuilderEntity> builders = BuilderRegistry.GetAll();
         List<SaveableTilemap> tilemaps = saveables.Values.OfType<SaveableTilemap>().ToList();
+
+        EnsureDirectory(path);
 
         using FileStream stream = File.Create(path);
         using BinaryWriter writer = new BinaryWriter(stream);
 
-        writer.Write(SaveVersion);
+        WriteMapDefinition(writer, map);
         writer.Write(builders.Count + tilemaps.Count);
 
         foreach (SaveableTilemap tilemap in tilemaps)
@@ -273,8 +415,8 @@ public static class SaveManager
     /// <summary>
     /// Loads the map into the builder using BuilderEntities to omit unneeded behaviour.
     /// </summary>
-    /// <param name="path">The path to load from. Format: /[username]/[mapName]</param>
-    public static void LoadBuilderMap(string path)
+    /// <param name="map">The map to load.</param>
+    public static void LoadBuilderMap(MapDefinition map)
     {
         if (!SaveRegistry.IsInitialized)
         {
@@ -292,7 +434,7 @@ public static class SaveManager
 
         Transform entityParent = entityParentObject.transform;
 
-        path = Application.persistentDataPath + "/" + path;
+        string path = GetMapPath(map.MapId);
         if (!File.Exists(path))
         {
             Debug.LogWarning("Builder save file not found.");
@@ -301,13 +443,24 @@ public static class SaveManager
 
         foreach (BuilderEntity b in BuilderRegistry.GetAll())
         {
-            Object.DestroyImmediate(b.gameObject);
+            UnityEngine.Object.DestroyImmediate(b.gameObject);
         }
 
         using FileStream stream = File.Open(path, FileMode.Open);
         using BinaryReader reader = new BinaryReader(stream);
 
-        int version = reader.ReadInt32();
+        MapDefinition stored = ReadMapDefinition(reader, out int version);
+
+        if (version > SaveVersion)
+        {
+            Debug.LogWarning($"Map was saved by a newer version ({version}).");
+        }
+
+        if (stored != null)
+        {
+            MapSession.Current = stored;
+        }
+
         int count = reader.ReadInt32();
         int loadedCount = 0;
 

@@ -93,7 +93,7 @@ public class MapEditorManager : MonoBehaviour
 
     private bool canSwitch = true;
 
-    private string mapName;
+    private MapDefinition currentMap;
 
     [Header("Layer Button Visuals")]
     [SerializeField]
@@ -161,9 +161,20 @@ public class MapEditorManager : MonoBehaviour
         this.ActiveController.IsSelectionResizing;
 
     /// <summary>
-    /// Gets or sets the map name we are editing.
+    /// Gets or sets the map that is open in the builder.
     /// </summary>
-    public string MapName { get => this.mapName; set => this.mapName = value; }
+    public MapDefinition CurrentMap
+    {
+        get => this.currentMap;
+        set => this.currentMap = value;
+    }
+
+    /// <summary>
+    /// Gets the name of the map that is open in the builder.
+    /// </summary>
+    public string MapName => this.currentMap != null
+        ? this.currentMap.Name
+        : string.Empty;
 
     /// <summary>
     /// Gets or sets the current tool.
@@ -263,12 +274,16 @@ public class MapEditorManager : MonoBehaviour
     }
 
     /// <summary>
-    /// Saves the map using the mapName as filename.
+    /// Saves the map that is open in the builder to its own file.
     /// </summary>
     public void SaveMap()
     {
-        // TODO: Should add username to path before releasing.
-        SaveManager.SaveBuilderMap(this.mapName);
+        if (this.currentMap == null)
+        {
+            this.currentMap = MapStore.Create("Untitled map");
+        }
+
+        SaveManager.SaveBuilderMap(this.currentMap);
     }
 
     /// <summary>
@@ -659,6 +674,7 @@ public class MapEditorManager : MonoBehaviour
         this.tileController = FindAnyObjectByType<TileEditorController>();
         this.entityController = FindAnyObjectByType<EntityEditorController>();
         this.undoRedoManager = FindAnyObjectByType<UndoRedoManager>();
+        this.currentMap = MapStore.EnsureCurrentMap();
         this.SelectDrag();
         this.SetLayer(EditLayer.Foreground);
     }
