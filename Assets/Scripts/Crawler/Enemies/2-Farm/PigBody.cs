@@ -25,10 +25,6 @@ public class PigBody : EnemyBody
     [Tooltip("How long the pig is pushed away before it walks again, in seconds.")]
     private float bounceDuration = 0.2f;
 
-    [Header("Animation")]
-    [SerializeField]
-    private Animator bodyAnimator;
-
     private bool animationInitialized;
     private bool lastAnimationMoving;
 
@@ -233,7 +229,7 @@ public class PigBody : EnemyBody
     /// </summary>
     private void PlayAnimation()
     {
-        if (this.bodyAnimator == null)
+        if (this.BodyAnimator == null)
         {
             return;
         }
@@ -241,7 +237,7 @@ public class PigBody : EnemyBody
         this.animationInitialized = true;
         this.lastAnimationMoving = this.IsMoving;
 
-        this.bodyAnimator.Play(
+        this.BodyAnimator.Play(
             (this.IsMoving ? "Walk" : "Idle") + this.VisibleDirection);
     }
 }
