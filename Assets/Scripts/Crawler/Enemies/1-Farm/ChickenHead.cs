@@ -6,7 +6,7 @@ using Direction = EnemyBody.Direction;
 /// The chicken head automatically attacks at random intervals.
 /// It handles egg spawning and all head animations.
 /// </summary>
-public class ChickenHead : EnemyHead
+public class ChickenHead : TimedAttackHead
 {
     [Header("Attack")]
     [SaveField(1, 3, displayName: "Attack speed", description: "The amount of attack chances per second.")]
@@ -44,20 +44,6 @@ public class ChickenHead : EnemyHead
 
     [SerializeField]
     private float maxAmbientInterval = 8f;
-
-    [Header("Attack Timing")]
-    [SerializeField]
-    [Range(0f, 1f)]
-    [Tooltip("Chance to actually attack each time the attack interval expires.")]
-    private float attackChance = 1f / 3f;
-
-    [SerializeField]
-    [Range(0.5f, 1.5f)]
-    private float minAttackIntervalMultiplier = 0.75f;
-
-    [SerializeField]
-    [Range(0.5f, 1.5f)]
-    private float maxAttackIntervalMultiplier = 1.25f;
 
     private State state;
     private float stateEndTime;
@@ -194,7 +180,7 @@ public class ChickenHead : EnemyHead
 
         // Each time the interval expires, only attack with a certain chance.
         // Otherwise wait for the next interval and roll again.
-        if (Random.value > this.attackChance)
+        if (!this.RollAttack())
         {
             this.nextAttackTime = Time.time + interval;
             return;
@@ -295,23 +281,7 @@ public class ChickenHead : EnemyHead
 
     private float GetAttackInterval()
     {
-        // attackSpeed represents the approximate number of attacks
-        // per second. Randomize the delay around its base interval.
-        float baseInterval = 1f / Mathf.Max(0.1f, this.attackSpeed);
-
-        float minMultiplier = Mathf.Min(
-            this.minAttackIntervalMultiplier,
-            this.maxAttackIntervalMultiplier);
-
-        float maxMultiplier = Mathf.Max(
-            this.minAttackIntervalMultiplier,
-            this.maxAttackIntervalMultiplier);
-
-        float randomInterval = baseInterval * Random.Range(
-            minMultiplier,
-            maxMultiplier);
-
-        return this.ScaleAttackInterval(randomInterval);
+        return this.GetRandomAttackInterval(this.attackSpeed);
     }
 
     private void ShootEgg(Vector2 direction)

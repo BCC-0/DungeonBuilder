@@ -64,7 +64,10 @@ MonoBehaviour:
   uniqueID: 
   spriteRenderer: {fileID: 8832082082192167856}
   hoverDescription: Strengthens an enemy within range.
-  buffReach: 8
+  attackChance: 0.2
+  minAttackIntervalMultiplier: 0.75
+  maxAttackIntervalMultiplier: 1.25
+  buffReach: 3
   buffSpeed: 2
   buffEffect: {fileID: 11400000, guid: cba52c61c45fafd4884b4d795771a89f, type: 2}
   buffAmount: 1

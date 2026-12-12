@@ -25,10 +25,6 @@ public class ChickenBody : EnemyBody
     [SerializeField]
     private float knockbackDuration = 0.2f;
 
-    [Header("Animation")]
-    [SerializeField]
-    private Animator bodyAnimator;
-
     private bool lastAnimationMoving;
     private bool animationInitialized;
 
@@ -141,7 +137,7 @@ public class ChickenBody : EnemyBody
     /// </summary>
     protected override void OnVisibleDirectionChanged()
     {
-        if (this.bodyAnimator == null)
+        if (this.BodyAnimator == null)
         {
             return;
         }
@@ -266,7 +262,7 @@ public class ChickenBody : EnemyBody
 
     private void UpdateAnimation()
     {
-        if (this.bodyAnimator == null)
+        if (this.BodyAnimator == null)
         {
             return;
         }
@@ -290,7 +286,7 @@ public class ChickenBody : EnemyBody
         string stateName =
             (this.IsMoving ? "Walk" : "Idle") + this.VisibleDirection;
 
-        this.bodyAnimator.Play(stateName);
+        this.BodyAnimator.Play(stateName);
 
         this.lastAnimationMoving = this.IsMoving;
         this.animationInitialized = true;

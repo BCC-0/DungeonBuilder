@@ -7,7 +7,7 @@ using UnityEngine;
 /// so the same particles, effect and timing can be reused by other attacks,
 /// such as the moo of the cow.
 /// </summary>
-public class DogHead : EnemyHead
+public class DogHead : TimedAttackHead
 {
     /// <summary>
     /// How many frames the animator may need to enter the attack animation
@@ -17,8 +17,8 @@ public class DogHead : EnemyHead
 
     [Header("Buff")]
     [SerializeField]
-    [SaveField(1, 15, displayName: "buff reach", description: "The range around the dog in which the other enemies get the buff.")]
-    private float buffReach = 8f;
+    [SaveField(1, 5, displayName: "buff reach", description: "The range around the dog in which the other enemies get the buff.")]
+    private float buffReach = 3f;
 
     [SerializeField]
     [SaveField(1, 3, displayName: "buff speed", description: "The amount of buff chances per second.")]
@@ -73,6 +73,12 @@ public class DogHead : EnemyHead
 
         this.nextBuffTime = Time.time + this.GetBuffInterval();
 
+        // Each time the interval expires, only bark with a certain chance.
+        if (!this.RollAttack())
+        {
+            return;
+        }
+
         this.StartCoroutine(this.Bark());
     }
 
@@ -116,7 +122,7 @@ public class DogHead : EnemyHead
     /// <returns>The time to wait before the next buff, in seconds.</returns>
     private float GetBuffInterval()
     {
-        return this.ScaleAttackInterval(1f / Mathf.Max(0.1f, this.buffSpeed));
+        return this.GetRandomAttackInterval(this.buffSpeed);
     }
 
     /// <summary>

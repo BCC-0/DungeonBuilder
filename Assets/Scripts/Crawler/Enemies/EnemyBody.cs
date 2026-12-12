@@ -362,6 +362,12 @@ public abstract class EnemyBody : StatusEffectEntity, IDamageable
     protected EnemyHead Head => this.head;
 
     /// <summary>
+    /// Gets the animator of the body sprite. The derived bodies use this
+    /// property, so the animator is not declared a second time on a body.
+    /// </summary>
+    protected Animator BodyAnimator => this.bodyAnimator;
+
+    /// <summary>
     /// Gets or sets a value indicating whether this enemy is moving.
     /// </summary>
     protected bool IsMoving { get; set; }

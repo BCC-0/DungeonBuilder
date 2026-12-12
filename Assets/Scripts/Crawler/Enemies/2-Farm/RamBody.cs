@@ -43,10 +43,6 @@ public class RamBody : EnemyBody
     [Tooltip("How long the ram is pushed away before it walks again, in seconds.")]
     private float knockbackDuration = 0.2f;
 
-    [Header("Animation")]
-    [SerializeField]
-    private Animator bodyAnimator;
-
     private bool animationInitialized;
     private bool lastAnimationMoving;
 
@@ -244,18 +240,18 @@ public class RamBody : EnemyBody
     /// </summary>
     private void UpdateAnimation()
     {
-        if (this.bodyAnimator == null)
+        if (this.BodyAnimator == null)
         {
             return;
         }
 
         if (this.Head is RamHead ramHead && ramHead.IsCharging)
         {
-            this.bodyAnimator.speed = ramHead.ChargeAnimationSpeed;
+            this.BodyAnimator.speed = ramHead.ChargeAnimationSpeed;
         }
         else
         {
-            this.bodyAnimator.speed = 1f;
+            this.BodyAnimator.speed = 1f;
         }
 
         if (!this.animationInitialized ||
@@ -270,7 +266,7 @@ public class RamBody : EnemyBody
     /// </summary>
     private void PlayAnimation()
     {
-        if (this.bodyAnimator == null)
+        if (this.BodyAnimator == null)
         {
             return;
         }
@@ -278,7 +274,7 @@ public class RamBody : EnemyBody
         this.animationInitialized = true;
         this.lastAnimationMoving = this.IsMoving;
 
-        this.bodyAnimator.Play(
+        this.BodyAnimator.Play(
             (this.IsMoving ? "Walk" : "Idle") + this.VisibleDirection);
     }
 

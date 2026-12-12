@@ -1,29 +1,17 @@
 ﻿using UnityEngine;
 
 /// <summary>
-/// The dog enemy body. It walks to the closest other enemy within a few blocks,
-/// so the head can buff that enemy, and wanders like the chicken while no other
-/// enemy is near.
+/// The dog enemy body. It wanders like the chicken while the closest other
+/// enemy stays within the detection range of its body, and walks back into that
+/// range when it leaves it, so the head can keep buffing the enemies around it.
 /// </summary>
 public class DogBody : EnemyBody
 {
     /// <summary>
-    /// The distance within which the dog looks for the closest other enemy, in
-    /// blocks. This is fixed, so the builder shows one consistent field set.
+    /// How far the dog walks back into the range of the body before it wanders
+    /// again, in blocks, so it does not stutter on the edge of the range.
     /// </summary>
-    private const float AllyRange = 3f;
-
-    /// <summary>
-    /// The distance the dog keeps from the enemy it walks to, in blocks, so the
-    /// two do not walk into each other.
-    /// </summary>
-    private const float StopDistance = 1f;
-
-    /// <summary>
-    /// How far the dog may pass the stop distance before it walks again, so it
-    /// does not stutter on the edge of that distance.
-    /// </summary>
-    private const float DistanceTolerance = 0.2f;
+    private const float RangeTolerance = 0.5f;
 
     [Header("Wander")]
     [SerializeField]
@@ -46,10 +34,11 @@ public class DogBody : EnemyBody
     private Vector2 movement;
     private float randomWalkTimer;
     private float knockbackTimer;
+    private bool isReturning;
 
     /// <summary>
-    /// Walks to the closest other enemy. Also used while the player is
-    /// detected, because the dog never targets the player.
+    /// Wanders, or walks back into the range of the closest enemy. Also used
+    /// while the player is detected, because the dog never targets the player.
     /// </summary>
     protected override void UpdateMovement()
     {
@@ -57,7 +46,7 @@ public class DogBody : EnemyBody
     }
 
     /// <summary>
-    /// Walks to the closest other enemy, and wanders when there is none.
+    /// Wanders, or walks back into the range of the closest enemy.
     /// </summary>
     protected override void UpdateWander()
     {
@@ -75,8 +64,8 @@ public class DogBody : EnemyBody
     }
 
     /// <summary>
-    /// Walks towards the closest other enemy within the ally range, and
-    /// wanders otherwise.
+    /// Wanders while the closest other enemy stays within the detection range
+    /// of the body, and walks back into that range when it has left it.
     /// </summary>
     private void UpdateWalking()
     {
@@ -90,38 +79,47 @@ public class DogBody : EnemyBody
 
         if (ally == null)
         {
+            this.isReturning = false;
             this.MoveRandomly();
             return;
         }
 
-        // Make sure the random walk picks a fresh direction next time.
-        this.randomWalkTimer = 0f;
-
         Vector2 toAlly = (Vector2)ally.transform.position - this.Rb.position;
+        float range = this.DetectionRange;
 
-        if (toAlly.magnitude > StopDistance + DistanceTolerance)
+        if (this.isReturning)
         {
-            this.MoveAlongOneAxis(toAlly);
+            // Walk a little back into the range, so the dog does not stutter
+            // on the edge of it.
+            if (toAlly.magnitude <= range - RangeTolerance)
+            {
+                this.isReturning = false;
+                this.randomWalkTimer = 0f;
+            }
         }
-        else
+        else if (toAlly.magnitude > range)
         {
-            // Close enough to the enemy the dog walks to.
-            this.movement = Vector2.zero;
-            this.IsMoving = false;
+            this.isReturning = true;
         }
 
+        if (!this.isReturning)
+        {
+            this.MoveRandomly();
+            return;
+        }
+
+        this.MoveAlongOneAxis(toAlly);
         this.ApplyMovement(this.MoveSpeed);
     }
 
     /// <summary>
-    /// Gets the closest other enemy within the ally range, or null when none is
-    /// near.
+    /// Gets the closest other enemy, or null when there is none.
     /// </summary>
     /// <returns>The closest other enemy, or null.</returns>
     private EnemyBody FindClosestAlly()
     {
         EnemyBody closest = null;
-        float closestDistance = AllyRange;
+        float closestDistance = float.PositiveInfinity;
         Vector2 position = this.Origin;
 
         foreach (EnemyBody enemy in EnemyBody.ActiveEnemies)
@@ -136,7 +134,7 @@ public class DogBody : EnemyBody
 
             float distance = Vector2.Distance(position, enemy.transform.position);
 
-            if (distance > closestDistance)
+            if (distance >= closestDistance)
             {
                 continue;
             }

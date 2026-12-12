@@ -6,7 +6,7 @@ using Direction = EnemyBody.Direction;
 /// The cow head. It lets out a moo now and then while it sees the player,
 /// which weakens the damage the player deals for a while.
 /// </summary>
-public class CowHead : EnemyHead
+public class CowHead : TimedAttackHead
 {
     /// <summary>
     /// How many frames the animator may need to enter the moo animation before
@@ -18,20 +18,6 @@ public class CowHead : EnemyHead
     [SaveField(1, 3, displayName: "Attack speed", description: "The amount of attack chances per second.")]
     [SerializeField]
     private float attackSpeed = 2f;
-
-    [Header("Attack Timing")]
-    [SerializeField]
-    [Range(0f, 1f)]
-    [Tooltip("Chance to actually moo each time the attack interval expires.")]
-    private float attackChance = 1f / 3f;
-
-    [SerializeField]
-    [Range(0.5f, 1.5f)]
-    private float minAttackIntervalMultiplier = 0.75f;
-
-    [SerializeField]
-    [Range(0.5f, 1.5f)]
-    private float maxAttackIntervalMultiplier = 1.25f;
 
     [Header("Moo Wave")]
     [SerializeField]
@@ -120,19 +106,7 @@ public class CowHead : EnemyHead
     /// <returns>The time to wait before the next moo, in seconds.</returns>
     private float GetMooInterval()
     {
-        // The attack speed counts chances per second, so the base interval is
-        // its inverse. Randomize the delay around that base interval.
-        float baseInterval = 1f / Mathf.Max(0.1f, this.attackSpeed);
-
-        float minMultiplier = Mathf.Min(
-            this.minAttackIntervalMultiplier,
-            this.maxAttackIntervalMultiplier);
-
-        float maxMultiplier = Mathf.Max(
-            this.minAttackIntervalMultiplier,
-            this.maxAttackIntervalMultiplier);
-
-        return baseInterval * Random.Range(minMultiplier, maxMultiplier);
+        return this.GetRandomAttackInterval(this.attackSpeed);
     }
 
     /// <summary>
@@ -168,7 +142,7 @@ public class CowHead : EnemyHead
         // Each time the interval expires, only moo with a certain chance.
         // Otherwise wait for the next interval and roll again, so the attack
         // speed means chances per second instead of guaranteed moos.
-        if (Random.value > this.attackChance)
+        if (!this.RollAttack())
         {
             this.nextMooTime = Time.time + interval;
             return;

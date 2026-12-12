@@ -16,7 +16,7 @@ public class CowBody : EnemyBody
     /// <summary>
     /// The colliders that are read by the overlap check for the player.
     /// </summary>
-    private readonly Collider2D[] contactBuffer = new Collider2D[8];
+    private readonly Collider2D[] solidContactBuffer = new Collider2D[8];
 
     [Header("Wander")]
     [SerializeField]
@@ -30,10 +30,6 @@ public class CowBody : EnemyBody
     [SerializeField]
     [Tooltip("How long the cow stands still before it walks again, at most, in seconds.")]
     private float maxIdleDuration = 5f;
-
-    [Header("Animation")]
-    [SerializeField]
-    private Animator bodyAnimator;
 
     private bool animationInitialized;
     private bool lastAnimationMoving;
@@ -228,11 +224,11 @@ public class CowBody : EnemyBody
             return;
         }
 
-        int count = this.solidCollider.Overlap(this.solidContactFilter, this.contactBuffer);
+        int count = this.solidCollider.Overlap(this.solidContactFilter, this.solidContactBuffer);
 
         for (int index = 0; index < count; index++)
         {
-            Collider2D other = this.contactBuffer[index];
+            Collider2D other = this.solidContactBuffer[index];
 
             // The equipped weapon is a trigger under the player, so using its
             // bounds would push the player out at the reach of the weapon.
@@ -273,7 +269,7 @@ public class CowBody : EnemyBody
     /// </summary>
     private void PlayAnimation()
     {
-        if (this.bodyAnimator == null)
+        if (this.BodyAnimator == null)
         {
             return;
         }
@@ -281,7 +277,7 @@ public class CowBody : EnemyBody
         this.animationInitialized = true;
         this.lastAnimationMoving = this.IsMoving;
 
-        this.bodyAnimator.Play(
+        this.BodyAnimator.Play(
             (this.IsMoving ? "Walk" : "Idle") + this.VisibleDirection);
     }
 }
