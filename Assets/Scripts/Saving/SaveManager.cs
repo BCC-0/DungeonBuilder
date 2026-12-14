@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -9,7 +10,7 @@ using UnityEngine;
 /// </summary>
 public static class SaveManager
 {
-    private const int SaveVersion = 4;
+    private const int SaveVersion = 5;
 
     private static Dictionary<string, SaveableEntity> saveables =
         new Dictionary<string, SaveableEntity>();
@@ -63,8 +64,8 @@ public static class SaveManager
 
     /// <summary>
     /// Reads the file version and the map definition at the top of a map file,
-    /// and stops at the first entity record. A version 3 file has no definition,
-    /// so the reader stops right after the version.
+    /// and stops at the first entity record. A file with an older version has
+    /// no description and no picture, so it returns null.
     /// </summary>
     /// <param name="reader">The reader for the map file.</param>
     /// <param name="version">The version that was read.</param>
@@ -73,7 +74,7 @@ public static class SaveManager
     {
         version = reader.ReadInt32();
 
-        if (version < 4)
+        if (version < 5)
         {
             return null;
         }
@@ -86,6 +87,8 @@ public static class SaveManager
             AuthorName = reader.ReadString(),
             CreatedUtcTicks = reader.ReadInt64(),
             UpdatedUtcTicks = reader.ReadInt64(),
+            Description = reader.ReadString(),
+            Picture = reader.ReadBytes(reader.ReadInt32()),
         };
     }
 
@@ -106,6 +109,12 @@ public static class SaveManager
         writer.Write(map.AuthorName);
         writer.Write(map.CreatedUtcTicks);
         writer.Write(map.UpdatedUtcTicks);
+        writer.Write(map.Description ?? string.Empty);
+
+        byte[] picture = map.Picture ?? Array.Empty<byte>();
+
+        writer.Write(picture.Length);
+        writer.Write(picture);
     }
 
     /// <summary>

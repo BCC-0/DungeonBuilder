@@ -127,6 +127,96 @@ public static class MapStore
     }
 
     /// <summary>
+    /// Gives a map another description and writes its file again.
+    /// </summary>
+    /// <param name="map">The map to change.</param>
+    /// <param name="description">The new description.</param>
+    /// <returns>True when the new description was stored.</returns>
+    public static bool SetDescription(MapDefinition map, string description)
+    {
+        if (map == null)
+        {
+            return false;
+        }
+
+        string trimmed = (description ?? string.Empty).Trim();
+
+        if (trimmed.Length > MapDefinition.MaxDescriptionLength)
+        {
+            WarningManager.Warn(
+                $"The description can have at most {MapDefinition.MaxDescriptionLength} characters.");
+
+            return false;
+        }
+
+        string oldDescription = map.Description;
+        map.Description = trimmed;
+
+        if (!SaveManager.RewriteMapDefinition(map))
+        {
+            map.Description = oldDescription;
+            WarningManager.Warn("The description could not be saved.");
+
+            return false;
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// Stores a picture in a map and writes its file again.
+    /// </summary>
+    /// <param name="map">The map to change.</param>
+    /// <param name="path">The image file to use.</param>
+    /// <returns>True when the picture was stored.</returns>
+    public static bool SetPicture(MapDefinition map, string path)
+    {
+        if (map == null || string.IsNullOrEmpty(path) || !File.Exists(path))
+        {
+            WarningManager.Warn("The picture could not be read.");
+
+            return false;
+        }
+
+        FileInfo file = new FileInfo(path);
+
+        if (file.Length > MapDefinition.MaxPictureBytes)
+        {
+            WarningManager.Warn(
+                $"The picture can be at most {MapDefinition.MaxPictureBytes / (1024 * 1024)} MB.");
+
+            return false;
+        }
+
+        byte[] picture;
+
+        try
+        {
+            picture = File.ReadAllBytes(path);
+        }
+        catch (IOException exception)
+        {
+            Debug.LogError($"Could not read picture '{path}': {exception.Message}");
+            WarningManager.Warn("The picture could not be read.");
+
+            return false;
+        }
+
+        byte[] oldPicture = map.Picture;
+        map.Picture = picture;
+
+        if (!SaveManager.RewriteMapDefinition(map))
+        {
+            map.Picture = oldPicture;
+            WarningManager.Warn("The picture could not be saved.");
+
+            return false;
+        }
+
+        return true;
+    }
+
+    /// <summary>
     /// Deletes the file of a map.
     /// </summary>
     /// <param name="map">The map to delete.</param>

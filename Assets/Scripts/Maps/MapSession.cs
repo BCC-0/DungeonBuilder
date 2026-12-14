@@ -8,4 +8,11 @@ public static class MapSession
     /// Gets or sets the map that is open in the builder or the crawler.
     /// </summary>
     public static MapDefinition Current { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the crawler was started from
+    /// the map list. When it was, leaving the crawler returns to the map list
+    /// instead of the builder.
+    /// </summary>
+    public static bool CameFromMapList { get; set; }
 }

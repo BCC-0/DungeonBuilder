@@ -1,6 +1,7 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -44,7 +45,8 @@ public class MapBrowserController : MonoBehaviour
     public MenuRole Role => PlayerProfile.Role;
 
     /// <summary>
-    /// Starts the map in the crawler scene.
+    /// Starts the map. The farmer plays it in the crawler, and the wizard
+    /// opens it in the builder.
     /// </summary>
     /// <param name="map">The map to play.</param>
     public void Play(MapDefinition map)
@@ -54,7 +56,15 @@ public class MapBrowserController : MonoBehaviour
             return;
         }
 
+        if (this.Role == MenuRole.Wizard)
+        {
+            this.Edit(map);
+
+            return;
+        }
+
         MapSession.Current = map;
+        MapSession.CameFromMapList = true;
 
         this.StartCoroutine(this.LoadCrawler());
     }
@@ -71,6 +81,7 @@ public class MapBrowserController : MonoBehaviour
         }
 
         MapSession.Current = map;
+        MapSession.CameFromMapList = false;
 
         SceneManager.LoadScene(this.builderScene);
     }
@@ -81,6 +92,7 @@ public class MapBrowserController : MonoBehaviour
     public void CreateMap()
     {
         MapSession.Current = MapStore.Create(this.NextUntitledName());
+        MapSession.CameFromMapList = false;
 
         SceneManager.LoadScene(this.builderScene);
     }
@@ -118,6 +130,42 @@ public class MapBrowserController : MonoBehaviour
     }
 
     /// <summary>
+    /// Gives a map another description and shows the new list.
+    /// </summary>
+    /// <param name="map">The map to change.</param>
+    /// <param name="description">The new description.</param>
+    /// <returns>True when the description was stored.</returns>
+    public bool TrySetDescription(MapDefinition map, string description)
+    {
+        if (map == null || !MapStore.SetDescription(map, description))
+        {
+            return false;
+        }
+
+        this.BuildRows();
+
+        return true;
+    }
+
+    /// <summary>
+    /// Gives a map a new picture and shows the new list.
+    /// </summary>
+    /// <param name="map">The map to change.</param>
+    /// <param name="path">The image file to use.</param>
+    /// <returns>True when the picture was stored.</returns>
+    public bool TrySetPicture(MapDefinition map, string path)
+    {
+        if (map == null || !MapStore.SetPicture(map, path))
+        {
+            return false;
+        }
+
+        this.BuildRows();
+
+        return true;
+    }
+
+    /// <summary>
     /// Deletes a map and shows the new list.
     /// </summary>
     /// <param name="map">The map to delete.</param>
@@ -146,11 +194,33 @@ public class MapBrowserController : MonoBehaviour
         SceneManager.LoadScene(this.mainMenuScene);
     }
 
+    private void Awake()
+    {
+        this.Wire(this.backButton, this.Back);
+        this.Wire(this.newMapButton, this.CreateMap);
+    }
+
     private void OnEnable()
     {
         MapStore.Refresh();
 
         this.BuildRows();
+    }
+
+    /// <summary>
+    /// Points a button at one method of this browser.
+    /// </summary>
+    /// <param name="button">The button to wire.</param>
+    /// <param name="action">The method to call.</param>
+    private void Wire(Button button, UnityAction action)
+    {
+        if (button == null)
+        {
+            return;
+        }
+
+        button.onClick.RemoveAllListeners();
+        button.onClick.AddListener(action);
     }
 
     /// <summary>
