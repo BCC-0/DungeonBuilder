@@ -92,6 +92,10 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
     [SerializeField]
     private float deathSpriteFadeDuration = 1f;
 
+    [Header("Confirmation Popup")]
+    [SerializeField]
+    private ConfirmationPopup confirmationPopupPrefab;
+
     [Header("Status Effects")]
     [SerializeField]
     private GameObject statusEffectUIPrefab;
@@ -344,8 +348,8 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
         if (MapSession.CameFromMapList)
         {
             ConfirmationPopup.Show(
-                "LEAVE THE CRAWLER?",
-                "Return to the map list?",
+                this.confirmationPopupPrefab,
+                "Leave this map and return to the map list?",
                 MapOutcome.ReturnToMapList);
         }
     }

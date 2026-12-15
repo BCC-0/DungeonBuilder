@@ -14,6 +14,7 @@ public class MapNameField : MonoBehaviour
     {
         if (this.inputField != null)
         {
+            this.inputField.characterLimit = MapDefinition.MaxNameLength;
             this.inputField.onEndEdit.AddListener(this.OnRenameEnded);
         }
     }

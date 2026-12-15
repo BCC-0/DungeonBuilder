@@ -198,7 +198,25 @@ enemy faces, spelled exactly like `EnemyBody.Direction` (`Down`, `Right`, `Up`,
 
 ---
 
-## 7. Working checklist
+## 7. Do not find a prefab by name when a SerializeField works
+
+Do not find a prefab by name when a `[SerializeField]` reference can be used
+instead. A name lookup breaks without a compile error when the prefab is
+renamed, and the Inspector cannot show the reference.
+
+Add a `[SerializeField]` field to the component that uses the prefab, and
+assign the prefab in the Inspector. For example:
+
+`[SerializeField] private ConfirmationPopup confirmationPopupPrefab;`
+
+then call `Instantiate(this.confirmationPopupPrefab)`.
+
+This rule applies to finding a prefab by name. It is not a ban on every other
+kind of lookup.
+
+---
+
+## 8. Working checklist
 
 1. Read the relevant code and its neighbours; check existing style.
 2. Write out the proposal: files, methods, exact line-level changes.

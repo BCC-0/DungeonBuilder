@@ -34,9 +34,50 @@ public static class SaveManager
     /// <param name="entity">The entity to be registered.</param>
     public static void Register(SaveableEntity entity)
     {
-        if (!saveables.ContainsKey(entity.GetUniqueID()))
+        if (entity == null)
         {
-            saveables.Add(entity.GetUniqueID(), entity);
+            return;
+        }
+
+        string id = entity.GetUniqueID();
+
+        if (string.IsNullOrEmpty(id))
+        {
+            return;
+        }
+
+        if (saveables.TryGetValue(id, out SaveableEntity existing) &&
+            existing != null &&
+            existing != entity)
+        {
+            return;
+        }
+
+        saveables[id] = entity;
+    }
+
+    /// <summary>
+    /// Removes an entity from the registry when it is destroyed.
+    /// </summary>
+    /// <param name="entity">The entity to remove.</param>
+    public static void Unregister(SaveableEntity entity)
+    {
+        if (entity == null)
+        {
+            return;
+        }
+
+        string id = entity.GetUniqueID();
+
+        if (string.IsNullOrEmpty(id))
+        {
+            return;
+        }
+
+        if (saveables.TryGetValue(id, out SaveableEntity stored) &&
+            stored == entity)
+        {
+            saveables.Remove(id);
         }
     }
 
@@ -366,7 +407,10 @@ public static class SaveManager
     {
         string path = GetMapPath(map.MapId);
         List<BuilderEntity> builders = BuilderRegistry.GetAll();
-        List<SaveableTilemap> tilemaps = saveables.Values.OfType<SaveableTilemap>().ToList();
+        List<SaveableTilemap> tilemaps = saveables.Values
+            .OfType<SaveableTilemap>()
+            .Where(tilemap => tilemap != null)
+            .ToList();
 
         EnsureDirectory(path);
 

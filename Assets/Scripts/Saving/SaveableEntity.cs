@@ -284,6 +284,18 @@ public abstract class SaveableEntity : MonoBehaviour
     }
 
     /// <summary>
+    /// Removes this entity from the save manager when its scene unloads, so
+    /// the next scene does not keep a destroyed entity in the registry.
+    /// </summary>
+    protected virtual void OnDestroy()
+    {
+        if (!(this is BuilderEntity))
+        {
+            SaveManager.Unregister(this);
+        }
+    }
+
+    /// <summary>
     /// Writes the transform to the map file.
     /// </summary>
     /// <param name="writer">The writes to use.</param>

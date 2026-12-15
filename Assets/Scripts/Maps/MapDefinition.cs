@@ -10,12 +10,12 @@ public class MapDefinition
     /// <summary>
     /// The maximum length of a map name.
     /// </summary>
-    public const int MaxNameLength = 40;
+    public const int MaxNameLength = 25;
 
     /// <summary>
     /// The maximum length of a map description.
     /// </summary>
-    public const int MaxDescriptionLength = 200;
+    public const int MaxDescriptionLength = 190;
 
     /// <summary>
     /// The maximum size of a map picture in bytes.

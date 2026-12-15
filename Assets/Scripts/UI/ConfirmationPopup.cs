@@ -2,39 +2,19 @@
 using DG.Tweening;
 using UnityEngine;
 using UnityEngine.EventSystems;
-using UnityEngine.UI;
+using UnityEngine.SceneManagement;
 
 /// <summary>
-/// Shows a confirmation popup from a prefab, and blocks game input while it is
-/// open. The prefab is loaded from Resources, so every scene can use it.
+/// Shows a confirmation popup from a prefab that the caller assigns in the
+/// Inspector, and blocks game input while it is open. The confirm and cancel
+/// buttons call Confirm and Cancel from their On Click events.
 /// </summary>
 public class ConfirmationPopup : MonoBehaviour
 {
-    /// <summary>
-    /// The resource path of the popup prefab, without the Resources folder and
-    /// the file extension.
-    /// </summary>
-    private const string PrefabPath = "Prefabs/Menus/ConfirmationPopup";
-
     private static ConfirmationPopup instance;
 
     [SerializeField]
-    private CanvasGroup canvasGroup;
-
-    [SerializeField]
-    private RectTransform panel;
-
-    [SerializeField]
-    private SpriteFontText titleText;
-
-    [SerializeField]
     private SpriteFontText messageText;
-
-    [SerializeField]
-    private Button confirmButton;
-
-    [SerializeField]
-    private Button cancelButton;
 
     [Tooltip("How far below its place the panel starts before it slides up.")]
     [SerializeField]
@@ -48,6 +28,8 @@ public class ConfirmationPopup : MonoBehaviour
     [SerializeField]
     private float fadeDuration = 0.25f;
 
+    private CanvasGroup canvasGroup;
+    private RectTransform panel;
     private Vector2 visiblePosition;
     private Action onConfirm;
     private EventSystem eventSystem;
@@ -63,81 +45,100 @@ public class ConfirmationPopup : MonoBehaviour
     /// Opens a confirmation popup. A popup that is open already is left alone,
     /// and a missing prefab is reported in the console.
     /// </summary>
-    /// <param name="title">The title line.</param>
-    /// <param name="message">The question under the title.</param>
+    /// <param name="prefab">The popup prefab to instantiate.</param>
+    /// <param name="message">The question the popup shows.</param>
     /// <param name="onConfirm">The action that runs after the player confirms.</param>
-    public static void Show(string title, string message, Action onConfirm)
+    public static void Show(
+        ConfirmationPopup prefab,
+        string message,
+        Action onConfirm)
     {
         if (instance != null)
         {
             return;
         }
 
-        ConfirmationPopup prefab =
-            Resources.Load<ConfirmationPopup>(PrefabPath);
-
         if (prefab == null)
         {
-            Debug.LogError(
-                $"Confirmation popup prefab missing at Resources/{PrefabPath}.");
+            Debug.LogError("The confirmation popup prefab is not assigned.");
 
             return;
         }
 
-        ConfirmationPopup popup = Instantiate(prefab);
+        Canvas canvas = ConfirmationPopup.FindSceneCanvas();
+
+        ConfirmationPopup popup = canvas != null
+            ? Instantiate(prefab, canvas.transform, false)
+            : Instantiate(prefab);
 
         popup.gameObject.SetActive(true);
 
-        if (!popup.Open(title, message, onConfirm))
-        {
-            Destroy(popup.gameObject);
-
-            return;
-        }
+        popup.Open(message, onConfirm);
 
         instance = popup;
     }
 
     /// <summary>
+    /// Runs the confirm action after the popup closes. Assign this method to
+    /// the confirm button's On Click event in the Inspector.
+    /// </summary>
+    public void Confirm()
+    {
+        Action action = this.onConfirm;
+
+        this.onConfirm = null;
+
+        this.Close(action);
+    }
+
+    /// <summary>
+    /// Closes the popup without a confirm action. Assign this method to the
+    /// cancel button's On Click event in the Inspector.
+    /// </summary>
+    public void Cancel()
+    {
+        this.Close(null);
+    }
+
+    /// <summary>
+    /// Finds the main canvas of the open scene, so the popup can be shown on it.
+    /// </summary>
+    /// <returns>The canvas of the open scene, or null when there is none.</returns>
+    private static Canvas FindSceneCanvas()
+    {
+        Scene activeScene = SceneManager.GetActiveScene();
+        Canvas result = null;
+
+        foreach (Canvas canvas in FindObjectsByType<Canvas>(FindObjectsInactive.Exclude))
+        {
+            if (!canvas.isRootCanvas ||
+                canvas.gameObject.scene != activeScene)
+            {
+                continue;
+            }
+
+            if (result == null || canvas.sortingOrder < result.sortingOrder)
+            {
+                result = canvas;
+            }
+        }
+
+        return result;
+    }
+
+    /// <summary>
     /// Fills the popup and plays the slide and the fade in.
     /// </summary>
-    /// <param name="title">The title line.</param>
-    /// <param name="message">The question under the title.</param>
+    /// <param name="message">The question the popup shows.</param>
     /// <param name="onConfirm">The action that runs after the player confirms.</param>
-    /// <returns>True when the popup could be filled.</returns>
-    private bool Open(string title, string message, Action onConfirm)
+    private void Open(string message, Action onConfirm)
     {
         this.onConfirm = onConfirm;
-
-        if (this.canvasGroup == null)
-        {
-            this.canvasGroup = this.GetComponent<CanvasGroup>();
-        }
-
-        if (this.canvasGroup == null ||
-            this.panel == null ||
-            this.confirmButton == null ||
-            this.cancelButton == null)
-        {
-            Debug.LogError(
-                "Confirmation popup prefab needs a canvas group, a panel and two buttons.",
-                this);
-
-            return false;
-        }
-
-        if (this.titleText != null)
-        {
-            this.titleText.SetText(title);
-        }
 
         if (this.messageText != null)
         {
             this.messageText.SetText(message);
         }
-
-        this.Wire(this.confirmButton, this.Confirm);
-        this.Wire(this.cancelButton, this.Cancel);
 
         this.eventSystem = EventSystem.current;
 
@@ -148,8 +149,11 @@ public class ConfirmationPopup : MonoBehaviour
             this.eventSystem.SetSelectedGameObject(null);
         }
 
-        this.visiblePosition = this.panel.anchoredPosition;
-        this.panel.anchoredPosition = this.GetHiddenPosition();
+        if (this.panel != null)
+        {
+            this.visiblePosition = this.panel.anchoredPosition;
+            this.panel.anchoredPosition = this.GetHiddenPosition();
+        }
 
         this.canvasGroup.alpha = 0f;
         this.canvasGroup.interactable = true;
@@ -162,43 +166,13 @@ public class ConfirmationPopup : MonoBehaviour
                 .DOFade(1f, this.fadeDuration)
                 .SetEase(Ease.OutQuad));
 
-        sequence.Join(
-            this.panel
-                .DOAnchorPos(this.visiblePosition, this.slideDuration)
-                .SetEase(Ease.OutCubic));
-
-        return true;
-    }
-
-    /// <summary>
-    /// Points a button at the given action.
-    /// </summary>
-    /// <param name="button">The button to wire.</param>
-    /// <param name="action">The action to run.</param>
-    private void Wire(Button button, Action action)
-    {
-        button.onClick.RemoveAllListeners();
-        button.onClick.AddListener(() => action());
-    }
-
-    /// <summary>
-    /// Runs the confirm action after the popup closes.
-    /// </summary>
-    private void Confirm()
-    {
-        Action action = this.onConfirm;
-
-        this.onConfirm = null;
-
-        this.Close(action);
-    }
-
-    /// <summary>
-    /// Closes the popup without a confirm action.
-    /// </summary>
-    private void Cancel()
-    {
-        this.Close(null);
+        if (this.panel != null)
+        {
+            sequence.Join(
+                this.panel
+                    .DOAnchorPos(this.visiblePosition, this.slideDuration)
+                    .SetEase(Ease.OutCubic));
+        }
     }
 
     /// <summary>
@@ -210,7 +184,8 @@ public class ConfirmationPopup : MonoBehaviour
     private void Close(Action action)
     {
         this.canvasGroup.DOKill();
-        this.panel.DOKill();
+
+        this.panel?.DOKill();
 
         this.canvasGroup.interactable = false;
         this.canvasGroup.blocksRaycasts = false;
@@ -222,10 +197,13 @@ public class ConfirmationPopup : MonoBehaviour
                 .DOFade(0f, this.fadeDuration)
                 .SetEase(Ease.InQuad));
 
-        sequence.Join(
-            this.panel
-                .DOAnchorPos(this.GetHiddenPosition(), this.slideDuration)
-                .SetEase(Ease.InCubic));
+        if (this.panel != null)
+        {
+            sequence.Join(
+                this.panel
+                    .DOAnchorPos(this.GetHiddenPosition(), this.slideDuration)
+                    .SetEase(Ease.InCubic));
+        }
 
         sequence.OnComplete(() =>
         {
@@ -264,6 +242,23 @@ public class ConfirmationPopup : MonoBehaviour
         }
 
         this.eventSystem = null;
+    }
+
+    private void Awake()
+    {
+        this.canvasGroup = this.GetComponent<CanvasGroup>();
+
+        if (this.canvasGroup == null)
+        {
+            this.canvasGroup = this.gameObject.AddComponent<CanvasGroup>();
+        }
+
+        this.panel = this.GetComponent<RectTransform>();
+
+        if (this.messageText != null)
+        {
+            this.messageText.KeepWordsWhole = true;
+        }
     }
 
     private void OnDestroy()

@@ -1965,6 +1965,7 @@ MonoBehaviour:
   deathCanvasGroup: {fileID: 1357572514}
   deathFadeDuration: 1
   deathSpriteFadeDuration: 1
+  confirmationPopupPrefab: {fileID: 6510374495618964623, guid: 7e1b037f5aa2c2a41b46ce7adedf7460, type: 3}
   statusEffectUIPrefab: {fileID: 8618921704680522894, guid: e3e1404445a2b3b43b3814de6884c868, type: 3}
   statusEffectUIOffset: {x: 0, y: 1.5}
   blindnessCircleOffset: 0.65

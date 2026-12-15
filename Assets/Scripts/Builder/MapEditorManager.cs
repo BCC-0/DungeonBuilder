@@ -89,6 +89,9 @@ public class MapEditorManager : MonoBehaviour
     [SerializeField]
     private GameObject[] toolOutline;
 
+    [SerializeField]
+    private ConfirmationPopup confirmationPopupPrefab;
+
     private EditorControllerBase activeController;
 
     private bool canSwitch = true;
@@ -293,7 +296,7 @@ public class MapEditorManager : MonoBehaviour
     public void ExitToMapList()
     {
         ConfirmationPopup.Show(
-            "LEAVE THE MAP?",
+            this.confirmationPopupPrefab,
             "Save this map and go back to the map list?",
             this.LeaveToMapList);
     }

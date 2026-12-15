@@ -13383,6 +13383,7 @@ MonoBehaviour:
   - {fileID: 1258271126}
   - {fileID: 1205804170}
   - {fileID: 549142573}
+  confirmationPopupPrefab: {fileID: 6510374495618964623, guid: 7e1b037f5aa2c2a41b46ce7adedf7460, type: 3}
   backgroundLayerImage: {fileID: 205616415}
   foregroundLayerImage: {fileID: 559147937}
   layerTransitionDuration: 0.25

@@ -19,6 +19,12 @@ public class MapBrowserController : MonoBehaviour
     private MapEntryUI rowPrefab;
 
     [SerializeField]
+    private Sprite[] rowBackgroundSprites;
+
+    [SerializeField]
+    private ConfirmationPopup confirmationPopupPrefab;
+
+    [SerializeField]
     private SpriteFontText roleLabel;
 
     [SerializeField]
@@ -177,8 +183,8 @@ public class MapBrowserController : MonoBehaviour
         }
 
         ConfirmationPopup.Show(
-            "DELETE MAP?",
-            $"Delete '{map.Name}'? You cannot undo this.",
+            this.confirmationPopupPrefab,
+            $"Delete map '{map.Name}'? You cannot undo this.",
             () => this.DeleteConfirmed(map));
     }
 
@@ -361,7 +367,7 @@ public class MapBrowserController : MonoBehaviour
 
             MapEntryUI row = Instantiate(this.rowPrefab, this.content);
 
-            row.Bind(map, this);
+            row.Bind(map, this, this.GetRowBackground(shown));
 
             this.rows.Add(row);
 
@@ -372,5 +378,21 @@ public class MapBrowserController : MonoBehaviour
         {
             this.emptyLabel.SetActive(shown == 0);
         }
+    }
+
+    /// <summary>
+    /// Gets the background sprite for one row, cycling through the assigned
+    /// sprites.
+    /// </summary>
+    /// <param name="index">The row index, starting at zero.</param>
+    /// <returns>The sprite to use, or null when no sprite is assigned.</returns>
+    private Sprite GetRowBackground(int index)
+    {
+        if (this.rowBackgroundSprites == null || this.rowBackgroundSprites.Length == 0)
+        {
+            return null;
+        }
+
+        return this.rowBackgroundSprites[index % this.rowBackgroundSprites.Length];
     }
 }

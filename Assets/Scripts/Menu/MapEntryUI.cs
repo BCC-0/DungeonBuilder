@@ -13,6 +13,9 @@ public class MapEntryUI : MonoBehaviour
     private Image pictureImage;
 
     [SerializeField]
+    private Image backgroundImage;
+
+    [SerializeField]
     private SpriteFontText nameText;
 
     [SerializeField]
@@ -63,10 +66,19 @@ public class MapEntryUI : MonoBehaviour
     /// </summary>
     /// <param name="definition">The map to show.</param>
     /// <param name="owner">The browser that this row belongs to.</param>
-    public void Bind(MapDefinition definition, MapBrowserController owner)
+    /// <param name="backgroundSprite">The sprite to show behind the row, or null to keep the current one.</param>
+    public void Bind(
+        MapDefinition definition,
+        MapBrowserController owner,
+        Sprite backgroundSprite)
     {
         this.map = definition;
         this.browser = owner;
+
+        if (this.backgroundImage != null && backgroundSprite != null)
+        {
+            this.backgroundImage.sprite = backgroundSprite;
+        }
 
         MapEntryUI.SetText(this.nameText, definition.Name);
         MapEntryUI.SetText(this.authorText, definition.AuthorName);
