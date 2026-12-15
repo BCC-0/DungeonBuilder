@@ -37,6 +37,9 @@ public static class MapOutcome
         Time.timeScale = 1f;
         EntityWorldUI.SetGlobalEnabled(true);
 
+        PlaytestManager.DestroyInstance();
+        BuilderLoadingOverlay.DestroyInstance();
+
         SceneManager.LoadScene(MapListScene);
     }
 }

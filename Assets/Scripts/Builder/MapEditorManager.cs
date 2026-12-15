@@ -287,6 +287,18 @@ public class MapEditorManager : MonoBehaviour
     }
 
     /// <summary>
+    /// Asks for confirmation, then saves the open map and returns to the map
+    /// list.
+    /// </summary>
+    public void ExitToMapList()
+    {
+        ConfirmationPopup.Show(
+            "LEAVE THE MAP?",
+            "Save this map and go back to the map list?",
+            this.LeaveToMapList);
+    }
+
+    /// <summary>
     /// Registers an action to the undoredomanager.
     /// </summary>
     /// <param name="action">The action to register.</param>
@@ -666,6 +678,19 @@ public class MapEditorManager : MonoBehaviour
         {
             RuntimePropertyEditor.Instance.ForceRebuild();
         }
+    }
+
+    /// <summary>
+    /// Saves the open map and returns to the map list after the player
+    /// confirmed it.
+    /// </summary>
+    private void LeaveToMapList()
+    {
+        this.SaveMap();
+
+        PlayerProfile.Role = MenuRole.Wizard;
+
+        MapOutcome.ReturnToMapList();
     }
 
     private void Awake()

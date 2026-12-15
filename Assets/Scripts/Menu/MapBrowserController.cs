@@ -66,7 +66,7 @@ public class MapBrowserController : MonoBehaviour
         MapSession.Current = map;
         MapSession.CameFromMapList = true;
 
-        this.StartCoroutine(this.LoadCrawler());
+        BuilderLoadingOverlay.Run(this.LoadCrawler(this.crawlerScene));
     }
 
     /// <summary>
@@ -166,7 +166,7 @@ public class MapBrowserController : MonoBehaviour
     }
 
     /// <summary>
-    /// Deletes a map and shows the new list.
+    /// Asks for confirmation, then deletes the map and shows the new list.
     /// </summary>
     /// <param name="map">The map to delete.</param>
     public void Delete(MapDefinition map)
@@ -176,14 +176,10 @@ public class MapBrowserController : MonoBehaviour
             return;
         }
 
-        MapStore.Delete(map);
-
-        if (MapSession.Current == map)
-        {
-            MapSession.Current = null;
-        }
-
-        this.BuildRows();
+        ConfirmationPopup.Show(
+            "DELETE MAP?",
+            $"Delete '{map.Name}'? You cannot undo this.",
+            () => this.DeleteConfirmed(map));
     }
 
     /// <summary>
@@ -203,6 +199,27 @@ public class MapBrowserController : MonoBehaviour
     private void OnEnable()
     {
         MapStore.Refresh();
+
+        this.BuildRows();
+    }
+
+    /// <summary>
+    /// Deletes a map after the player confirmed it, and shows the new list.
+    /// </summary>
+    /// <param name="map">The map to delete.</param>
+    private void DeleteConfirmed(MapDefinition map)
+    {
+        if (map == null)
+        {
+            return;
+        }
+
+        MapStore.Delete(map);
+
+        if (MapSession.Current == map)
+        {
+            MapSession.Current = null;
+        }
 
         this.BuildRows();
     }
@@ -274,14 +291,15 @@ public class MapBrowserController : MonoBehaviour
     /// Loads the crawler scene and then the map, so the map is ready when the
     /// loading screen goes away.
     /// </summary>
+    /// <param name="crawlerScene">The crawler scene to load.</param>
     /// <returns>The coroutine enumerator.</returns>
-    private IEnumerator LoadCrawler()
+    private IEnumerator LoadCrawler(string crawlerScene)
     {
         BuilderLoadingOverlay.Show();
 
         yield return null;
 
-        AsyncOperation operation = SceneManager.LoadSceneAsync(this.crawlerScene);
+        AsyncOperation operation = SceneManager.LoadSceneAsync(crawlerScene);
 
         while (!operation.isDone)
         {

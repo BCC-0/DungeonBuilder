@@ -47,6 +47,11 @@ public class BuilderDesktopInputHandler : MonoBehaviour
             return;
         }
 
+        if (ConfirmationPopup.IsOpen)
+        {
+            return;
+        }
+
         Vector2 screen = ctx.ReadValue<Vector2>();
         Vector3 world = this.cam.ScreenToWorldPoint(screen);
         world.z = 0;
@@ -751,6 +756,11 @@ public class BuilderDesktopInputHandler : MonoBehaviour
 
     private bool IsPointerOverUI(Vector2 pos)
     {
+        if (ConfirmationPopup.IsOpen)
+        {
+            return true;
+        }
+
         PointerEventData eventData = new PointerEventData(EventSystem.current)
         {
             position = pos,
@@ -762,6 +772,11 @@ public class BuilderDesktopInputHandler : MonoBehaviour
 
     private bool IsTyping()
     {
+        if (ConfirmationPopup.IsOpen)
+        {
+            return true;
+        }
+
         GameObject selected =
             EventSystem.current != null
                 ? EventSystem.current.currentSelectedGameObject

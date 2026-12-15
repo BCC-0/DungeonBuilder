@@ -46,6 +46,21 @@ public class PlaytestManager : MonoBehaviour
     }
 
     /// <summary>
+    /// Destroys the playtest manager that is kept alive across scenes, so it
+    /// does not stay in a menu scene.
+    /// </summary>
+    public static void DestroyInstance()
+    {
+        if (instance == null)
+        {
+            return;
+        }
+
+        Destroy(instance.gameObject);
+        instance = null;
+    }
+
+    /// <summary>
     /// Validates the map, saves it, captures the builder state,
     /// and starts the crawler scene.
     /// </summary>

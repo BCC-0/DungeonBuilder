@@ -52,6 +52,6 @@ public class PlaytestHUD : MonoBehaviour
     private void Start()
     {
         this.playtester = FindAnyObjectByType<PlaytestManager>();
-        this.gameObject.SetActive(this.playtester != null || MapSession.CameFromMapList);
+        this.gameObject.SetActive(this.playtester != null);
     }
 }

@@ -336,6 +336,21 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
     }
 
     /// <summary>
+    /// Asks for confirmation, then leaves the crawler and returns to the map
+    /// list when the map was started from the map list.
+    /// </summary>
+    public void ExitToMapList()
+    {
+        if (MapSession.CameFromMapList)
+        {
+            ConfirmationPopup.Show(
+                "LEAVE THE CRAWLER?",
+                "Return to the map list?",
+                MapOutcome.ReturnToMapList);
+        }
+    }
+
+    /// <summary>
     /// Sets whether the player can do anything.
     /// Used for pausing, animating, stuns, etc.
     /// </summary>
