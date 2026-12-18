@@ -133,8 +133,11 @@ public class ItemObject : SaveableEntity
         this.SetItem(runtimeCopy);
     }
 
-    private void OnDestroy()
+    /// <inheritdoc/>
+    protected override void OnDestroy()
     {
+        base.OnDestroy();
+
         if (this.runtimeItem != null)
         {
             Destroy(this.runtimeItem);
