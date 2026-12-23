@@ -1,7 +1,6 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Events;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -11,9 +10,18 @@ using UnityEngine.UI;
 public class MapBrowserController : MonoBehaviour
 {
     private readonly List<MapEntryUI> rows = new List<MapEntryUI>();
+    private int currentPage = 1;
+    private int totalPages = 1;
 
     [SerializeField]
-    private RectTransform content;
+    private RectTransform leftPageContent;
+
+    [SerializeField]
+    private RectTransform rightPageContent;
+
+    [SerializeField]
+    [Tooltip("How many map rows fit on one page.")]
+    private int rowsPerPage = 2;
 
     [SerializeField]
     private MapEntryUI rowPrefab;
@@ -25,16 +33,22 @@ public class MapBrowserController : MonoBehaviour
     private ConfirmationPopup confirmationPopupPrefab;
 
     [SerializeField]
-    private SpriteFontText roleLabel;
-
-    [SerializeField]
     private GameObject emptyLabel;
 
     [SerializeField]
-    private Button backButton;
+    private Button newMapButton;
 
     [SerializeField]
-    private Button newMapButton;
+    private Button previousPageButton;
+
+    [SerializeField]
+    private Button nextPageButton;
+
+    [SerializeField]
+    private SpriteFontText leftPageNumberText;
+
+    [SerializeField]
+    private SpriteFontText rightPageNumberText;
 
     [SerializeField]
     private string mainMenuScene = "MainMenu";
@@ -97,10 +111,9 @@ public class MapBrowserController : MonoBehaviour
     /// </summary>
     public void CreateMap()
     {
-        MapSession.Current = MapStore.Create(this.NextUntitledName());
-        MapSession.CameFromMapList = false;
+        MapStore.Create(this.NextUntitledName());
 
-        SceneManager.LoadScene(this.builderScene);
+        this.BuildRows(true);
     }
 
     /// <summary>
@@ -196,10 +209,39 @@ public class MapBrowserController : MonoBehaviour
         SceneManager.LoadScene(this.mainMenuScene);
     }
 
-    private void Awake()
+    /// <summary>
+    /// Shows the spread before the current one, when there is one.
+    /// </summary>
+    public void GoToPreviousPage()
     {
-        this.Wire(this.backButton, this.Back);
-        this.Wire(this.newMapButton, this.CreateMap);
+        if (this.currentPage <= 1)
+        {
+            return;
+        }
+
+        this.currentPage -= 2;
+
+        if (this.currentPage < 1)
+        {
+            this.currentPage = 1;
+        }
+
+        this.BuildRows();
+    }
+
+    /// <summary>
+    /// Shows the spread after the current one, when there is one.
+    /// </summary>
+    public void GoToNextPage()
+    {
+        if (this.currentPage + 2 > this.totalPages)
+        {
+            return;
+        }
+
+        this.currentPage += 2;
+
+        this.BuildRows();
     }
 
     private void OnEnable()
@@ -228,22 +270,6 @@ public class MapBrowserController : MonoBehaviour
         }
 
         this.BuildRows();
-    }
-
-    /// <summary>
-    /// Points a button at one method of this browser.
-    /// </summary>
-    /// <param name="button">The button to wire.</param>
-    /// <param name="action">The method to call.</param>
-    private void Wire(Button button, UnityAction action)
-    {
-        if (button == null)
-        {
-            return;
-        }
-
-        button.onClick.RemoveAllListeners();
-        button.onClick.AddListener(action);
     }
 
     /// <summary>
@@ -324,7 +350,11 @@ public class MapBrowserController : MonoBehaviour
     /// <summary>
     /// Removes the old rows and adds a row for every map of this role.
     /// </summary>
-    private void BuildRows()
+    /// <param name="showLastPage">
+    /// True to show the last spread, for example after a new map is added.
+    /// False to keep the current spread when it still exists.
+    /// </param>
+    private void BuildRows(bool showLastPage = false)
     {
         foreach (MapEntryUI row in this.rows)
         {
@@ -338,17 +368,13 @@ public class MapBrowserController : MonoBehaviour
 
         this.rows.Clear();
 
-        if (this.content == null || this.rowPrefab == null)
+        if (this.leftPageContent == null ||
+            this.rightPageContent == null ||
+            this.rowPrefab == null)
         {
-            Debug.LogWarning("Map browser: assign the content and the row prefab.");
+            Debug.LogWarning("Map browser: assign both page contents and the row prefab.");
 
             return;
-        }
-
-        if (this.roleLabel != null)
-        {
-            this.roleLabel.SetText(
-                this.Role == MenuRole.Wizard ? "WIZARD MAPS" : "FARMER MAPS");
         }
 
         if (this.newMapButton != null)
@@ -356,7 +382,7 @@ public class MapBrowserController : MonoBehaviour
             this.newMapButton.gameObject.SetActive(this.Role == MenuRole.Wizard);
         }
 
-        int shown = 0;
+        List<MapDefinition> maps = new List<MapDefinition>();
 
         foreach (MapDefinition map in MapStore.All)
         {
@@ -365,18 +391,96 @@ public class MapBrowserController : MonoBehaviour
                 continue;
             }
 
-            MapEntryUI row = Instantiate(this.rowPrefab, this.content);
-
-            row.Bind(map, this, this.GetRowBackground(shown));
-
-            this.rows.Add(row);
-
-            shown++;
+            maps.Add(map);
         }
+
+        int perPage = Mathf.Max(1, this.rowsPerPage);
+
+        this.totalPages = Mathf.Max(1, Mathf.CeilToInt(maps.Count / (float)perPage));
+
+        if (showLastPage)
+        {
+            this.currentPage = this.totalPages;
+        }
+
+        if (this.currentPage < 1 || this.currentPage > this.totalPages)
+        {
+            this.currentPage = 1;
+        }
+
+        if ((this.currentPage % 2) == 0)
+        {
+            this.currentPage--;
+        }
+
+        this.FillPage(this.leftPageContent, maps, (this.currentPage - 1) * perPage, perPage);
+        this.FillPage(this.rightPageContent, maps, this.currentPage * perPage, perPage);
+
+        this.RefreshPageControls();
 
         if (this.emptyLabel != null)
         {
-            this.emptyLabel.SetActive(shown == 0);
+            this.emptyLabel.SetActive(maps.Count == 0);
+        }
+    }
+
+    /// <summary>
+    /// Adds one row to a page for every map in the given range.
+    /// </summary>
+    /// <param name="pageContent">The layout group of the page.</param>
+    /// <param name="maps">All maps that are visible for this role.</param>
+    /// <param name="startIndex">The first map index for this page.</param>
+    /// <param name="count">The maximum number of rows for this page.</param>
+    private void FillPage(
+        RectTransform pageContent,
+        List<MapDefinition> maps,
+        int startIndex,
+        int count)
+    {
+        for (int offset = 0; offset < count; offset++)
+        {
+            int index = startIndex + offset;
+
+            if (index >= maps.Count)
+            {
+                return;
+            }
+
+            MapEntryUI row = Instantiate(this.rowPrefab, pageContent);
+
+            row.Bind(maps[index], this, this.GetRowBackground(index));
+
+            this.rows.Add(row);
+        }
+    }
+
+    /// <summary>
+    /// Shows the page numbers and hides a flip button when the player cannot
+    /// go further in that direction.
+    /// </summary>
+    private void RefreshPageControls()
+    {
+        if (this.leftPageNumberText != null)
+        {
+            this.leftPageNumberText.SetText(this.currentPage.ToString());
+        }
+
+        if (this.rightPageNumberText != null)
+        {
+            this.rightPageNumberText.SetText(
+                this.currentPage + 1 <= this.totalPages
+                    ? (this.currentPage + 1).ToString()
+                    : string.Empty);
+        }
+
+        if (this.previousPageButton != null)
+        {
+            this.previousPageButton.gameObject.SetActive(this.currentPage > 1);
+        }
+
+        if (this.nextPageButton != null)
+        {
+            this.nextPageButton.gameObject.SetActive(this.currentPage + 2 <= this.totalPages);
         }
     }
 

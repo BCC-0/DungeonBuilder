@@ -281,6 +281,7 @@ MonoBehaviour:
   caretBlinkSeconds: 0.5
   caretColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
   maxCharacters: 10
+  fitOnOneLine: 0
 --- !u!1 &26288944
 GameObject:
   m_ObjectHideFlags: 0
@@ -1322,6 +1323,7 @@ MonoBehaviour:
   caretBlinkSeconds: 0.5
   caretColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
   maxCharacters: 10
+  fitOnOneLine: 0
 --- !u!114 &239506124
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2019,6 +2021,7 @@ MonoBehaviour:
   caretBlinkSeconds: 0.5
   caretColor: {r: 1, g: 1, b: 1, a: 1}
   maxCharacters: 10
+  fitOnOneLine: 0
 --- !u!114 &295105360
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2328,6 +2331,7 @@ MonoBehaviour:
   caretBlinkSeconds: 0.5
   caretColor: {r: 1, g: 1, b: 1, a: 1}
   maxCharacters: 10
+  fitOnOneLine: 0
 --- !u!114 &384013410
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3247,6 +3251,7 @@ MonoBehaviour:
   caretBlinkSeconds: 0.5
   caretColor: {r: 1, g: 1, b: 1, a: 1}
   maxCharacters: 10
+  fitOnOneLine: 0
 --- !u!1 &444437087
 GameObject:
   m_ObjectHideFlags: 0
@@ -3478,6 +3483,7 @@ MonoBehaviour:
   caretBlinkSeconds: 0.5
   caretColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
   maxCharacters: 10
+  fitOnOneLine: 0
 --- !u!114 &459820415
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3640,6 +3646,7 @@ MonoBehaviour:
   caretBlinkSeconds: 0.5
   caretColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
   maxCharacters: 10
+  fitOnOneLine: 0
 --- !u!114 &496715681
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3803,6 +3810,7 @@ MonoBehaviour:
   caretBlinkSeconds: 0.5
   caretColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
   maxCharacters: 10
+  fitOnOneLine: 0
 --- !u!114 &503836447
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4388,6 +4396,7 @@ MonoBehaviour:
   caretBlinkSeconds: 0.5
   caretColor: {r: 1, g: 1, b: 1, a: 1}
   maxCharacters: 10
+  fitOnOneLine: 0
 --- !u!114 &560863363
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5603,6 +5612,7 @@ MonoBehaviour:
   caretBlinkSeconds: 0.5
   caretColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
   maxCharacters: 10
+  fitOnOneLine: 0
 --- !u!1 &801831978
 GameObject:
   m_ObjectHideFlags: 0
@@ -5923,6 +5933,7 @@ MonoBehaviour:
   caretBlinkSeconds: 0.5
   caretColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
   maxCharacters: 10
+  fitOnOneLine: 0
 --- !u!1 &812107229
 GameObject:
   m_ObjectHideFlags: 0
@@ -6906,6 +6917,7 @@ MonoBehaviour:
   caretBlinkSeconds: 0.5
   caretColor: {r: 1, g: 1, b: 1, a: 1}
   maxCharacters: 10
+  fitOnOneLine: 0
 --- !u!114 &973318381
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7613,6 +7625,7 @@ MonoBehaviour:
   caretBlinkSeconds: 0.5
   caretColor: {r: 1, g: 1, b: 1, a: 1}
   maxCharacters: 10
+  fitOnOneLine: 0
 --- !u!1 &1062655930
 GameObject:
   m_ObjectHideFlags: 0
@@ -8412,6 +8425,7 @@ MonoBehaviour:
   caretBlinkSeconds: 0.5
   caretColor: {r: 1, g: 1, b: 1, a: 1}
   maxCharacters: 10
+  fitOnOneLine: 0
 --- !u!114 &1183888775
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9549,6 +9563,7 @@ MonoBehaviour:
   caretBlinkSeconds: 0.5
   caretColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
   maxCharacters: 10
+  fitOnOneLine: 0
 --- !u!1 &1341086882
 GameObject:
   m_ObjectHideFlags: 0
@@ -10026,6 +10041,7 @@ MonoBehaviour:
   caretBlinkSeconds: 0.5
   caretColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
   maxCharacters: 10
+  fitOnOneLine: 0
 --- !u!114 &1355756744
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -10863,6 +10879,7 @@ MonoBehaviour:
   caretBlinkSeconds: 0.5
   caretColor: {r: 1, g: 1, b: 1, a: 1}
   maxCharacters: 10
+  fitOnOneLine: 0
 --- !u!114 &1440602632
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11347,6 +11364,7 @@ MonoBehaviour:
   caretBlinkSeconds: 0.5
   caretColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
   maxCharacters: 10
+  fitOnOneLine: 0
 --- !u!114 &1492324665
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11688,6 +11706,7 @@ MonoBehaviour:
   caretBlinkSeconds: 0.5
   caretColor: {r: 1, g: 1, b: 1, a: 1}
   maxCharacters: 10
+  fitOnOneLine: 0
 --- !u!1 &1511588687
 GameObject:
   m_ObjectHideFlags: 0
@@ -12422,6 +12441,7 @@ MonoBehaviour:
   caretBlinkSeconds: 0.5
   caretColor: {r: 1, g: 1, b: 1, a: 1}
   maxCharacters: 10
+  fitOnOneLine: 0
 --- !u!1 &1634851829
 GameObject:
   m_ObjectHideFlags: 0
@@ -12882,6 +12902,7 @@ MonoBehaviour:
   caretBlinkSeconds: 0.5
   caretColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
   maxCharacters: 10
+  fitOnOneLine: 0
 --- !u!1 &1727406741
 GameObject:
   m_ObjectHideFlags: 0
@@ -13666,6 +13687,7 @@ MonoBehaviour:
   caretBlinkSeconds: 0.5
   caretColor: {r: 1, g: 1, b: 1, a: 1}
   maxCharacters: 10
+  fitOnOneLine: 0
 --- !u!114 &1788811205
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14061,6 +14083,7 @@ MonoBehaviour:
   caretBlinkSeconds: 0.5
   caretColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
   maxCharacters: 10
+  fitOnOneLine: 0
 --- !u!114 &1826970583
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -15210,6 +15233,7 @@ MonoBehaviour:
   caretBlinkSeconds: 0.5
   caretColor: {r: 1, g: 1, b: 1, a: 1}
   maxCharacters: 10
+  fitOnOneLine: 0
 --- !u!1 &2001153495
 GameObject:
   m_ObjectHideFlags: 0
@@ -16651,6 +16675,7 @@ MonoBehaviour:
   caretBlinkSeconds: 0.5
   caretColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
   maxCharacters: 10
+  fitOnOneLine: 0
 --- !u!1 &2096151865
 GameObject:
   m_ObjectHideFlags: 0
@@ -16812,6 +16837,7 @@ MonoBehaviour:
   caretBlinkSeconds: 0.5
   caretColor: {r: 1, g: 1, b: 1, a: 1}
   maxCharacters: 40
+  fitOnOneLine: 0
 --- !u!114 &2098632017
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -16989,6 +17015,7 @@ MonoBehaviour:
   caretBlinkSeconds: 0.5
   caretColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
   maxCharacters: 10
+  fitOnOneLine: 0
 --- !u!1 &2108872930
 GameObject:
   m_ObjectHideFlags: 0
@@ -17228,6 +17255,7 @@ MonoBehaviour:
   caretBlinkSeconds: 0.5
   caretColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
   maxCharacters: 10
+  fitOnOneLine: 0
 --- !u!1 &2135867202
 GameObject:
   m_ObjectHideFlags: 0

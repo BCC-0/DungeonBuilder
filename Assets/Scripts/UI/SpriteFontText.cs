@@ -21,6 +21,21 @@ public class SpriteFontText : MonoBehaviour
     /// </summary>
     private const float WarningInterval = 0.5f;
 
+    /// <summary>
+    /// How many points the font shrinks when the text does not fit on one line.
+    /// </summary>
+    private const float OneLineShrink = 9f;
+
+    /// <summary>
+    /// The smallest font size used when the text does not fit on one line.
+    /// </summary>
+    private const float MinimumOneLineFontSize = 18f;
+
+    /// <summary>
+    /// The text added at the end when a line is cut off.
+    /// </summary>
+    private const string CutOffMarker = "...";
+
     [SerializeField]
     private TMP_SpriteAsset spriteAsset;
     [SerializeField]
@@ -46,7 +61,13 @@ public class SpriteFontText : MonoBehaviour
     [Tooltip("How many characters the input field accepts. 0 means no limit.")]
     private int maxCharacters = 10;
 
+    [SerializeField]
+    [Tooltip("Shrink and cut the text on one line when it is too wide, also while typing.")]
+    private bool fitOnOneLine;
+
     private TMP_Text target;
+    private float baseFontSize;
+    private string displayText;
     private float blinkTimer;
     private bool caretVisible = true;
     private int lastCaretPosition = -1;
@@ -113,7 +134,16 @@ public class SpriteFontText : MonoBehaviour
     public void SetText(string text)
     {
         this.sourceText = text;
-        this.Refresh();
+        this.displayText = null;
+
+        if (this.fitOnOneLine)
+        {
+            this.FitOnOneLineOrTruncate();
+        }
+        else
+        {
+            this.Refresh();
+        }
     }
 
     /// <summary>
@@ -151,7 +181,110 @@ public class SpriteFontText : MonoBehaviour
         }
 
         this.keepWordsWhole = wrap;
+        this.displayText = null;
 
+        if (this.spriteAsset != null)
+        {
+            this.Refresh();
+        }
+    }
+
+    /// <summary>
+    /// Keeps the text on one line. Lowers the font by 9 points at a time,
+    /// down to 18. When the text still does not fit at 18, cuts the end of
+    /// the text and adds "..." to the shown text.
+    /// </summary>
+    public void FitOnOneLineOrTruncate()
+    {
+        TMP_Text target = this.Target;
+
+        if (target == null)
+        {
+            return;
+        }
+
+        if (this.baseFontSize <= 0f)
+        {
+            this.baseFontSize = target.fontSize;
+        }
+
+        this.keepWordsWhole = false;
+        this.displayText = null;
+
+        float availableWidth = this.GetWrapWidth();
+
+        if (availableWidth <= 0f)
+        {
+            return;
+        }
+
+        if (this.FitsAtSize(this.baseFontSize, availableWidth))
+        {
+            this.RefreshIfReady();
+
+            return;
+        }
+
+        float size = this.baseFontSize;
+
+        while (size - OneLineShrink >= MinimumOneLineFontSize)
+        {
+            size -= OneLineShrink;
+
+            if (this.FitsAtSize(size, availableWidth))
+            {
+                this.RefreshIfReady();
+
+                return;
+            }
+        }
+
+        if (size > MinimumOneLineFontSize &&
+            this.FitsAtSize(MinimumOneLineFontSize, availableWidth))
+        {
+            this.RefreshIfReady();
+
+            return;
+        }
+
+        string text = this.sourceText ?? string.Empty;
+        string fitted = CutOffMarker;
+
+        for (int length = text.Length - 1; length >= 0; length--)
+        {
+            string candidate = text.Substring(0, length).TrimEnd() + CutOffMarker;
+
+            if (this.MeasureWidth(candidate) <= availableWidth)
+            {
+                fitted = candidate;
+                break;
+            }
+        }
+
+        this.displayText = fitted;
+
+        this.RefreshIfReady();
+    }
+
+    /// <summary>
+    /// Sets the font size and tells whether the source text fits on one line
+    /// at that size.
+    /// </summary>
+    /// <param name="size">The font size to test.</param>
+    /// <param name="availableWidth">The width a line may use.</param>
+    /// <returns>True when the text fits.</returns>
+    private bool FitsAtSize(float size, float availableWidth)
+    {
+        this.Target.fontSize = size;
+
+        return this.MeasureWidth(this.sourceText) <= availableWidth;
+    }
+
+    /// <summary>
+    /// Rebuilds the target text when the sprite asset is assigned.
+    /// </summary>
+    private void RefreshIfReady()
+    {
         if (this.spriteAsset != null)
         {
             this.Refresh();
@@ -169,10 +302,11 @@ public class SpriteFontText : MonoBehaviour
             return;
         }
 
-        int caretIndex = this.ShowCaret ? Mathf.Clamp(this.inputField.stringPosition, 0, this.sourceText.Length) : -1;
+        string source = this.displayText ?? this.sourceText;
+        int caretIndex = this.ShowCaret ? Mathf.Clamp(this.inputField.stringPosition, 0, source.Length) : -1;
         string text = this.keepWordsWhole && this.inputField == null
-            ? this.WrapText(this.sourceText)
-            : this.sourceText;
+            ? this.WrapText(source)
+            : source;
 
         this.Target.spriteAsset = this.spriteAsset;
         this.Target.text = this.Convert(text, caretIndex);
@@ -611,7 +745,14 @@ public class SpriteFontText : MonoBehaviour
 
         this.ApplyCharacterLimit();
 
-        this.Refresh();
+        if (this.fitOnOneLine)
+        {
+            this.FitOnOneLineOrTruncate();
+        }
+        else
+        {
+            this.Refresh();
+        }
     }
 
     private void OnDisable()

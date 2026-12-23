@@ -216,7 +216,26 @@ kind of lookup.
 
 ---
 
-## 8. Working checklist
+## 8. Assign fixed button actions in the Inspector
+
+When a `Button` always calls the same method, assign that method in the
+Inspector's `On Click ()` list. Do not call `onClick.AddListener` or a `Wire`
+helper for it in code.
+
+- The method must be `public` so the Inspector can call it, for example
+  `MapBrowserController.CreateMap()` or `MapBrowserController.Back()`.
+- Keep the `[SerializeField]` reference only when the script needs the button
+  for something else, such as showing or hiding it, changing its label or
+  disabling it.
+- Remove the reference when the script does not use it for anything else.
+- Wire a button in code only when its action depends on context: the map row
+  it belongs to, the current role, runtime data, or a value chosen per item.
+  For example, `MapEntryUI` wires its play, rename and delete buttons in code
+  because each row acts on its own map.
+- Do not refactor existing buttons in code you were not asked to touch. Apply
+  this rule to new buttons and to the buttons of the script you change.
+
+## 9. Working checklist
 
 1. Read the relevant code and its neighbours; check existing style.
 2. Write out the proposal: files, methods, exact line-level changes.

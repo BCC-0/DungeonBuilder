@@ -62,17 +62,6 @@ public class HoverAnimationPlayer : MonoBehaviour, IPointerEnterHandler, IPointe
     }
 
     /// <summary>
-    /// Returns to the idle state when this element is hidden.
-    /// </summary>
-    private void OnDisable()
-    {
-        if (this.animator != null)
-        {
-            this.PlayState(this.idleStateName);
-        }
-    }
-
-    /// <summary>
     /// Plays an animator state from its start.
     /// </summary>
     /// <param name="stateName">The name of the animator state to play.</param>

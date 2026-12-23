@@ -83,6 +83,8 @@ public class MapEntryUI : MonoBehaviour
         MapEntryUI.SetText(this.nameText, definition.Name);
         MapEntryUI.SetText(this.authorText, definition.AuthorName);
         MapEntryUI.SetText(this.descriptionText, definition.Description);
+        MapEntryUI.FitOnOneLine(this.nameText);
+        MapEntryUI.FitOnOneLine(this.authorText);
 
         this.ShowPicture();
         this.RefreshCompletedMark();
@@ -118,6 +120,18 @@ public class MapEntryUI : MonoBehaviour
         if (label != null)
         {
             label.SetText(value);
+        }
+    }
+
+    /// <summary>
+    /// Shrinks or cuts the text of a label when it is too wide for one line.
+    /// </summary>
+    /// <param name="label">The label to fit.</param>
+    private static void FitOnOneLine(SpriteFontText label)
+    {
+        if (label != null)
+        {
+            label.FitOnOneLineOrTruncate();
         }
     }
 

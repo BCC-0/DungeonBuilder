@@ -578,6 +578,7 @@ MonoBehaviour:
   caretBlinkSeconds: 0.5
   caretColor: {r: 1, g: 1, b: 1, a: 1}
   maxCharacters: 10
+  fitOnOneLine: 0
 --- !u!114 &386074813
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -781,6 +782,7 @@ MonoBehaviour:
   caretBlinkSeconds: 0.5
   caretColor: {r: 1, g: 1, b: 1, a: 1}
   maxCharacters: 10
+  fitOnOneLine: 0
 --- !u!114 &506802078
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -944,6 +946,7 @@ MonoBehaviour:
   caretBlinkSeconds: 0.5
   caretColor: {r: 1, g: 1, b: 1, a: 1}
   maxCharacters: 10
+  fitOnOneLine: 0
 --- !u!114 &521475329
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1649,6 +1652,7 @@ MonoBehaviour:
   caretBlinkSeconds: 0.5
   caretColor: {r: 1, g: 1, b: 1, a: 1}
   maxCharacters: 10
+  fitOnOneLine: 0
 --- !u!114 &1028392070
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1811,6 +1815,7 @@ MonoBehaviour:
   caretBlinkSeconds: 0.5
   caretColor: {r: 1, g: 1, b: 1, a: 1}
   maxCharacters: 10
+  fitOnOneLine: 0
 --- !u!114 &1065124324
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2413,6 +2418,7 @@ MonoBehaviour:
   caretBlinkSeconds: 0.5
   caretColor: {r: 1, g: 1, b: 1, a: 1}
   maxCharacters: 10
+  fitOnOneLine: 0
 --- !u!114 &1708996731
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2958,6 +2964,7 @@ MonoBehaviour:
   caretBlinkSeconds: 0.5
   caretColor: {r: 1, g: 1, b: 1, a: 1}
   maxCharacters: 10
+  fitOnOneLine: 0
 --- !u!114 &1881126418
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3470,6 +3477,7 @@ MonoBehaviour:
   caretBlinkSeconds: 0.5
   caretColor: {r: 1, g: 1, b: 1, a: 1}
   maxCharacters: 10
+  fitOnOneLine: 0
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
