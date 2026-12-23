@@ -58,21 +58,7 @@ public class HoverAnimationPlayer : MonoBehaviour, IPointerEnterHandler, IPointe
     {
         this.animator = this.GetComponent<Animator>();
 
-        if (this.animator != null)
-        {
-            this.animator.speed = this.animationSpeed;
-        }
-    }
-
-    /// <summary>
-    /// Applies a new playback speed set in the Inspector while the game runs.
-    /// </summary>
-    private void OnValidate()
-    {
-        if (this.animator != null)
-        {
-            this.animator.speed = this.animationSpeed;
-        }
+        this.animator.speed = this.animationSpeed;
     }
 
     /// <summary>
@@ -80,7 +66,10 @@ public class HoverAnimationPlayer : MonoBehaviour, IPointerEnterHandler, IPointe
     /// </summary>
     private void OnDisable()
     {
-        this.PlayState(this.idleStateName);
+        if (this.animator != null)
+        {
+            this.PlayState(this.idleStateName);
+        }
     }
 
     /// <summary>
@@ -89,11 +78,6 @@ public class HoverAnimationPlayer : MonoBehaviour, IPointerEnterHandler, IPointe
     /// <param name="stateName">The name of the animator state to play.</param>
     private void PlayState(string stateName)
     {
-        if (this.animator == null || string.IsNullOrEmpty(stateName))
-        {
-            return;
-        }
-
-        this.animator.Play(stateName, 0, 0f);
+        this.animator.Play(stateName);
     }
 }
