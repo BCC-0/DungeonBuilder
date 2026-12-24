@@ -46,6 +46,13 @@ public class CrawlerInputHandler : MonoBehaviour
             return;
         }
 
+        if (ConfirmationPopup.IsOpen)
+        {
+            this.player.SetMovement(Vector2.zero);
+
+            return;
+        }
+
         Vector2 move = context.ReadValue<Vector2>();
         this.player.SetMovement(move);
     }
@@ -61,6 +68,11 @@ public class CrawlerInputHandler : MonoBehaviour
             return;
         }
 
+        if (ConfirmationPopup.IsOpen)
+        {
+            return;
+        }
+
         Vector2 interaction = new Vector2(0, 0);
 
         // TODO: What does the player interact with?
@@ -72,6 +84,11 @@ public class CrawlerInputHandler : MonoBehaviour
     /// </summary>
     public void OnAttackButton()
     {
+        if (ConfirmationPopup.IsOpen)
+        {
+            return;
+        }
+
         this.player.Attack();
     }
 
@@ -94,6 +111,11 @@ public class CrawlerInputHandler : MonoBehaviour
     /// </summary>
     public void OnUseToolButton()
     {
+        if (ConfirmationPopup.IsOpen)
+        {
+            return;
+        }
+
         this.player.UseTool();
     }
 
@@ -116,6 +138,11 @@ public class CrawlerInputHandler : MonoBehaviour
     /// </summary>
     public void OnOpenInventoryButton()
     {
+        if (ConfirmationPopup.IsOpen)
+        {
+            return;
+        }
+
         this.player.OpenInventory();
     }
 
@@ -150,6 +177,13 @@ public class CrawlerInputHandler : MonoBehaviour
 
     private void Update()
     {
+        if (ConfirmationPopup.IsOpen)
+        {
+            this.player.SetMovement(Vector2.zero);
+
+            return;
+        }
+
         // Detect an actual active touch to switch UI dynamically.
         if (!this.usingTouch && UnityEngine.InputSystem.EnhancedTouch.Touch.activeTouches.Count > 0)
         {

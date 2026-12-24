@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using System.Collections;
+using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
@@ -97,6 +98,38 @@ public class BuilderLoadingOverlay : MonoBehaviour
         {
             instance.gameObject.SetActive(false);
         }
+    }
+
+    /// <summary>
+    /// Runs a coroutine on the overlay, which is kept alive across scenes, so
+    /// work that continues after a scene change is not stopped.
+    /// </summary>
+    /// <param name="routine">The coroutine to run.</param>
+    public static void Run(IEnumerator routine)
+    {
+        if (routine == null)
+        {
+            return;
+        }
+
+        BuilderLoadingOverlay overlay = BuilderLoadingOverlay.GetInstance();
+
+        overlay.StartCoroutine(routine);
+    }
+
+    /// <summary>
+    /// Destroys the overlay that is kept alive across scenes, so it does not
+    /// stay in a menu scene.
+    /// </summary>
+    public static void DestroyInstance()
+    {
+        if (instance == null)
+        {
+            return;
+        }
+
+        Object.Destroy(instance.gameObject);
+        instance = null;
     }
 
     /// <summary>

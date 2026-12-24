@@ -1,5 +1,4 @@
-
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.SceneManagement;
 
 /// <summary>
@@ -27,10 +26,18 @@ public class GameOver : MonoBehaviour
     }
 
     /// <summary>
-    /// Quits back to either the crawler, or finds the enter crawler context and goes back to that screen.
+    /// Quits back to the map list when the crawler was started from there.
+    /// Otherwise it returns to the crawler's playtest manager.
     /// </summary>
     public void Quit()
     {
+        if (MapSession.CameFromMapList)
+        {
+            MapOutcome.ReturnToMapList();
+
+            return;
+        }
+
         if (this.playtester != null)
         {
             this.playtester.StopPlaytest();

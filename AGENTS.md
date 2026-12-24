@@ -198,7 +198,44 @@ enemy faces, spelled exactly like `EnemyBody.Direction` (`Down`, `Right`, `Up`,
 
 ---
 
-## 7. Working checklist
+## 7. Do not find a prefab by name when a SerializeField works
+
+Do not find a prefab by name when a `[SerializeField]` reference can be used
+instead. A name lookup breaks without a compile error when the prefab is
+renamed, and the Inspector cannot show the reference.
+
+Add a `[SerializeField]` field to the component that uses the prefab, and
+assign the prefab in the Inspector. For example:
+
+`[SerializeField] private ConfirmationPopup confirmationPopupPrefab;`
+
+then call `Instantiate(this.confirmationPopupPrefab)`.
+
+This rule applies to finding a prefab by name. It is not a ban on every other
+kind of lookup.
+
+---
+
+## 8. Assign fixed button actions in the Inspector
+
+When a `Button` always calls the same method, assign that method in the
+Inspector's `On Click ()` list. Do not call `onClick.AddListener` or a `Wire`
+helper for it in code.
+
+- The method must be `public` so the Inspector can call it, for example
+  `MapBrowserController.CreateMap()` or `MapBrowserController.Back()`.
+- Keep the `[SerializeField]` reference only when the script needs the button
+  for something else, such as showing or hiding it, changing its label or
+  disabling it.
+- Remove the reference when the script does not use it for anything else.
+- Wire a button in code only when its action depends on context: the map row
+  it belongs to, the current role, runtime data, or a value chosen per item.
+  For example, `MapEntryUI` wires its play, rename and delete buttons in code
+  because each row acts on its own map.
+- Do not refactor existing buttons in code you were not asked to touch. Apply
+  this rule to new buttons and to the buttons of the script you change.
+
+## 9. Working checklist
 
 1. Read the relevant code and its neighbours; check existing style.
 2. Write out the proposal: files, methods, exact line-level changes.

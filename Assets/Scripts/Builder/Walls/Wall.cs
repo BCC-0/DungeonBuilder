@@ -147,8 +147,11 @@ public class Wall : SaveableEntity
     /// wall that is destroyed in the game does not change the walls around it.
     /// Overrides must call the base method.
     /// </summary>
-    protected virtual void OnDestroy()
+    /// <inheritdoc/>
+    protected override void OnDestroy()
     {
+        base.OnDestroy();
+
         this.UnregisterFromGrid();
     }
 

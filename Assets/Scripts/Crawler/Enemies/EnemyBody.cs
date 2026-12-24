@@ -977,8 +977,11 @@ public abstract class EnemyBody : StatusEffectEntity, IDamageable
         }
     }
 
-    private void OnDestroy()
+    /// <inheritdoc/>
+    protected override void OnDestroy()
     {
+        base.OnDestroy();
+
         this.entityWorldUI?.Destroy();
 
         if (this.redirectedPlayerTarget != null)

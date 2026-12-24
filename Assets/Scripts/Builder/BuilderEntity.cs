@@ -1183,8 +1183,11 @@ public class BuilderEntity : SaveableEntity
         }
     }
 
-    private void OnDestroy()
+    /// <inheritdoc/>
+    protected override void OnDestroy()
     {
+        base.OnDestroy();
+
         if (this.isEnemyBody)
         {
             BuilderEntity head = this.FindConsumedHead();

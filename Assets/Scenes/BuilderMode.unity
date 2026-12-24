@@ -281,6 +281,7 @@ MonoBehaviour:
   caretBlinkSeconds: 0.5
   caretColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
   maxCharacters: 10
+  fitOnOneLine: 0
 --- !u!1 &26288944
 GameObject:
   m_ObjectHideFlags: 0
@@ -582,6 +583,138 @@ MonoBehaviour:
   referenceResolution: {x: 1920, y: 1080}
   canvasScaler: {fileID: 1617474116}
   canvas: {fileID: 1617474117}
+--- !u!1 &53066631
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 53066632}
+  - component: {fileID: 53066635}
+  - component: {fileID: 53066634}
+  - component: {fileID: 53066633}
+  m_Layer: 0
+  m_Name: ExitBuilder
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &53066632
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 53066631}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2418218320342940889}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: -848, y: 424}
+  m_SizeDelta: {x: 160, y: 160}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &53066633
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 53066631}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+  m_Navigation:
+    m_Mode: 3
+    m_WrapAround: 0
+    m_SelectOnUp: {fileID: 0}
+    m_SelectOnDown: {fileID: 0}
+    m_SelectOnLeft: {fileID: 0}
+    m_SelectOnRight: {fileID: 0}
+  m_Transition: 1
+  m_Colors:
+    m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
+    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
+    m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_ColorMultiplier: 1
+    m_FadeDuration: 0.1
+  m_SpriteState:
+    m_HighlightedSprite: {fileID: 0}
+    m_PressedSprite: {fileID: 0}
+    m_SelectedSprite: {fileID: 0}
+    m_DisabledSprite: {fileID: 0}
+  m_AnimationTriggers:
+    m_NormalTrigger: Normal
+    m_HighlightedTrigger: Highlighted
+    m_PressedTrigger: Pressed
+    m_SelectedTrigger: Selected
+    m_DisabledTrigger: Disabled
+  m_Interactable: 1
+  m_TargetGraphic: {fileID: 53066634}
+  m_OnClick:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 1740556538}
+        m_TargetAssemblyTypeName: MapEditorManager, Assembly-CSharp
+        m_MethodName: ExitToMapList
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+--- !u!114 &53066634
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 53066631}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 1767136955912023319, guid: 8b98a8842bab56c418f112daad46bd16, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &53066635
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 53066631}
+  m_CullTransparentMesh: 1
 --- !u!1 &55963868
 GameObject:
   m_ObjectHideFlags: 0
@@ -874,6 +1007,7 @@ GameObject:
   - component: {fileID: 150624932}
   - component: {fileID: 150624931}
   - component: {fileID: 150624930}
+  - component: {fileID: 150624933}
   m_Layer: 0
   m_Name: MapNameTextBox
   m_TagString: Untagged
@@ -1040,6 +1174,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 150624928}
   m_CullTransparentMesh: 1
+--- !u!114 &150624933
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 150624928}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3a64222bf1860064ca454e27c6f4c44b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MapNameField
+  inputField: {fileID: 150624930}
 --- !u!1 &205616413
 GameObject:
   m_ObjectHideFlags: 0
@@ -1165,7 +1312,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c76953ef10e06eb468dd7027d3584aaa, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SpriteFontText
-  spriteAsset: {fileID: 11400000, guid: 50d883f789a2040499ba9854e8382de2, type: 2}
+  spriteAsset: {fileID: 11400000, guid: 827d77e9594155d49946052fd7faaf16, type: 2}
   inputField: {fileID: 0}
   sourceText: tools
   characters: ABCDEFGHIJKLMNOPQRSTUVWXYZ
@@ -1176,6 +1323,7 @@ MonoBehaviour:
   caretBlinkSeconds: 0.5
   caretColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
   maxCharacters: 10
+  fitOnOneLine: 0
 --- !u!114 &239506124
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1216,7 +1364,7 @@ MonoBehaviour:
     bottomLeft: {r: 1, g: 1, b: 1, a: 1}
     bottomRight: {r: 1, g: 1, b: 1, a: 1}
   m_fontColorGradientPreset: {fileID: 0}
-  m_spriteAsset: {fileID: 11400000, guid: 50d883f789a2040499ba9854e8382de2, type: 2}
+  m_spriteAsset: {fileID: 11400000, guid: 827d77e9594155d49946052fd7faaf16, type: 2}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
   m_TextStyleHashCode: -1183493901
@@ -1873,6 +2021,7 @@ MonoBehaviour:
   caretBlinkSeconds: 0.5
   caretColor: {r: 1, g: 1, b: 1, a: 1}
   maxCharacters: 10
+  fitOnOneLine: 0
 --- !u!114 &295105360
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2182,6 +2331,7 @@ MonoBehaviour:
   caretBlinkSeconds: 0.5
   caretColor: {r: 1, g: 1, b: 1, a: 1}
   maxCharacters: 10
+  fitOnOneLine: 0
 --- !u!114 &384013410
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3101,6 +3251,7 @@ MonoBehaviour:
   caretBlinkSeconds: 0.5
   caretColor: {r: 1, g: 1, b: 1, a: 1}
   maxCharacters: 10
+  fitOnOneLine: 0
 --- !u!1 &444437087
 GameObject:
   m_ObjectHideFlags: 0
@@ -3332,6 +3483,7 @@ MonoBehaviour:
   caretBlinkSeconds: 0.5
   caretColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
   maxCharacters: 10
+  fitOnOneLine: 0
 --- !u!114 &459820415
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3483,7 +3635,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c76953ef10e06eb468dd7027d3584aaa, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SpriteFontText
-  spriteAsset: {fileID: 11400000, guid: 50d883f789a2040499ba9854e8382de2, type: 2}
+  spriteAsset: {fileID: 11400000, guid: 827d77e9594155d49946052fd7faaf16, type: 2}
   inputField: {fileID: 0}
   sourceText: Map name
   characters: ABCDEFGHIJKLMNOPQRSTUVWXYZ
@@ -3494,6 +3646,7 @@ MonoBehaviour:
   caretBlinkSeconds: 0.5
   caretColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
   maxCharacters: 10
+  fitOnOneLine: 0
 --- !u!114 &496715681
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3535,7 +3688,7 @@ MonoBehaviour:
     bottomLeft: {r: 1, g: 1, b: 1, a: 1}
     bottomRight: {r: 1, g: 1, b: 1, a: 1}
   m_fontColorGradientPreset: {fileID: 0}
-  m_spriteAsset: {fileID: 11400000, guid: 50d883f789a2040499ba9854e8382de2, type: 2}
+  m_spriteAsset: {fileID: 11400000, guid: 827d77e9594155d49946052fd7faaf16, type: 2}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
   m_TextStyleHashCode: -1183493901
@@ -3543,8 +3696,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 48
-  m_fontSizeBase: 48
+  m_fontSize: 45
+  m_fontSizeBase: 45
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -3657,6 +3810,7 @@ MonoBehaviour:
   caretBlinkSeconds: 0.5
   caretColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
   maxCharacters: 10
+  fitOnOneLine: 0
 --- !u!114 &503836447
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4242,6 +4396,7 @@ MonoBehaviour:
   caretBlinkSeconds: 0.5
   caretColor: {r: 1, g: 1, b: 1, a: 1}
   maxCharacters: 10
+  fitOnOneLine: 0
 --- !u!114 &560863363
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5457,6 +5612,7 @@ MonoBehaviour:
   caretBlinkSeconds: 0.5
   caretColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
   maxCharacters: 10
+  fitOnOneLine: 0
 --- !u!1 &801831978
 GameObject:
   m_ObjectHideFlags: 0
@@ -5693,7 +5849,7 @@ MonoBehaviour:
     bottomLeft: {r: 1, g: 1, b: 1, a: 1}
     bottomRight: {r: 1, g: 1, b: 1, a: 1}
   m_fontColorGradientPreset: {fileID: 0}
-  m_spriteAsset: {fileID: 11400000, guid: 50d883f789a2040499ba9854e8382de2, type: 2}
+  m_spriteAsset: {fileID: 11400000, guid: 827d77e9594155d49946052fd7faaf16, type: 2}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
   m_TextStyleHashCode: -1183493901
@@ -5766,7 +5922,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c76953ef10e06eb468dd7027d3584aaa, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SpriteFontText
-  spriteAsset: {fileID: 11400000, guid: 50d883f789a2040499ba9854e8382de2, type: 2}
+  spriteAsset: {fileID: 11400000, guid: 827d77e9594155d49946052fd7faaf16, type: 2}
   inputField: {fileID: 0}
   sourceText: Inspector
   characters: ABCDEFGHIJKLMNOPQRSTUVWXYZ
@@ -5777,6 +5933,7 @@ MonoBehaviour:
   caretBlinkSeconds: 0.5
   caretColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
   maxCharacters: 10
+  fitOnOneLine: 0
 --- !u!1 &812107229
 GameObject:
   m_ObjectHideFlags: 0
@@ -6760,6 +6917,7 @@ MonoBehaviour:
   caretBlinkSeconds: 0.5
   caretColor: {r: 1, g: 1, b: 1, a: 1}
   maxCharacters: 10
+  fitOnOneLine: 0
 --- !u!114 &973318381
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7150,7 +7308,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 8991654787652686291, guid: 8b98a8842bab56c418f112daad46bd16, type: 3}
+  m_Sprite: {fileID: 4221688579564595471, guid: 8b98a8842bab56c418f112daad46bd16, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -7467,6 +7625,7 @@ MonoBehaviour:
   caretBlinkSeconds: 0.5
   caretColor: {r: 1, g: 1, b: 1, a: 1}
   maxCharacters: 10
+  fitOnOneLine: 0
 --- !u!1 &1062655930
 GameObject:
   m_ObjectHideFlags: 0
@@ -7645,7 +7804,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -3851022872896998543, guid: 8b98a8842bab56c418f112daad46bd16, type: 3}
+  m_Sprite: {fileID: 4823050321422570481, guid: 8b98a8842bab56c418f112daad46bd16, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -8266,6 +8425,7 @@ MonoBehaviour:
   caretBlinkSeconds: 0.5
   caretColor: {r: 1, g: 1, b: 1, a: 1}
   maxCharacters: 10
+  fitOnOneLine: 0
 --- !u!114 &1183888775
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9403,6 +9563,7 @@ MonoBehaviour:
   caretBlinkSeconds: 0.5
   caretColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
   maxCharacters: 10
+  fitOnOneLine: 0
 --- !u!1 &1341086882
 GameObject:
   m_ObjectHideFlags: 0
@@ -9880,6 +10041,7 @@ MonoBehaviour:
   caretBlinkSeconds: 0.5
   caretColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
   maxCharacters: 10
+  fitOnOneLine: 0
 --- !u!114 &1355756744
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -10717,6 +10879,7 @@ MonoBehaviour:
   caretBlinkSeconds: 0.5
   caretColor: {r: 1, g: 1, b: 1, a: 1}
   maxCharacters: 10
+  fitOnOneLine: 0
 --- !u!114 &1440602632
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11201,6 +11364,7 @@ MonoBehaviour:
   caretBlinkSeconds: 0.5
   caretColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
   maxCharacters: 10
+  fitOnOneLine: 0
 --- !u!114 &1492324665
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11542,6 +11706,7 @@ MonoBehaviour:
   caretBlinkSeconds: 0.5
   caretColor: {r: 1, g: 1, b: 1, a: 1}
   maxCharacters: 10
+  fitOnOneLine: 0
 --- !u!1 &1511588687
 GameObject:
   m_ObjectHideFlags: 0
@@ -11868,7 +12033,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6949bd2747610d34ead74f859a3d4ea2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlaytestManager
-  mapName: Test map
 --- !u!1 &1613106092
 GameObject:
   m_ObjectHideFlags: 0
@@ -12277,6 +12441,7 @@ MonoBehaviour:
   caretBlinkSeconds: 0.5
   caretColor: {r: 1, g: 1, b: 1, a: 1}
   maxCharacters: 10
+  fitOnOneLine: 0
 --- !u!1 &1634851829
 GameObject:
   m_ObjectHideFlags: 0
@@ -12737,6 +12902,7 @@ MonoBehaviour:
   caretBlinkSeconds: 0.5
   caretColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
   maxCharacters: 10
+  fitOnOneLine: 0
 --- !u!1 &1727406741
 GameObject:
   m_ObjectHideFlags: 0
@@ -13075,6 +13241,7 @@ MonoBehaviour:
   - {fileID: 1258271126}
   - {fileID: 1205804170}
   - {fileID: 549142573}
+  confirmationPopupPrefab: {fileID: 6510374495618964623, guid: 7e1b037f5aa2c2a41b46ce7adedf7460, type: 3}
   backgroundLayerImage: {fileID: 205616415}
   foregroundLayerImage: {fileID: 559147937}
   layerTransitionDuration: 0.25
@@ -13520,6 +13687,7 @@ MonoBehaviour:
   caretBlinkSeconds: 0.5
   caretColor: {r: 1, g: 1, b: 1, a: 1}
   maxCharacters: 10
+  fitOnOneLine: 0
 --- !u!114 &1788811205
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -13915,6 +14083,7 @@ MonoBehaviour:
   caretBlinkSeconds: 0.5
   caretColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
   maxCharacters: 10
+  fitOnOneLine: 0
 --- !u!114 &1826970583
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14459,7 +14628,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 4492977077348638594, guid: 8b98a8842bab56c418f112daad46bd16, type: 3}
+  m_Sprite: {fileID: -7921828285474156963, guid: 8b98a8842bab56c418f112daad46bd16, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -15064,6 +15233,7 @@ MonoBehaviour:
   caretBlinkSeconds: 0.5
   caretColor: {r: 1, g: 1, b: 1, a: 1}
   maxCharacters: 10
+  fitOnOneLine: 0
 --- !u!1 &2001153495
 GameObject:
   m_ObjectHideFlags: 0
@@ -16505,6 +16675,7 @@ MonoBehaviour:
   caretBlinkSeconds: 0.5
   caretColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
   maxCharacters: 10
+  fitOnOneLine: 0
 --- !u!1 &2096151865
 GameObject:
   m_ObjectHideFlags: 0
@@ -16665,7 +16836,8 @@ MonoBehaviour:
   caretCharacter: 124
   caretBlinkSeconds: 0.5
   caretColor: {r: 1, g: 1, b: 1, a: 1}
-  maxCharacters: 10
+  maxCharacters: 40
+  fitOnOneLine: 0
 --- !u!114 &2098632017
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -16843,6 +17015,7 @@ MonoBehaviour:
   caretBlinkSeconds: 0.5
   caretColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
   maxCharacters: 10
+  fitOnOneLine: 0
 --- !u!1 &2108872930
 GameObject:
   m_ObjectHideFlags: 0
@@ -17082,6 +17255,7 @@ MonoBehaviour:
   caretBlinkSeconds: 0.5
   caretColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
   maxCharacters: 10
+  fitOnOneLine: 0
 --- !u!1 &2135867202
 GameObject:
   m_ObjectHideFlags: 0
@@ -17320,6 +17494,7 @@ RectTransform:
   - {fileID: 1452798305}
   - {fileID: 1177462951}
   - {fileID: 1956050192}
+  - {fileID: 53066632}
   m_Father: {fileID: 1617474114}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}

@@ -47,6 +47,11 @@ public class BuilderMobileInputHandler : MonoBehaviour
 
     private void Update()
     {
+        if (ConfirmationPopup.IsOpen)
+        {
+            return;
+        }
+
         this.HandleTouch();
     }
 

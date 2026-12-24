@@ -13,8 +13,7 @@ public class PlaytestManager : MonoBehaviour
 {
     private static PlaytestManager instance;
 
-    [SerializeField]
-    private string mapName;
+    private MapDefinition currentMap;
 
     private BuilderState storedBuilderState;
 
@@ -38,12 +37,27 @@ public class PlaytestManager : MonoBehaviour
     }
 
     /// <summary>
-    /// Gets or sets the map name we are in.
+    /// Gets or sets the map that is being played or edited.
     /// </summary>
-    public string MapName
+    public MapDefinition CurrentMap
     {
-        get => this.mapName;
-        set => this.mapName = value;
+        get => this.currentMap;
+        set => this.currentMap = value;
+    }
+
+    /// <summary>
+    /// Destroys the playtest manager that is kept alive across scenes, so it
+    /// does not stay in a menu scene.
+    /// </summary>
+    public static void DestroyInstance()
+    {
+        if (instance == null)
+        {
+            return;
+        }
+
+        Destroy(instance.gameObject);
+        instance = null;
     }
 
     /// <summary>
@@ -61,7 +75,9 @@ public class PlaytestManager : MonoBehaviour
         {
             this.VerifyMap();
 
-            SaveManager.SaveBuilderMap(this.mapName);
+            this.currentMap = MapSession.Current;
+
+            SaveManager.SaveBuilderMap(this.currentMap);
 
             this.StoreBuilder();
 
@@ -224,9 +240,11 @@ public class PlaytestManager : MonoBehaviour
         this.inventoryController =
             FindAnyObjectByType<InventoryController>();
 
-        MapEditorManager.Instance.MapName = this.mapName;
+        this.currentMap = MapSession.Current;
 
-        SaveManager.LoadBuilderMap(this.mapName);
+        MapEditorManager.Instance.CurrentMap = this.currentMap;
+
+        SaveManager.LoadBuilderMap(this.currentMap);
 
         Camera cam = Camera.main;
 
@@ -325,7 +343,7 @@ public class PlaytestManager : MonoBehaviour
             // The map is read in one go, so give the loading screen one more frame first.
             yield return null;
 
-            SaveManager.LoadMap(this.mapName);
+            SaveManager.LoadMap(MapSession.Current);
         }
         finally
         {

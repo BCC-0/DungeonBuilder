@@ -9,10 +9,18 @@ public class PlaytestHUD : MonoBehaviour
     private PlaytestManager playtester;
 
     /// <summary>
-    /// Returns the player back to the builder mode.
+    /// Returns the player to the builder, or to the map list when the crawler
+    /// was started from the map list.
     /// </summary>
     public void StopPlayTest()
     {
+        if (MapSession.CameFromMapList)
+        {
+            MapOutcome.ReturnToMapList();
+
+            return;
+        }
+
         if (this.playtester != null)
         {
             this.playtester.StopPlaytest();
