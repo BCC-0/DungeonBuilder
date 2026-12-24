@@ -622,8 +622,7 @@ public class SpriteFontText : MonoBehaviour
     /// </summary>
     private void ApplyCharacterLimit()
     {
-        if (this.inputField == null ||
-            this.maxCharacters <= 0)
+        if (this.inputField == null)
         {
             return;
         }
@@ -632,7 +631,11 @@ public class SpriteFontText : MonoBehaviour
         {
             // A custom validator replaces the field's own validation, so fall
             // back to the built-in limit to keep that validation working.
-            this.inputField.characterLimit = this.maxCharacters;
+            if (this.maxCharacters > 0)
+            {
+                this.inputField.characterLimit = this.maxCharacters;
+            }
+
             return;
         }
 
@@ -640,7 +643,7 @@ public class SpriteFontText : MonoBehaviour
     }
 
     /// <summary>
-    /// Drops a character when the input field is already full.
+    /// Drops a character the sprite font cannot show, or when the input field is already full.
     /// </summary>
     /// <param name="text">The text the field contains before the character is added.</param>
     /// <param name="charIndex">Where the character would be inserted.</param>
@@ -648,6 +651,11 @@ public class SpriteFontText : MonoBehaviour
     /// <returns>The character to add, or '\0' to drop it.</returns>
     private char ValidateCharacter(string text, int charIndex, char addedChar)
     {
+        if (!this.IsSupportedCharacter(addedChar))
+        {
+            return '\0';
+        }
+
         if (this.maxCharacters <= 0 ||
             text.Length < this.maxCharacters)
         {
@@ -657,6 +665,21 @@ public class SpriteFontText : MonoBehaviour
         this.WarnCharacterLimit();
 
         return '\0';
+    }
+
+    /// <summary>
+    /// Tells whether the sprite font can show a typed character.
+    /// </summary>
+    /// <param name="character">The typed character.</param>
+    /// <returns>True when the character is a space, a line break, or has a sprite in the font.</returns>
+    private bool IsSupportedCharacter(char character)
+    {
+        if (character == ' ' || character == '\n' || character == '\r')
+        {
+            return true;
+        }
+
+        return this.TryGetIndex(this.BuildLookup(), character, out _);
     }
 
     /// <summary>

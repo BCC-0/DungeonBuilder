@@ -217,6 +217,32 @@ public static class MapStore
     }
 
     /// <summary>
+    /// Removes the picture of a map and writes its file again.
+    /// </summary>
+    /// <param name="map">The map to change.</param>
+    /// <returns>True when the picture was removed.</returns>
+    public static bool ClearPicture(MapDefinition map)
+    {
+        if (map == null)
+        {
+            return false;
+        }
+
+        byte[] oldPicture = map.Picture;
+        map.Picture = Array.Empty<byte>();
+
+        if (!SaveManager.RewriteMapDefinition(map))
+        {
+            map.Picture = oldPicture;
+            WarningManager.Warn("The picture could not be saved.");
+
+            return false;
+        }
+
+        return true;
+    }
+
+    /// <summary>
     /// Deletes the file of a map.
     /// </summary>
     /// <param name="map">The map to delete.</param>

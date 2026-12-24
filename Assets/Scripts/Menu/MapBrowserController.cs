@@ -1,6 +1,9 @@
-﻿using System.Collections;
+﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Animations;
+using UnityEngine.Playables;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -10,8 +13,14 @@ using UnityEngine.UI;
 public class MapBrowserController : MonoBehaviour
 {
     private readonly List<MapEntryUI> rows = new List<MapEntryUI>();
+    private readonly List<Graphic> hiddenGraphics = new List<Graphic>();
+    private readonly List<bool> hiddenGraphicsEnabled = new List<bool>();
     private int currentPage = 1;
     private int totalPages = 1;
+    private PlayableGraph graph;
+    private AnimationPlayableOutput output;
+    private AnimationClipPlayable clipPlayable;
+    private bool isAnimating;
 
     [SerializeField]
     private RectTransform leftPageContent;
@@ -59,6 +68,30 @@ public class MapBrowserController : MonoBehaviour
     [SerializeField]
     private string crawlerScene = "CrawlerMode";
 
+    [SerializeField]
+    private Animator backgroundAnimator;
+
+    [SerializeField]
+    private Canvas canvas;
+
+    [SerializeField]
+    private AnimationClip openClip;
+
+    [SerializeField]
+    private AnimationClip closeClip;
+
+    [SerializeField]
+    private AnimationClip pageFlipLeftClip;
+
+    [SerializeField]
+    private AnimationClip pageFlipRightClip;
+
+    [SerializeField]
+    private AnimationClip farmerEnterClip;
+
+    [SerializeField]
+    private AnimationClip idleClip;
+
     /// <summary>
     /// Gets the role this browser shows maps for.
     /// </summary>
@@ -83,10 +116,20 @@ public class MapBrowserController : MonoBehaviour
             return;
         }
 
-        MapSession.Current = map;
-        MapSession.CameFromMapList = true;
+        if (this.isAnimating)
+        {
+            return;
+        }
 
-        BuilderLoadingOverlay.Run(this.LoadCrawler(this.crawlerScene));
+        if (!this.CanAnimate(this.farmerEnterClip))
+        {
+            this.EnterMap(map);
+
+            return;
+        }
+
+        this.StartCoroutine(
+            this.PlayAnimation(this.farmerEnterClip, false, () => this.EnterMap(map)));
     }
 
     /// <summary>
@@ -185,6 +228,23 @@ public class MapBrowserController : MonoBehaviour
     }
 
     /// <summary>
+    /// Removes the picture of a map and shows the new list.
+    /// </summary>
+    /// <param name="map">The map to change.</param>
+    /// <returns>True when the picture was removed.</returns>
+    public bool TryRemovePicture(MapDefinition map)
+    {
+        if (map == null || !MapStore.ClearPicture(map))
+        {
+            return false;
+        }
+
+        this.BuildRows();
+
+        return true;
+    }
+
+    /// <summary>
     /// Asks for confirmation, then deletes the map and shows the new list.
     /// </summary>
     /// <param name="map">The map to delete.</param>
@@ -206,7 +266,23 @@ public class MapBrowserController : MonoBehaviour
     /// </summary>
     public void Back()
     {
-        SceneManager.LoadScene(this.mainMenuScene);
+        if (this.isAnimating)
+        {
+            return;
+        }
+
+        if (!this.CanAnimate(this.closeClip))
+        {
+            SceneManager.LoadScene(this.mainMenuScene);
+
+            return;
+        }
+
+        this.StartCoroutine(
+            this.PlayAnimation(
+                this.closeClip,
+                false,
+                () => SceneManager.LoadScene(this.mainMenuScene)));
     }
 
     /// <summary>
@@ -214,12 +290,42 @@ public class MapBrowserController : MonoBehaviour
     /// </summary>
     public void GoToPreviousPage()
     {
-        if (this.currentPage <= 1)
+        if (this.currentPage <= 1 || this.isAnimating)
         {
             return;
         }
 
-        this.currentPage -= 2;
+        this.StartCoroutine(this.TurnPage(this.pageFlipLeftClip, -2));
+    }
+
+    /// <summary>
+    /// Shows the spread after the current one, when there is one.
+    /// </summary>
+    public void GoToNextPage()
+    {
+        if (this.currentPage + 2 > this.totalPages || this.isAnimating)
+        {
+            return;
+        }
+
+        this.StartCoroutine(this.TurnPage(this.pageFlipRightClip, 2));
+    }
+
+    private IEnumerator TurnPage(AnimationClip clip, int step)
+    {
+        if (!this.CanAnimate(clip))
+        {
+            this.ChangePage(step);
+
+            yield break;
+        }
+
+        yield return this.PlayAnimation(clip, true, () => this.ChangePage(step));
+    }
+
+    private void ChangePage(int step)
+    {
+        this.currentPage += step;
 
         if (this.currentPage < 1)
         {
@@ -229,19 +335,48 @@ public class MapBrowserController : MonoBehaviour
         this.BuildRows();
     }
 
-    /// <summary>
-    /// Shows the spread after the current one, when there is one.
-    /// </summary>
-    public void GoToNextPage()
+    private void EnterMap(MapDefinition map)
     {
-        if (this.currentPage + 2 > this.totalPages)
+        MapSession.Current = map;
+        MapSession.CameFromMapList = true;
+
+        BuilderLoadingOverlay.Run(this.LoadCrawler(this.crawlerScene));
+    }
+
+    private void Awake()
+    {
+        if (this.backgroundAnimator == null)
         {
             return;
         }
 
-        this.currentPage += 2;
+        this.graph = PlayableGraph.Create("MapBrowserAnimations");
+        this.graph.SetTimeUpdateMode(DirectorUpdateMode.GameTime);
+        this.output = AnimationPlayableOutput.Create(
+            this.graph,
+            "Animation",
+            this.backgroundAnimator);
+        this.graph.Play();
+    }
 
-        this.BuildRows();
+    private void Start()
+    {
+        if (this.CanAnimate(this.openClip))
+        {
+            this.StartCoroutine(this.PlayAnimation(this.openClip, true, null));
+        }
+        else
+        {
+            this.PlayClip(this.idleClip);
+        }
+    }
+
+    private void OnDestroy()
+    {
+        if (this.graph.IsValid())
+        {
+            this.graph.Destroy();
+        }
     }
 
     private void OnEnable()
@@ -249,6 +384,86 @@ public class MapBrowserController : MonoBehaviour
         MapStore.Refresh();
 
         this.BuildRows();
+    }
+
+    private bool CanAnimate(AnimationClip clip)
+    {
+        return clip != null && this.graph.IsValid();
+    }
+
+    private IEnumerator PlayAnimation(AnimationClip clip, bool showCanvas, Action onFinished)
+    {
+        this.isAnimating = true;
+        this.HideCanvas();
+        this.PlayClip(clip);
+
+        if (clip != null && clip.length > 0f)
+        {
+            yield return new WaitForSeconds(clip.length);
+        }
+
+        onFinished?.Invoke();
+
+        if (showCanvas)
+        {
+            this.ShowCanvas();
+            this.PlayClip(this.idleClip);
+        }
+
+        this.isAnimating = false;
+    }
+
+    private void PlayClip(AnimationClip clip)
+    {
+        if (clip == null || !this.graph.IsValid())
+        {
+            return;
+        }
+
+        if (this.clipPlayable.IsValid())
+        {
+            this.clipPlayable.Destroy();
+        }
+
+        this.clipPlayable = AnimationClipPlayable.Create(this.graph, clip);
+        this.output.SetSourcePlayable(this.clipPlayable);
+    }
+
+    private void HideCanvas()
+    {
+        if (this.canvas == null || this.backgroundAnimator == null)
+        {
+            return;
+        }
+
+        Transform animatedTransform = this.backgroundAnimator.transform;
+
+        foreach (Graphic graphic in this.canvas.GetComponentsInChildren<Graphic>(true))
+        {
+            if (graphic.transform == animatedTransform ||
+                graphic.transform.IsChildOf(animatedTransform))
+            {
+                continue;
+            }
+
+            this.hiddenGraphics.Add(graphic);
+            this.hiddenGraphicsEnabled.Add(graphic.enabled);
+            graphic.enabled = false;
+        }
+    }
+
+    private void ShowCanvas()
+    {
+        for (int i = 0; i < this.hiddenGraphics.Count; i++)
+        {
+            if (this.hiddenGraphics[i] != null)
+            {
+                this.hiddenGraphics[i].enabled = this.hiddenGraphicsEnabled[i];
+            }
+        }
+
+        this.hiddenGraphics.Clear();
+        this.hiddenGraphicsEnabled.Clear();
     }
 
     /// <summary>

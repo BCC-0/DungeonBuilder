@@ -49,6 +49,9 @@ public class MapEntryUI : MonoBehaviour
     private Button editPictureButton;
 
     [SerializeField]
+    private Button assignPictureButton;
+
+    [SerializeField]
     private Button deleteButton;
 
     private MapDefinition map;
@@ -87,6 +90,11 @@ public class MapEntryUI : MonoBehaviour
         MapEntryUI.FitOnOneLine(this.authorText);
 
         this.ShowPicture();
+
+        bool hasPicture = this.map != null &&
+            this.map.Picture != null &&
+            this.map.Picture.Length > 0;
+
         this.RefreshCompletedMark();
 
         bool canEdit = PlayerProfile.Role == MenuRole.Wizard && definition.IsEditable;
@@ -99,14 +107,19 @@ public class MapEntryUI : MonoBehaviour
         MapEntryUI.SetVisible(this.editNameButton, canEdit);
         MapEntryUI.SetVisible(this.editDescriptionButton, canEdit);
         MapEntryUI.SetVisible(this.editPictureButton, canEdit);
+        MapEntryUI.SetVisible(this.assignPictureButton, canEdit);
         MapEntryUI.SetVisible(this.deleteButton, canEdit);
+
+        MapEntryUI.SetInteractable(this.assignPictureButton, !hasPicture);
+        MapEntryUI.SetInteractable(this.editPictureButton, hasPicture);
 
         this.PrepareFields(definition);
 
         this.Wire(this.playButton, this.OnPlay);
         this.Wire(this.editNameButton, this.BeginRename);
         this.Wire(this.editDescriptionButton, this.BeginEditDescription);
-        this.Wire(this.editPictureButton, this.OnPickPicture);
+        this.Wire(this.assignPictureButton, this.OnPickPicture);
+        this.Wire(this.editPictureButton, this.OnRemovePicture);
         this.Wire(this.deleteButton, this.OnDelete);
     }
 
@@ -145,6 +158,19 @@ public class MapEntryUI : MonoBehaviour
         if (target != null)
         {
             target.gameObject.SetActive(visible);
+        }
+    }
+
+    /// <summary>
+    /// Enables or disables a button.
+    /// </summary>
+    /// <param name="button">The button to change.</param>
+    /// <param name="interactable">True when the button can be pressed.</param>
+    private static void SetInteractable(Button button, bool interactable)
+    {
+        if (button != null)
+        {
+            button.interactable = interactable;
         }
     }
 
@@ -430,6 +456,19 @@ public class MapEntryUI : MonoBehaviour
         }
 
         this.browser.TrySetPicture(this.map, path);
+    }
+
+    /// <summary>
+    /// Removes the picture from the map.
+    /// </summary>
+    private void OnRemovePicture()
+    {
+        if (this.browser == null || this.map == null)
+        {
+            return;
+        }
+
+        this.browser.TryRemovePicture(this.map);
     }
 
     /// <summary>
