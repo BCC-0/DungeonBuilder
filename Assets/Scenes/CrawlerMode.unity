@@ -371,7 +371,7 @@ GameObject:
   - component: {fileID: 190948619}
   - component: {fileID: 190948618}
   m_Layer: 0
-  m_Name: GameOverGraphic
+  m_Name: LogoGraphic
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -418,7 +418,7 @@ MonoBehaviour:
       m_Calls: []
   m_Sprite: {fileID: 1637440570367275127, guid: 698a8406ed497934ab9f908b3447ba32, type: 3}
   m_Type: 0
-  m_PreserveAspect: 0
+  m_PreserveAspect: 1
   m_FillCenter: 1
   m_FillMethod: 4
   m_FillAmount: 1
@@ -1627,9 +1627,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: <sprite=27 tint=1><space=0.1em><sprite=26 tint=1><space=0.1em><sprite=26
-    tint=1><space=0.1em><sprite=52 tint=1><space=0.1em><sprite=27 tint=1><space=0.1em><sprite=26
-    tint=1><space=0.1em><sprite=26 tint=1>
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
   m_sharedMaterial: {fileID: 5216245048539841939, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
@@ -1732,6 +1730,7 @@ MonoBehaviour:
   caretBlinkSeconds: 0.5
   caretColor: {r: 1, g: 1, b: 1, a: 1}
   maxCharacters: 10
+  fitOnOneLine: 0
 --- !u!1 &801230369
 GameObject:
   m_ObjectHideFlags: 0
@@ -1965,6 +1964,7 @@ MonoBehaviour:
   deathCanvasGroup: {fileID: 1357572514}
   deathFadeDuration: 1
   deathSpriteFadeDuration: 1
+  endScreen: {fileID: 0}
   confirmationPopupPrefab: {fileID: 6510374495618964623, guid: 7e1b037f5aa2c2a41b46ce7adedf7460, type: 3}
   statusEffectUIPrefab: {fileID: 8618921704680522894, guid: e3e1404445a2b3b43b3814de6884c868, type: 3}
   statusEffectUIOffset: {x: 0, y: 1.5}
@@ -3575,7 +3575,7 @@ GameObject:
   - component: {fileID: 1357572514}
   - component: {fileID: 1357572517}
   m_Layer: 0
-  m_Name: DeathScreen
+  m_Name: EndScreen
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3665,6 +3665,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5b141493d692f4543b40d63e1b79ebe5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameOver
+  logo: {fileID: 190948618}
+  gameOverLogo: {fileID: 1637440570367275127, guid: 698a8406ed497934ab9f908b3447ba32, type: 3}
+  winLogo: {fileID: -4914824584286364152, guid: 698a8406ed497934ab9f908b3447ba32, type: 3}
+  winFadeDuration: 1
+  retryText: {fileID: 1467223638}
 --- !u!1 &1375981328
 GameObject:
   m_ObjectHideFlags: 0
@@ -3809,6 +3814,7 @@ MonoBehaviour:
   caretBlinkSeconds: 0.5
   caretColor: {r: 1, g: 1, b: 1, a: 1}
   maxCharacters: 10
+  fitOnOneLine: 0
 --- !u!114 &1412676295
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3829,10 +3835,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: '<sprite=16 tint=1><space=0.1em><sprite=20 tint=1><space=0.1em><sprite=8
-    tint=1><space=0.1em><sprite=19 tint=1>
-
-'
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
   m_sharedMaterial: {fileID: 5216245048539841939, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
@@ -4177,6 +4180,7 @@ MonoBehaviour:
   caretBlinkSeconds: 0.5
   caretColor: {r: 1, g: 1, b: 1, a: 1}
   maxCharacters: 10
+  fitOnOneLine: 0
 --- !u!114 &1467223639
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4197,8 +4201,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: <sprite=17 tint=1><space=0.1em><sprite=4 tint=1><space=0.1em><sprite=19
-    tint=1><space=0.1em><sprite=17 tint=1><space=0.1em><sprite=24 tint=1>
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
   m_sharedMaterial: {fileID: 5216245048539841939, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
@@ -5810,11 +5813,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: <sprite=3 tint=1><space=0.1em><sprite=4 tint=1><space=0.1em><sprite=18
-    tint=1><space=0.1em><sprite=2 tint=1><space=0.1em><sprite=17 tint=1><space=0.1em><sprite=8
-    tint=1><space=0.1em><sprite=15 tint=1><space=0.1em><sprite=19 tint=1><space=0.1em><sprite=8
-    tint=1><space=0.1em><sprite=14 tint=1><space=0.1em><sprite=13 tint=1><space=0.1em><sprite=42
-    tint=1>
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
   m_sharedMaterial: {fileID: 5216245048539841939, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
@@ -5917,6 +5916,7 @@ MonoBehaviour:
   caretBlinkSeconds: 0.5
   caretColor: {r: 1, g: 1, b: 1, a: 1}
   maxCharacters: 10
+  fitOnOneLine: 0
 --- !u!114 &2077608036
 MonoBehaviour:
   m_ObjectHideFlags: 0

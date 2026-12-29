@@ -66,6 +66,9 @@ MonoBehaviour:
   visualRoot: {fileID: 382645091578080925}
   bobHeight: 0.1
   bobSpeed: 3
+  winAnimationState: Win
+  winAnimationTimeout: 5
+  particles: {fileID: 4467910940353050843}
 --- !u!61 &8140612330619433980
 BoxCollider2D:
   m_ObjectHideFlags: 0

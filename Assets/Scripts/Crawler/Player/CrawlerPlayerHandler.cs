@@ -21,6 +21,7 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
 
     private Animator animator;
     private AnimatorOverrideController overrideController;
+    private CrawlerInputHandler inputHandler;
 
     private AnimatorUpdateMode originalAnimatorUpdateMode;
 
@@ -92,25 +93,9 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
     [SerializeField]
     private float deathSpriteFadeDuration = 1f;
 
-    [Header("Win Animation")]
+    [Header("End Screen")]
     [SerializeField]
-    private string winAnimationTrigger = "Win";
-
-    [SerializeField]
-    private string winAnimationState = "Win";
-
-    [SerializeField]
-    private float winAnimationTimeout = 5f;
-
-    [Header("Win UI")]
-    [SerializeField]
-    private CanvasGroup winCanvasGroup;
-
-    [SerializeField]
-    private float winFadeDuration = 1f;
-
-    [SerializeField]
-    private float winSpriteFadeDuration = 1f;
+    private GameOver endScreen;
 
     [Header("Confirmation Popup")]
     [SerializeField]
@@ -215,7 +200,9 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
     /// <param name="info">The damage details.</param>
     public void TakeDamage(DamageInfo info)
     {
-        if (this.isDead || !TeamUtility.CanDamage(info.Team, this.Team))
+        if (this.isDead ||
+            this.isWon ||
+            !TeamUtility.CanDamage(info.Team, this.Team))
         {
             return;
         }
@@ -320,7 +307,7 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
     /// <returns>Returns whether the inventory will be open after this call.</returns>
     public bool OpenInventory()
     {
-        if (this.inventoryTransitioning || this.isDead)
+        if (this.inventoryTransitioning || this.isDead || this.isWon)
         {
             return this.playerData.IsInventoryOpen;
         }
@@ -482,8 +469,9 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
     }
 
     /// <summary>
-    /// Handles reaching the win book: marks the map completed and starts
-    /// the win sequence. Ignored when the player is dead or has already won.
+    /// Handles reaching the win book: marks the map completed, hides the
+    /// player, and disables its controls. Ignored when the player is dead
+    /// or has already won.
     /// </summary>
     public void Win()
     {
@@ -530,7 +518,13 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
         this.inventoryCanvasGroup.interactable = false;
         this.inventoryCanvasGroup.blocksRaycasts = false;
 
-        this.StartCoroutine(this.WinSequence());
+        if (this.playerSpriteRenderer != null)
+        {
+            this.playerSpriteRenderer.enabled = false;
+        }
+
+        this.animator.enabled = false;
+        this.inputHandler.enabled = false;
     }
 
     /// <summary>
@@ -566,6 +560,8 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
     /// <returns>The coroutine enumerator.</returns>
     private IEnumerator DeathSequence()
     {
+        this.endScreen?.ShowGameOver();
+
         yield return this.PlayEndSequence(
             this.deathAnimationTrigger,
             this.deathAnimationState,
@@ -574,23 +570,6 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
             this.deathCanvasGroup,
             this.deathFadeDuration,
             this.deathSpriteFadeDuration);
-    }
-
-    /// <summary>
-    /// Plays the win animation, hides the player,
-    /// and fades in the win screen.
-    /// </summary>
-    /// <returns>The coroutine enumerator.</returns>
-    private IEnumerator WinSequence()
-    {
-        yield return this.PlayEndSequence(
-            this.winAnimationTrigger,
-            this.winAnimationState,
-            this.winAnimationTimeout,
-            "Win Screen",
-            this.winCanvasGroup,
-            this.winFadeDuration,
-            this.winSpriteFadeDuration);
     }
 
     /// <summary>
@@ -732,7 +711,16 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
 
         this.animator.enabled = false;
 
-        // Show the end screen.
+        this.ShowEndScreen(screenCanvasGroup, fadeDuration);
+    }
+
+    /// <summary>
+    /// Fades in the screen that ends the level.
+    /// </summary>
+    /// <param name="screenCanvasGroup">The canvas group of the screen to fade in.</param>
+    /// <param name="fadeDuration">How long the screen fades in, in seconds.</param>
+    private void ShowEndScreen(CanvasGroup screenCanvasGroup, float fadeDuration)
+    {
         screenCanvasGroup.alpha = 0f;
         screenCanvasGroup.interactable = false;
         screenCanvasGroup.blocksRaycasts = false;
@@ -988,6 +976,7 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
         this.rigidbody2d = this.GetComponent<Rigidbody2D>();
         this.playerData = this.GetComponent<CrawlerPlayerData>();
         this.animator = this.GetComponent<Animator>();
+        this.inputHandler = this.GetComponent<CrawlerInputHandler>();
 
         this.overrideController = new AnimatorOverrideController(this.animator.runtimeAnimatorController);
         this.animator.runtimeAnimatorController = this.overrideController;
@@ -1003,14 +992,6 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
         this.deathCanvasGroup.interactable = false;
         this.deathCanvasGroup.blocksRaycasts = false;
         this.deathCanvasGroup.gameObject.SetActive(false);
-
-        if (this.winCanvasGroup != null)
-        {
-            this.winCanvasGroup.alpha = 0f;
-            this.winCanvasGroup.interactable = false;
-            this.winCanvasGroup.blocksRaycasts = false;
-            this.winCanvasGroup.gameObject.SetActive(false);
-        }
 
         // The world UI is switched off while the inventory is open and can
         // stay off when a playtest ends during that transition, so every

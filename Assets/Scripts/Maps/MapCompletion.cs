@@ -56,6 +56,26 @@ public static class MapCompletion
     }
 
     /// <summary>
+    /// Removes the completed mark of a map, so the player has to finish it
+    /// again after the map changes.
+    /// </summary>
+    /// <param name="mapId">The id of the map that changed.</param>
+    public static void ClearCompleted(string mapId)
+    {
+        if (string.IsNullOrEmpty(mapId))
+        {
+            return;
+        }
+
+        Load();
+
+        if (CompletedMaps.Remove(mapId))
+        {
+            Save();
+        }
+    }
+
+    /// <summary>
     /// Reads the completed map ids once.
     /// </summary>
     private static void Load()

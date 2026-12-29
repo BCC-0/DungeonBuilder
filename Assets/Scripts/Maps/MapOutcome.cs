@@ -15,9 +15,16 @@ public static class MapOutcome
     /// <summary>
     /// Stores that the local player finished the current map, without leaving
     /// the crawler. The win trigger calls this before it shows the win screen.
+    /// Only a play started from the map list by the farmer marks the map as
+    /// completed. A playtest from the builder does not.
     /// </summary>
     public static void MarkComplete()
     {
+        if (!MapSession.CameFromMapList)
+        {
+            return;
+        }
+
         if (MapSession.Current != null)
         {
             MapCompletion.MarkCompleted(MapSession.Current.MapId);
