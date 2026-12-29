@@ -6,16 +6,6 @@
 /// </summary>
 public abstract class Tool : EquippableItem
 {
-    [Header("Tool Stats")]
-    [SerializeField]
-    private float efficiency;
-
-    /// <summary>
-    /// Gets the efficiency of this tool.
-    /// Efficiency can be used to calculate speed of action, effectiveness, etc.
-    /// </summary>
-    public float Efficiency => this.efficiency;
-
     /// <summary>
     /// Tool action, can check first if it is allowed here.
     /// Default checks the CanUse action.

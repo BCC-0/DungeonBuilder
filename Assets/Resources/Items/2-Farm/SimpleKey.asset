@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9621cb53f47fc374ca8aea7c634dc174, type: 3}
+  m_Name: SimpleKey
+  m_EditorClassIdentifier: Assembly-CSharp::KeyItem
+  itemID: Simple Key
+  itemName: Simple Key
+  icon: {fileID: 4083163705437234121, guid: 1d1fe317d5b523441a78ae51dc565f70, type: 3}
+  description: Can be used on any simple lock.
+  prefab: {fileID: 0}
+  itemType: 1
+  uniqueID: 
+  attackSpeed: 2
+  useUp: {fileID: 0}
+  useDown: {fileID: 0}
+  useLeft: {fileID: 0}
+  useRight: {fileID: 0}

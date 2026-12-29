@@ -6,9 +6,9 @@ Each theme gets 3 weapons. See [Items.md](Items.md) for the weapon item rules an
 
 | Name | Behavior | Mechanism difficulty | Adjustable properties |
 | --- | --- | --- | --- |
-| Pitchfork | Simple stab | Simple | Damage, knockback. |
-| Scythe | A sweeping attack | Simple | Damage, knockback. |
-| Lasso | Throws rope to grab and pull enemies closer | Complex | Pull distance, pull strength (knockback towards player). |
+| Pitchfork | Simple stab | Simple | Attack speed, damage, knockback. |
+| Scythe | A sweeping attack | Simple | Attack speed, damage, knockback. |
+| Lasso | Throws rope to grab and pull enemies closer | Complex | Attack speed, damage, pull distance, pull strength (knockback towards player). |
 
 ## Level 2) Forest theme:
 

@@ -38,8 +38,6 @@ public abstract class Item : ScriptableObject
 
     [Header("Basic Item Info")]
     [SerializeField]
-    private string itemName;
-    [SerializeField]
     private Sprite icon;
     [TextArea]
     [SerializeField]
@@ -60,11 +58,6 @@ public abstract class Item : ScriptableObject
     /// Gets the ID of this item.
     /// </summary>
     public string ItemID => this.itemID;
-
-    /// <summary>
-    /// Gets the name of the item.
-    /// </summary>
-    public string ItemName => this.itemName;
 
     /// <summary>
     /// Gets the icon of this item.
@@ -125,7 +118,7 @@ public abstract class Item : ScriptableObject
             return false;
         }
 
-        return this.itemName == other.itemName && this.itemType == other.itemType;
+        return this.itemID == other.itemID && this.itemType == other.itemType;
 
         // Basic check, override for comparing specific stats!
     }
@@ -137,7 +130,7 @@ public abstract class Item : ScriptableObject
     /// <returns>Returns the item and description.</returns>
     public virtual string GetDisplayInfo()
     {
-        return $"{this.itemName}\n{this.description}";
+        return $"{this.itemID}\n{this.description}";
     }
 
     /// <summary>

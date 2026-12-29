@@ -8,7 +8,7 @@ This file is a check table for the values in the game. The default values are th
 | --- | --- | --- | --- | --- |
 | health | 1 | 100 | 50 | EnemyBody, CrawlerPlayerData |
 | speed (movement and charge speed) | 1 | 7 | 4 (RamHead charge speed: 7) | EnemyBody, CrawlerPlayerData, RamHead charge speed |
-| attack speed (chances per second) | 1 | 3 | 2 | ChickenHead, CowHead, RamHead, DogHead buff speed, EquippableItem |
+| attack speed (chances per second) | 1 | 3 | 2 | ChickenHead, CowHead, RamHead, DogHead buff speed, Weapon |
 | range, distance, eyesight | 1 | 15 | 8 (ChickenBody distance: 3) | EnemyBody range, RamHead eyesight length, ChickenBody distance |
 | damage | 1 | 100 | 1 | RamHead, ChickenHead egg damage, Weapon |
 | knockback | 1 | 10 | 5.5 | RamHead, ChickenHead egg knockback, Weapon |
@@ -53,7 +53,8 @@ Deviations from the shared rules:
 | knockback | RamHead | 1 | 10 | 5.5 | Push on the player. |
 | slow amount | RamBody | I | V | I | Level of the Movement Speed Down effect. |
 | slow time (s) | RamBody | 0 | 300 | 5 | 0 lasts until removed. |
-| orientation | Wall | Up (0) | Left (3) | Up | Values: Up, Right, Down, Left. Chosen in the builder. |
+| orientation | Wall, Door | Up (0) | Left (3) | Up | Values: Up, Right, Down, Left. Chosen in the builder. |
+| needs key | Door | Off | On | On | Boolean. When off, puzzle elements open the door. |
 
 CowBody, PigBody and DogBody have no fields of their own. They use the EnemyBody fields.
 
@@ -61,7 +62,7 @@ CowBody, PigBody and DogBody have no fields of their own. They use the EnemyBody
 
 | Field | Class | Min | Max | Default | Notes |
 | --- | --- | --- | --- | --- | --- |
-| Attack speed | EquippableItem | 1 | 3 | 2 | Pitchfork asset uses 2. |
+| Attack speed | Weapon | 1 | 3 | 2 | Pitchfork asset uses 2. |
 | Damage | Weapon | 1 | 100 | 1 | Pitchfork asset uses 1. |
 | Knockback | Weapon | 1 | 10 | 5.5 | Pitchfork asset uses 5.5. |
 | Duration (s) | PotionItem | 0 | 300 | 0 | 0 lasts until removed. All 17 potion assets use 0. |
@@ -132,3 +133,4 @@ These values are fixed in the code or the prefabs. The builder cannot change the
 | Ram moved target run multiplier | 2 | RamHead |
 | Ram slow refresh interval | 0.25 s | RamBody |
 | Wall cell size | 1 | Wall prefabs |
+| Tool use interval | 0.5 s (then multiplied by the attack speed status effects) | EquippableItem (tools) |

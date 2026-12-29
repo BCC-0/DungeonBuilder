@@ -51,6 +51,24 @@ public class ItemObject : SaveableEntity
         return taken;
     }
 
+    /// <inheritdoc/>
+    public override HoverInfo GetHoverInfo()
+    {
+        Item item = this.originalItem != null
+            ? this.originalItem
+            : this.runtimeItem;
+
+        if (item == null ||
+            string.IsNullOrEmpty(item.Description))
+        {
+            return base.GetHoverInfo();
+        }
+
+        HoverInfo baseInfo = base.GetHoverInfo();
+
+        return new HoverInfo(baseInfo.Name, item.Description);
+    }
+
 #if UNITY_EDITOR
     /// <summary>
     /// Creates a copy of the scriptable object for editing in the unity editor.

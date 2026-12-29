@@ -276,6 +276,38 @@ public class CrawlerPlayerData : StatusEffectEntity
     }
 
     /// <summary>
+    /// Removes an item from the inventory, unequips it when it is equipped and
+    /// destroys the runtime item.
+    /// </summary>
+    /// <param name="item">The item to remove.</param>
+    public void RemoveItem(Item item)
+    {
+        if (item == null)
+        {
+            return;
+        }
+
+        this.inventory.Remove(item);
+
+        if (this.equippedTool == item)
+        {
+            this.equippedTool = null;
+        }
+
+        if (this.equippedWeapon == item)
+        {
+            this.equippedWeapon = null;
+        }
+
+        if (item is EquippableItem equippable)
+        {
+            equippable.Unequip();
+        }
+
+        Destroy(item);
+    }
+
+    /// <summary>
     /// Sets the last time an equippable item was used.
     /// </summary>
     /// <param name="time">The current time when an item is used.</param>

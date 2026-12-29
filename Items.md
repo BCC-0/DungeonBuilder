@@ -7,15 +7,17 @@ Items are objects the player can find and use in Crawler mode. The player carrie
 - Weapon: used to attack enemies. Each theme has 3 weapons. See [Weapons.md](Weapons.md).
 - Tool: used for tool actions, such as farming. Each theme has 3 tools. See [Tools.md](Tools.md).
 - Consumable: used immediately when it is picked up. Potions are consumables. See [StatusEffects.md](StatusEffects.md).
+- Key: a tool that opens key doors. See [Mechanics.md](Mechanics.md).
 
 A seed is an item that can hold any SaveableEntity. See [Tools.md](Tools.md).
 
 ## Item classes
 
-- Item: the base class. It holds the item ID, name, description, prefab and item type.
-- EquippableItem: an item the player can equip. It has an attack speed.
-- Weapon: an equippable item that deals damage and can attack. It has damage and knockback, and can apply status effects on hit.
+- Item: the base class. It holds the item ID, description, prefab and item type. The item ID is the name of the item.
+- EquippableItem: an item the player can equip. It has use animations.
+- Weapon: an equippable item that deals damage and can attack. It has an attack speed, damage and knockback, and can apply status effects on hit.
 - Tool: an equippable item the player uses to change the dungeon.
+- KeyItem: the tool used to open key doors. Any simple key opens any simple door, and the key is consumed when it opens one.
 - ConsumableItem: an item that is consumed when it is used.
 - PotionItem: a consumable that applies one status effect to the player. It has a duration, a level and an optional heal amount.
 
@@ -25,11 +27,11 @@ A seed is an item that can hold any SaveableEntity. See [Tools.md](Tools.md).
 - Picked-up consumables are used immediately and are not stored in the inventory.
 - A new weapon or tool is equipped automatically when its slot is empty.
 - The player has one weapon slot and one tool slot.
+- The hover info of an item object in the builder uses the description of its item.
 
 ## Builder-editable item values
 
-- Every equipped item has an attack speed.
-- Weapons have damage and knockback.
+- Weapons have an attack speed, damage and knockback.
 - Potions have a duration and a level.
 - The ranges and defaults are in [Values.md](Values.md).
 
@@ -38,6 +40,7 @@ A seed is an item that can hold any SaveableEntity. See [Tools.md](Tools.md).
 | Name | Type | Notes |
 | --- | --- | --- |
 | Pitchfork | Weapon (Farm) | Simple stab. Values are in [Values.md](Values.md). |
+| Simple Key | Tool (Default) | Opens any door that needs a key. Is consumed when it opens a door. |
 | Strength Potion | Consumable | Applies the Strength status effect. |
 | Weakness Potion | Consumable | Applies the Weakness status effect. |
 | Poison Potion | Consumable | Applies the Poison status effect. |

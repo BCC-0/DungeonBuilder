@@ -25,6 +25,8 @@ public class BuilderEntity : SaveableEntity
     private bool isEnemyBody;
     private Vector3 headDownPosition;
 
+    private bool isDoor;
+
     private bool isWall;
     private SpriteRenderer wallOverlayRenderer;
     private float wallCellSize = 1f;
@@ -86,6 +88,11 @@ public class BuilderEntity : SaveableEntity
         this.CopyRenderer(prefab);
         this.CopySelectionOutline(prefab);
         this.DisableOtherBehaviours();
+
+        if (this.isDoor)
+        {
+            this.RefreshDoorVisual();
+        }
     }
 
     /// <summary>
@@ -152,6 +159,11 @@ public class BuilderEntity : SaveableEntity
         if (this.isWall)
         {
             this.RefreshWallSprite();
+        }
+
+        if (this.isDoor)
+        {
+            this.RefreshDoorVisual();
         }
 
         if (fitsFieldType &&
@@ -527,6 +539,11 @@ public class BuilderEntity : SaveableEntity
         if (source is Wall wallSource)
         {
             this.InitializeWall(wallSource);
+        }
+
+        if (source is Door)
+        {
+            this.isDoor = true;
         }
 
         if (source is ItemObject itemSource)
@@ -1140,6 +1157,29 @@ public class BuilderEntity : SaveableEntity
         return value is WallOrientation orientation
             ? orientation
             : WallOrientation.Down;
+    }
+
+    /// <summary>
+    /// Gets the orientation the player chose for this door.
+    /// </summary>
+    /// <returns>The chosen orientation, or Up when none is set.</returns>
+    private WallOrientation GetDoorOrientation()
+    {
+        object value =
+            this.GetRuntimeEditableValue(Door.OrientationFieldName);
+
+        return value is WallOrientation orientation
+            ? orientation
+            : WallOrientation.Up;
+    }
+
+    /// <summary>
+    /// Rotates the door preview to match the chosen orientation.
+    /// </summary>
+    private void RefreshDoorVisual()
+    {
+        float angle = -90f * (int)this.GetDoorOrientation();
+        this.transform.localRotation = Quaternion.Euler(0f, 0f, angle);
     }
 
     private void OnEnable()
