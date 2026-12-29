@@ -21,6 +21,7 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
 
     private Animator animator;
     private AnimatorOverrideController overrideController;
+    private CrawlerInputHandler inputHandler;
 
     private AnimatorUpdateMode originalAnimatorUpdateMode;
 
@@ -92,6 +93,10 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
     [SerializeField]
     private float deathSpriteFadeDuration = 1f;
 
+    [Header("End Screen")]
+    [SerializeField]
+    private GameOver endScreen;
+
     [Header("Confirmation Popup")]
     [SerializeField]
     private ConfirmationPopup confirmationPopupPrefab;
@@ -108,6 +113,8 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
     private float blindnessCircleOffset = 0.65f;
 
     private bool isDead;
+
+    private bool isWon;
 
     private Coroutine useAnimationRestore;
 
@@ -193,7 +200,9 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
     /// <param name="info">The damage details.</param>
     public void TakeDamage(DamageInfo info)
     {
-        if (this.isDead || !TeamUtility.CanDamage(info.Team, this.Team))
+        if (this.isDead ||
+            this.isWon ||
+            !TeamUtility.CanDamage(info.Team, this.Team))
         {
             return;
         }
@@ -298,7 +307,7 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
     /// <returns>Returns whether the inventory will be open after this call.</returns>
     public bool OpenInventory()
     {
-        if (this.inventoryTransitioning || this.isDead)
+        if (this.inventoryTransitioning || this.isDead || this.isWon)
         {
             return this.playerData.IsInventoryOpen;
         }
@@ -460,6 +469,65 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
     }
 
     /// <summary>
+    /// Handles reaching the win book: marks the map completed, hides the
+    /// player, and disables its controls. Ignored when the player is dead
+    /// or has already won.
+    /// </summary>
+    public void Win()
+    {
+        if (this.isDead || this.isWon)
+        {
+            return;
+        }
+
+        this.isWon = true;
+
+        MapOutcome.MarkComplete();
+
+        this.playerData.StatusEffects?.ClearAll();
+
+        if (this.statusWorldUI != null)
+        {
+            this.statusWorldUI.Destroy();
+            this.statusWorldUI = null;
+        }
+
+        this.SetCanMove(false);
+        this.movementDirection = Vector2.zero;
+        this.rigidbody2d.linearVelocity = Vector2.zero;
+
+        // Ensure gameplay isn't paused from an open inventory.
+        Time.timeScale = 1f;
+
+        if (this.inventoryBreathingCoroutine != null)
+        {
+            this.StopCoroutine(this.inventoryBreathingCoroutine);
+            this.inventoryBreathingCoroutine = null;
+        }
+
+        this.inventoryTween?.Kill();
+        this.inventoryTween = null;
+
+        // The close sequence re-enables the world UI in its completion
+        // callback. Killing it here would leave every world UI hidden.
+        EntityWorldUI.SetGlobalEnabled(true);
+
+        this.playerData.HideInventory();
+        this.inventoryTransitioning = false;
+
+        this.inventoryCanvasGroup.interactable = false;
+        this.inventoryCanvasGroup.blocksRaycasts = false;
+
+        if (this.playerSpriteRenderer != null)
+        {
+            this.playerSpriteRenderer.enabled = false;
+        }
+
+        this.animator.enabled = false;
+        this.inputHandler.enabled = false;
+    }
+
+    /// <summary>
     /// Uses the equipped weapon, when the player is allowed to attack.
     /// </summary>
     private void AttackAction()
@@ -489,63 +557,96 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
     /// Plays the death animation, hides the player,
     /// and fades in the game over screen.
     /// </summary>
-
+    /// <returns>The coroutine enumerator.</returns>
     private IEnumerator DeathSequence()
+    {
+        this.endScreen?.ShowGameOver();
+
+        yield return this.PlayEndSequence(
+            this.deathAnimationTrigger,
+            this.deathAnimationState,
+            this.deathAnimationTimeout,
+            "Game Over",
+            this.deathCanvasGroup,
+            this.deathFadeDuration,
+            this.deathSpriteFadeDuration);
+    }
+
+    /// <summary>
+    /// Plays an end-of-level animation, fades out the player,
+    /// and fades in the screen that ends the level.
+    /// </summary>
+    /// <param name="animationTrigger">The animator trigger that starts the animation.</param>
+    /// <param name="animationState">The animator state that is waited for.</param>
+    /// <param name="animationTimeout">How long to wait for the animation, in seconds.</param>
+    /// <param name="screenName">The name of the screen, used in log messages.</param>
+    /// <param name="screenCanvasGroup">The canvas group of the screen to fade in.</param>
+    /// <param name="fadeDuration">How long the screen fades in, in seconds.</param>
+    /// <param name="spriteFadeDuration">How long the player sprite fades out, in seconds.</param>
+    /// <returns>The coroutine enumerator.</returns>
+    private IEnumerator PlayEndSequence(
+        string animationTrigger,
+        string animationState,
+        float animationTimeout,
+        string screenName,
+        CanvasGroup screenCanvasGroup,
+        float fadeDuration,
+        float spriteFadeDuration)
     {
         this.animator.updateMode = AnimatorUpdateMode.UnscaledTime;
 
-        bool canPlayDeathAnimation = true;
+        bool canPlayAnimation = true;
 
-        // Check that the death animation state exists.
-        string fullStatePath = "Base Layer." + this.deathAnimationState;
+        // Check that the animation state exists.
+        string fullStatePath = "Base Layer." + animationState;
         int fullStateHash = Animator.StringToHash(fullStatePath);
 
         if (!this.animator.HasState(0, fullStateHash))
         {
             Debug.LogError(
-                $"Death animation state '{fullStatePath}' does not exist. " +
-                "Skipping the animation and continuing to Game Over."
+                $"{screenName} animation state '{fullStatePath}' does not exist. " +
+                $"Skipping the animation and continuing to {screenName}."
             );
 
-            canPlayDeathAnimation = false;
+            canPlayAnimation = false;
         }
 
-        // Check that the death trigger exists.
-        bool hasDeathTrigger = false;
+        // Check that the trigger exists.
+        bool hasTrigger = false;
 
         foreach (AnimatorControllerParameter parameter in this.animator.parameters)
         {
-            if (parameter.name == this.deathAnimationTrigger &&
+            if (parameter.name == animationTrigger &&
                 parameter.type == AnimatorControllerParameterType.Trigger)
             {
-                hasDeathTrigger = true;
+                hasTrigger = true;
                 break;
             }
         }
 
-        if (!hasDeathTrigger)
+        if (!hasTrigger)
         {
             Debug.LogError(
-                $"Death animation trigger '{this.deathAnimationTrigger}' " +
-                "does not exist. Skipping the animation and continuing to Game Over."
+                $"{screenName} animation trigger '{animationTrigger}' " +
+                $"does not exist. Skipping the animation and continuing to {screenName}."
             );
 
-            canPlayDeathAnimation = false;
+            canPlayAnimation = false;
         }
 
-        // Play and wait for the death animation if configured correctly.
-        if (canPlayDeathAnimation)
+        // Play and wait for the animation if configured correctly.
+        if (canPlayAnimation)
         {
-            this.animator.SetTrigger(this.deathAnimationTrigger);
+            this.animator.SetTrigger(animationTrigger);
 
-            int deathStateHash = Animator.StringToHash(this.deathAnimationState);
+            int stateHash = Animator.StringToHash(animationState);
             float elapsed = 0f;
             bool animationStarted = false;
 
             while (elapsed < 1f)
             {
                 if (this.animator.GetCurrentAnimatorStateInfo(0).shortNameHash
-                    == deathStateHash)
+                    == stateHash)
                 {
                     animationStarted = true;
                     break;
@@ -558,8 +659,8 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
             if (!animationStarted)
             {
                 Debug.LogWarning(
-                    $"Death animation '{this.deathAnimationState}' was not entered. " +
-                    "Continuing to Game Over."
+                    $"{screenName} animation '{animationState}' was not entered. " +
+                    $"Continuing to {screenName}."
                 );
             }
             else
@@ -567,12 +668,12 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
                 elapsed = 0f;
                 bool animationFinished = false;
 
-                while (elapsed < this.deathAnimationTimeout)
+                while (elapsed < animationTimeout)
                 {
                     AnimatorStateInfo state =
                         this.animator.GetCurrentAnimatorStateInfo(0);
 
-                    if (state.shortNameHash == deathStateHash &&
+                    if (state.shortNameHash == stateHash &&
                         state.normalizedTime >= 1f)
                     {
                         animationFinished = true;
@@ -586,8 +687,8 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
                 if (!animationFinished)
                 {
                     Debug.LogWarning(
-                        $"Death animation '{this.deathAnimationState}' timed out. " +
-                        "Continuing to Game Over."
+                        $"{screenName} animation '{animationState}' timed out. " +
+                        $"Continuing to {screenName}."
                     );
                 }
             }
@@ -600,7 +701,7 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
         if (this.playerSpriteRenderer != null)
         {
             yield return this.playerSpriteRenderer
-                .DOFade(0f, this.deathSpriteFadeDuration)
+                .DOFade(0f, spriteFadeDuration)
                 .SetEase(Ease.OutSine)
                 .SetUpdate(true)
                 .WaitForCompletion();
@@ -610,23 +711,31 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
 
         this.animator.enabled = false;
 
-        // Show the Game Over screen.
-        this.deathCanvasGroup.alpha = 0f;
-        this.deathCanvasGroup.interactable = false;
-        this.deathCanvasGroup.blocksRaycasts = false;
-        this.deathCanvasGroup.gameObject.SetActive(true);
+        this.ShowEndScreen(screenCanvasGroup, fadeDuration);
+    }
 
-        this.deathCanvasGroup
-            .DOFade(1f, this.deathFadeDuration)
+    /// <summary>
+    /// Fades in the screen that ends the level.
+    /// </summary>
+    /// <param name="screenCanvasGroup">The canvas group of the screen to fade in.</param>
+    /// <param name="fadeDuration">How long the screen fades in, in seconds.</param>
+    private void ShowEndScreen(CanvasGroup screenCanvasGroup, float fadeDuration)
+    {
+        screenCanvasGroup.alpha = 0f;
+        screenCanvasGroup.interactable = false;
+        screenCanvasGroup.blocksRaycasts = false;
+        screenCanvasGroup.gameObject.SetActive(true);
+
+        screenCanvasGroup
+            .DOFade(1f, fadeDuration)
             .SetEase(Ease.OutSine)
             .SetUpdate(true)
             .OnComplete(() =>
             {
-                this.deathCanvasGroup.interactable = true;
-                this.deathCanvasGroup.blocksRaycasts = true;
+                screenCanvasGroup.interactable = true;
+                screenCanvasGroup.blocksRaycasts = true;
             });
     }
-
 
     private void OpenInventorySequence()
     {
@@ -867,6 +976,7 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
         this.rigidbody2d = this.GetComponent<Rigidbody2D>();
         this.playerData = this.GetComponent<CrawlerPlayerData>();
         this.animator = this.GetComponent<Animator>();
+        this.inputHandler = this.GetComponent<CrawlerInputHandler>();
 
         this.overrideController = new AnimatorOverrideController(this.animator.runtimeAnimatorController);
         this.animator.runtimeAnimatorController = this.overrideController;

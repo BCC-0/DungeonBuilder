@@ -267,6 +267,22 @@ public static class SaveManager
     }
 
     /// <summary>
+    /// Reads the part of a map file that follows its definition: the entities
+    /// and the tilemaps.
+    /// </summary>
+    /// <param name="path">The path of the map file.</param>
+    /// <returns>The body bytes of the map file.</returns>
+    private static byte[] ReadMapBody(string path)
+    {
+        using FileStream stream = File.OpenRead(path);
+        using BinaryReader reader = new BinaryReader(stream);
+
+        ReadMapDefinition(reader, out _);
+
+        return reader.ReadBytes((int)(stream.Length - stream.Position));
+    }
+
+    /// <summary>
     /// DO NOT USE!
     /// Saves this map to its own file using raw entities.
     /// </summary>
@@ -406,6 +422,7 @@ public static class SaveManager
     public static void SaveBuilderMap(MapDefinition map)
     {
         string path = GetMapPath(map.MapId);
+        byte[] previousBody = File.Exists(path) ? ReadMapBody(path) : null;
         List<BuilderEntity> builders = BuilderRegistry.GetAll();
         List<SaveableTilemap> tilemaps = saveables.Values
             .OfType<SaveableTilemap>()
@@ -414,55 +431,62 @@ public static class SaveManager
 
         EnsureDirectory(path);
 
-        using FileStream stream = File.Create(path);
-        using BinaryWriter writer = new BinaryWriter(stream);
-
-        WriteMapDefinition(writer, map);
-        writer.Write(builders.Count + tilemaps.Count);
-
-        foreach (SaveableTilemap tilemap in tilemaps)
+        using (FileStream stream = File.Create(path))
+        using (BinaryWriter writer = new BinaryWriter(stream))
         {
-            string id = tilemap.GetUniqueID();
-            string prefabID = tilemap.GetPrefabID();
+            WriteMapDefinition(writer, map);
+            writer.Write(builders.Count + tilemaps.Count);
 
-            if (string.IsNullOrEmpty(id))
+            foreach (SaveableTilemap tilemap in tilemaps)
             {
-                Debug.LogError($"Tilemap has EMPTY ID: {tilemap.name}");
-                continue;
+                string id = tilemap.GetUniqueID();
+                string prefabID = tilemap.GetPrefabID();
+
+                if (string.IsNullOrEmpty(id))
+                {
+                    Debug.LogError($"Tilemap has EMPTY ID: {tilemap.name}");
+                    continue;
+                }
+
+                if (string.IsNullOrEmpty(prefabID))
+                {
+                    Debug.LogError($"Tilemap has EMPTY PrefabID: {tilemap.name}");
+                    continue;
+                }
+
+                Debug.Log($"Saving Tilemap | ID: {id} | Prefab: {prefabID}");
+
+                WriteEntityRecord(writer, id, prefabID, tilemap);
             }
 
-            if (string.IsNullOrEmpty(prefabID))
+            foreach (BuilderEntity builder in builders)
             {
-                Debug.LogError($"Tilemap has EMPTY PrefabID: {tilemap.name}");
-                continue;
+                string id = builder.GetUniqueID();
+                string prefabID = builder.PrefabID;
+
+                if (string.IsNullOrEmpty(id))
+                {
+                    Debug.LogError($"Builder entity has EMPTY ID: {builder.name}");
+                    continue;
+                }
+
+                if (string.IsNullOrEmpty(prefabID))
+                {
+                    Debug.LogError($"Builder entity has EMPTY PrefabID: {builder.name}");
+                    continue;
+                }
+
+                WriteEntityRecord(writer, id, prefabID, builder);
             }
-
-            Debug.Log($"Saving Tilemap | ID: {id} | Prefab: {prefabID}");
-
-            WriteEntityRecord(writer, id, prefabID, tilemap);
-        }
-
-        foreach (BuilderEntity builder in builders)
-        {
-            string id = builder.GetUniqueID();
-            string prefabID = builder.PrefabID;
-
-            if (string.IsNullOrEmpty(id))
-            {
-                Debug.LogError($"Builder entity has EMPTY ID: {builder.name}");
-                continue;
-            }
-
-            if (string.IsNullOrEmpty(prefabID))
-            {
-                Debug.LogError($"Builder entity has EMPTY PrefabID: {builder.name}");
-                continue;
-            }
-
-            WriteEntityRecord(writer, id, prefabID, builder);
         }
 
         Debug.Log($"Saved {builders.Count} builder entities and {tilemaps.Count} tilemaps.");
+
+        if (previousBody != null &&
+            !previousBody.SequenceEqual(ReadMapBody(path)))
+        {
+            MapCompletion.ClearCompleted(map.MapId);
+        }
     }
 
     /// <summary>

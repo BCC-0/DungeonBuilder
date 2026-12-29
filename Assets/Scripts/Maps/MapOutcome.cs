@@ -13,16 +13,31 @@ public static class MapOutcome
     public const string MapListScene = "MapList";
 
     /// <summary>
-    /// Stores that the local player finished the current map and returns to the
-    /// map list. The win trigger of the crawler can call this when it is added.
+    /// Stores that the local player finished the current map, without leaving
+    /// the crawler. The win trigger calls this before it shows the win screen.
+    /// Only a play started from the map list by the farmer marks the map as
+    /// completed. A playtest from the builder does not.
     /// </summary>
-    public static void Complete()
+    public static void MarkComplete()
     {
+        if (!MapSession.CameFromMapList)
+        {
+            return;
+        }
+
         if (MapSession.Current != null)
         {
             MapCompletion.MarkCompleted(MapSession.Current.MapId);
         }
+    }
 
+    /// <summary>
+    /// Stores that the local player finished the current map and returns to the
+    /// map list.
+    /// </summary>
+    public static void Complete()
+    {
+        MarkComplete();
         ReturnToMapList();
     }
 
