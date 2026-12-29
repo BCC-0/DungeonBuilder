@@ -108,6 +108,14 @@ inspection (`git status`, `git diff`, `git log`, `git blame`) is allowed when it
 helps you understand the code, but never as a step towards changing repository
 state. **Never create a commit.** The user commits.
 
+### GitHub is read-only
+
+The user's GitHub is read-only for you. Do not change anything on it. Do not
+create, edit, close, reopen, label, assign, comment on, or delete issues, pull
+requests, commits, branches, tags, releases, wiki pages or repository settings.
+Do not push. Reading is allowed when it helps you understand the code or the
+backlog: view issues, pull requests, files and history, and nothing else.
+
 ---
 
 ## 4. Never touch assets — only scripts
@@ -235,11 +243,46 @@ helper for it in code.
 - Do not refactor existing buttons in code you were not asked to touch. Apply
   this rule to new buttons and to the buttons of the script you change.
 
-## 9. Working checklist
+## 9. Keep the markdown docs updated
+
+Every change that adds, removes or changes a game feature must also update the
+root markdown docs that describe it. Do this in the same proposal and the same
+change.
+
+- `README.md`: game overview, modes, layers, themes, components and the
+  document map.
+- `Tiles.md`, `Walls.md`: tiles and walls, per theme.
+- `Themes.md`: the theme checklist and what each theme has.
+- `Enemies.md`, `Weapons.md`, `Tools.md`: enemies, weapons and tools, per
+  theme.
+- `Items.md`, `StatusEffects.md`: items, item rules, status effects and
+  potions.
+- `Builder.md`, `Mechanics.md`: builder actions, property rules, connections,
+  traps, enemy placement and win condition.
+- `Values.md`: builder ranges, runtime-editable item values, references,
+  status effect values and fixed behavior constants.
+
+Rules:
+
+- Add a new tile, wall, enemy part, weapon, tool, item, status effect, theme,
+  builder action or property to the right file.
+- When a minimum, maximum or default value changes, update `Values.md`. It
+  lists the values the game uses.
+- When a markdown file is added, renamed or removed, update the document map
+  in `README.md`.
+- Keep the game markdown files free of issue numbers, art details and UI
+  details.
+- Include the needed markdown edits in the proposal. Wait for approval before
+  editing them.
+
+## 10. Working checklist
 
 1. Read the relevant code and its neighbours; check existing style.
 2. Write out the proposal: files, methods, exact line-level changes.
-3. Wait for approval.
-4. Apply exactly the approved changes, StyleCop-clean.
-5. Report what changed, what you could not verify, and stop — do not start
+3. Check which root markdown files need an update, and include those edits in
+   the proposal.
+4. Wait for approval.
+5. Apply exactly the approved changes, StyleCop-clean, and update the approved
+   markdown files.
+6. Report what changed, what you could not verify, and stop — do not start
    refactoring, committing or tidying.
