@@ -77,7 +77,7 @@ public class RamHead : EnemyHead
     [Header("Damage")]
     [SerializeField]
     [SaveField(1, 100, displayName: "damage", description: "The damage the charge deals to the player on contact.")]
-    private float contactDamage = 1f;
+    private float contactDamage = 20f;
 
     [SerializeField]
     [SaveField(1, 10, displayName: "knockback", description: "How hard the ram pushes the player back when its charge hits.")]

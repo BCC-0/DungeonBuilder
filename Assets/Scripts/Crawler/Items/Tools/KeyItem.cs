@@ -1,9 +1,9 @@
 ﻿using UnityEngine;
 
 /// <summary>
-/// A simple key, used like a tool. Any key opens any door that needs a key and
-/// is consumed when it opens a door. Using the key checks the cell in the
-/// direction the player faces for a door.
+/// A simple key, used like a tool. Any key unlocks any unlockable that needs a
+/// key and is consumed when it unlocks one. Using the key checks the cell in the
+/// direction the player faces for an unlockable.
 /// </summary>
 [CreateAssetMenu(fileName = "NewKey", menuName = "Items/Tools/Key")]
 public class KeyItem : Tool
@@ -16,8 +16,8 @@ public class KeyItem : Tool
     }
 
     /// <summary>
-    /// Opens the door in the direction the player faces when it needs a key,
-    /// then removes the key from the player.
+    /// Unlocks the unlockable in the direction the player faces when it needs a
+    /// key, then removes the key from the player.
     /// </summary>
     /// <param name="direction">The direction the player faces.</param>
     /// <param name="playerHandler">The player that uses the key.</param>
@@ -30,8 +30,12 @@ public class KeyItem : Tool
             return;
         }
 
+        // Player and unlockable roots sit at the bottom-center of their cells,
+        // so add half a cell up to check the center of the cell in front.
         Vector2 target =
-            (Vector2)playerHandler.transform.position + direction.normalized;
+            (Vector2)playerHandler.transform.position +
+            new Vector2(0f, 0.5f) +
+            direction.normalized;
 
         Collider2D hit = Physics2D.OverlapPoint(
             target,
@@ -42,9 +46,9 @@ public class KeyItem : Tool
             return;
         }
 
-        Door door = hit.GetComponentInParent<Door>();
+        UnlockableEntity unlockable = hit.GetComponentInParent<UnlockableEntity>();
 
-        if (door == null || !door.TryOpenWithKey())
+        if (unlockable == null || !unlockable.TryOpenWithKey())
         {
             return;
         }

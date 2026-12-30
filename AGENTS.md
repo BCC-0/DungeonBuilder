@@ -161,7 +161,7 @@ change when a concept is genuinely new:
 | speed (movement, including the charge speed of a head) | `1`–`7` | `4f` |
 | attack speed (attack chances per second) | `1`–`3` | `2f` |
 | range, distance, eyesight | `1`–`15` | `8f` |
-| damage | `1`–`100` | `1f` |
+| damage | `1`–`100` | `20f` |
 | knockback | `1`–`10` | `5.5f` |
 | duration, time (seconds) | `0`–`300` | `5f` |
 

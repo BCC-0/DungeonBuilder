@@ -10,7 +10,7 @@ This file is a check table for the values in the game. The default values are th
 | speed (movement and charge speed) | 1 | 7 | 4 (RamHead charge speed: 7) | EnemyBody, CrawlerPlayerData, RamHead charge speed |
 | attack speed (chances per second) | 1 | 3 | 2 | ChickenHead, CowHead, RamHead, DogHead buff speed, Weapon |
 | range, distance, eyesight | 1 | 15 | 8 (ChickenBody distance: 3) | EnemyBody range, RamHead eyesight length, ChickenBody distance |
-| damage | 1 | 100 | 1 | RamHead, ChickenHead egg damage, Weapon |
+| damage | 1 | 100 | 20 | RamHead, ChickenHead egg damage, Weapon |
 | knockback | 1 | 10 | 5.5 | RamHead, ChickenHead egg knockback, Weapon |
 | duration, time (seconds) | 0 | 300 | 5 (PotionItem duration: 0) | RamBody, PigHead, CowHead, DogHead, PotionItem |
 
@@ -35,7 +35,7 @@ Deviations from the shared rules:
 | head | EnemyBody | Reference | Consuming, min 1, max 1 | None | Required. Each enemy needs a head. |
 | Attack speed | ChickenHead | 1 | 3 | 2 |  |
 | Egg speed | ChickenHead | 1 | 20 | 10 | Projectile speed. Uses 1 to 20, not the shared speed range of 1 to 7. |
-| Egg damage | ChickenHead | 1 | 100 | 1 |  |
+| Egg damage | ChickenHead | 1 | 100 | 20 |  |
 | Knockback | ChickenHead | 1 | 10 | 5.5 | Egg knockback. |
 | distance | ChickenBody | 1 | 15 | 3 |  |
 | Attack speed | CowHead | 1 | 3 | 2 |  |
@@ -49,12 +49,14 @@ Deviations from the shared rules:
 | eyesight length | RamHead | 1 | 15 | 8 |  |
 | attack speed | RamHead | 1 | 3 | 2 |  |
 | charge speed | RamHead | 1 | 7 | 7 | Saved in prefab 9-RamHead as attackingSpeed. |
-| damage | RamHead | 1 | 100 | 1 | Contact damage. |
+| damage | RamHead | 1 | 100 | 20 | Contact damage. |
 | knockback | RamHead | 1 | 10 | 5.5 | Push on the player. |
 | slow amount | RamBody | I | V | I | Level of the Movement Speed Down effect. |
 | slow time (s) | RamBody | 0 | 300 | 5 | 0 lasts until removed. |
 | orientation | Wall, Door | Up (0) | Left (3) | Up | Values: Up, Right, Down, Left. Chosen in the builder. |
-| needs key | Door | Off | On | On | Boolean. When off, puzzle elements open the door. |
+| needs key | UnlockableEntity | Off | On | On | Boolean. When off, only puzzle elements unlock the object. |
+| press duration (s) | PuzzleButton | 0 | 300 | 5 | 0 stays pressed forever. |
+| trigger duration (s) | Target | 0 | 300 | 5 | 0 stays triggered forever. |
 
 CowBody, PigBody and DogBody have no fields of their own. They use the EnemyBody fields.
 
@@ -63,7 +65,7 @@ CowBody, PigBody and DogBody have no fields of their own. They use the EnemyBody
 | Field | Class | Min | Max | Default | Notes |
 | --- | --- | --- | --- | --- | --- |
 | Attack speed | Weapon | 1 | 3 | 2 | Pitchfork asset uses 2. |
-| Damage | Weapon | 1 | 100 | 1 | Pitchfork asset uses 1. |
+| Damage | Weapon | 1 | 100 | 20 | Pitchfork asset uses 1. |
 | Knockback | Weapon | 1 | 10 | 5.5 | Pitchfork asset uses 5.5. |
 | Duration (s) | PotionItem | 0 | 300 | 0 | 0 lasts until removed. All 17 potion assets use 0. |
 | Level | PotionItem | I | V | I | All 17 potion assets use I. |
@@ -74,6 +76,7 @@ CowBody, PigBody and DogBody have no fields of their own. They use the EnemyBody
 | Field | Class | Mode | Min references | Max references | Notes |
 | --- | --- | --- | --- | --- | --- |
 | head | EnemyBody | Consuming | 1 | 1 | Required. The playtest check blocks when the head is missing. |
+| triggered objects | PuzzleElement | Shared | 0 | Unlimited | Optional. Entities this element triggers. |
 
 The SaveField reference defaults are mode Consuming, 1 minimum reference and 1 maximum reference.
 

@@ -112,6 +112,10 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
     [Tooltip("How far above the player the blindness circle is centred, in world units. The sprite pivots at its feet.")]
     private float blindnessCircleOffset = 0.65f;
 
+    [Header("Interaction Highlight")]
+    [SerializeField]
+    private Color interactionHighlightColor = new Color(1f, 0.9f, 0.5f, 1f);
+
     private bool isDead;
 
     private bool isWon;
@@ -129,6 +133,10 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
     private Vector2? fearOrigin;
 
     private Vector2 lastFleeDirection;
+
+    private IInteractable currentInteractable;
+    private SpriteRenderer highlightedRenderer;
+    private Color highlightedOriginalColor;
 
     /// <summary>
     /// Gets the last direction this player was facing.
@@ -261,14 +269,23 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
     }
 
     /// <summary>
-    /// Interact with the object at the interaction vector.
+    /// Interacts with the ready object in the cell the player faces.
     /// </summary>
-    /// <param name="interaction">Location of the object we want to interact with.</param>
-    public void Interact(Vector2 interaction)
+    public void Interact()
     {
-        // TODO: Call interaction of object.
-        // First find object using the map's find at location!
-        Debug.Log("Interacted with " + interaction);
+        if (!this.CanMove ||
+            this.isDead ||
+            this.playerData.StatusEffects.PreventsItemUse)
+        {
+            return;
+        }
+
+        IInteractable interactable = this.FindInteractable();
+
+        if (interactable != null)
+        {
+            interactable.Interact(this);
+        }
     }
 
     /// <summary>
@@ -1006,6 +1023,7 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
     private void Update()
     {
         this.UpdateAnimator();
+        this.UpdateInteractionHighlight();
     }
 
     private void LateUpdate()
@@ -1015,6 +1033,7 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
 
     private void OnDestroy()
     {
+        this.RestoreHighlight();
         this.blindnessOverlay?.Destroy();
         this.alertLines?.Destroy();
         this.statusWorldUI?.Destroy();
@@ -1106,6 +1125,107 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
             this.playerData.MoveSpeed > 0f;
 
         this.animator.SetFloat("Speed", isWalking ? 1f : 0f);
+    }
+
+    /// <summary>
+    /// Finds the ready interactable object in the cell in front of the player.
+    /// </summary>
+    /// <returns>The ready interactable, or null when there is none.</returns>
+    private IInteractable FindInteractable()
+    {
+        Vector2 direction = this.GetCardinalFacingDirection();
+
+        // Player and entity roots sit at the bottom-center of their cells, so
+        // add half a cell up to check the center of the cell in front.
+        Vector2 cellCenter =
+            (Vector2)this.transform.position +
+            new Vector2(0f, 0.5f) +
+            direction;
+
+        Collider2D[] hits = Physics2D.OverlapPointAll(cellCenter);
+
+        foreach (Collider2D hit in hits)
+        {
+            IInteractable interactable =
+                hit.GetComponentInParent<IInteractable>();
+
+            if (interactable != null && interactable.CanInteract(this))
+            {
+                return interactable;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// Gets the facing direction snapped to one of the four cardinal
+    /// directions.
+    /// </summary>
+    /// <returns>The cardinal direction the player faces.</returns>
+    private Vector2 GetCardinalFacingDirection()
+    {
+        Vector2 facing = this.lastFacingDirection;
+
+        if (facing == Vector2.zero)
+        {
+            return Vector2.down;
+        }
+
+        if (Mathf.Abs(facing.x) > Mathf.Abs(facing.y))
+        {
+            return facing.x >= 0f ? Vector2.right : Vector2.left;
+        }
+
+        return facing.y >= 0f ? Vector2.up : Vector2.down;
+    }
+
+    /// <summary>
+    /// Tints the ready interactable object and restores the color of the
+    /// previous one.
+    /// </summary>
+    private void UpdateInteractionHighlight()
+    {
+        IInteractable interactable = this.isDead || !this.CanMove
+            ? null
+            : this.FindInteractable();
+
+        if (interactable == this.currentInteractable)
+        {
+            return;
+        }
+
+        this.RestoreHighlight();
+        this.currentInteractable = interactable;
+
+        if (interactable == null)
+        {
+            return;
+        }
+
+        SpriteRenderer renderer = interactable.HighlightRenderer;
+
+        if (renderer == null)
+        {
+            return;
+        }
+
+        this.highlightedRenderer = renderer;
+        this.highlightedOriginalColor = renderer.color;
+        renderer.color = this.interactionHighlightColor;
+    }
+
+    /// <summary>
+    /// Restores the color of the highlighted renderer.
+    /// </summary>
+    private void RestoreHighlight()
+    {
+        if (this.highlightedRenderer != null)
+        {
+            this.highlightedRenderer.color = this.highlightedOriginalColor;
+        }
+
+        this.highlightedRenderer = null;
     }
 
     /// <summary>

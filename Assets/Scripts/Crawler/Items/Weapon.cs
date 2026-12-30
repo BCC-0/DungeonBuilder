@@ -13,7 +13,7 @@ public abstract class Weapon : EquippableItem
 
     [SerializeField]
     [RuntimeEditable(min: 1, 100, priority: 10, displayName: "Damage", description: "The damage this weapon deals.")]
-    private float baseDamage = 1f;
+    private float baseDamage = 20f;
 
     [SerializeField]
     [RuntimeEditable(min: 1f, max: 10f, priority: 20, displayName: "Knockback", description: "The knockback this weapon deals.")]

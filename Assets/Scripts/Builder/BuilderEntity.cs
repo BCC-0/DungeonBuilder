@@ -26,6 +26,7 @@ public class BuilderEntity : SaveableEntity
     private Vector3 headDownPosition;
 
     private bool isDoor;
+    private Door doorSource;
 
     private bool isWall;
     private SpriteRenderer wallOverlayRenderer;
@@ -339,6 +340,11 @@ public class BuilderEntity : SaveableEntity
             this.CopyRuntimeEditableFields(
                 this.originalItem);
         }
+
+        if (this.isDoor)
+        {
+            this.RefreshDoorVisual();
+        }
     }
 
     /// <summary>
@@ -541,9 +547,10 @@ public class BuilderEntity : SaveableEntity
             this.InitializeWall(wallSource);
         }
 
-        if (source is Door)
+        if (source is Door door)
         {
             this.isDoor = true;
+            this.doorSource = door;
         }
 
         if (source is ItemObject itemSource)
@@ -1174,12 +1181,42 @@ public class BuilderEntity : SaveableEntity
     }
 
     /// <summary>
-    /// Rotates the door preview to match the chosen orientation.
+    /// Updates the door preview for the chosen orientation and key setting.
     /// </summary>
     private void RefreshDoorVisual()
     {
-        float angle = -90f * (int)this.GetDoorOrientation();
-        this.transform.localRotation = Quaternion.Euler(0f, 0f, angle);
+        if (this.doorSource == null)
+        {
+            return;
+        }
+
+        SpriteRenderer renderer = this.GetComponent<SpriteRenderer>();
+
+        if (renderer == null)
+        {
+            return;
+        }
+
+        bool requiresKey = true;
+
+        object keyValue =
+            this.GetRuntimeEditableValue(
+                UnlockableEntity.RequiresKeyFieldName);
+
+        if (keyValue is bool needsKey)
+        {
+            requiresKey = needsKey;
+        }
+
+        Sprite sprite =
+            this.doorSource.GetPreviewSprite(
+                this.GetDoorOrientation(),
+                requiresKey);
+
+        if (sprite != null)
+        {
+            renderer.sprite = sprite;
+        }
     }
 
     private void OnEnable()
