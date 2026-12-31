@@ -246,6 +246,22 @@ public abstract class SelectionManagerBase : MonoBehaviour
     }
 
     /// <summary>
+    /// Stops the selection drag in progress without selecting anything.
+    /// </summary>
+    public void CancelDrag()
+    {
+        if (!this.isDragging)
+        {
+            return;
+        }
+
+        this.isDragging = false;
+        this.hasDragged = false;
+
+        this.selectionBox.StopSelection();
+    }
+
+    /// <summary>
     /// Resets the selection manager when switching away from the selection tool.
     /// Cancels any active movement, clears the selection, and hides all buttons.
     /// </summary>
@@ -544,6 +560,27 @@ public abstract class SelectionManagerBase : MonoBehaviour
         this.DisableMoveButtons();
         this.CancelResizePreview();
         this.RefreshResizeHandleLayout();
+    }
+
+    /// <summary>
+    /// Drops the handle drag without previewing anything.
+    /// </summary>
+    public void CancelResizeDrag()
+    {
+        if (!this.isDraggingResize)
+        {
+            return;
+        }
+
+        this.isDraggingResize = false;
+        this.activeResizeHandle = ResizeHandle.None;
+
+        if (this.resizeHandles != null)
+        {
+            this.resizeHandles.SetGrabbed(ResizeHandle.None);
+        }
+
+        this.CancelResizePreview();
     }
 
     /// <summary>
@@ -1167,27 +1204,6 @@ public abstract class SelectionManagerBase : MonoBehaviour
         Vector2 uiMax = this.WorldToLocalUiPoint(bounds.max);
 
         this.resizeHandles.Layout(uiMin, uiMax, this.GetScreenPixelsToLocal());
-    }
-
-    /// <summary>
-    /// Drops the handle drag without previewing anything.
-    /// </summary>
-    private void CancelResizeDrag()
-    {
-        if (!this.isDraggingResize)
-        {
-            return;
-        }
-
-        this.isDraggingResize = false;
-        this.activeResizeHandle = ResizeHandle.None;
-
-        if (this.resizeHandles != null)
-        {
-            this.resizeHandles.SetGrabbed(ResizeHandle.None);
-        }
-
-        this.CancelResizePreview();
     }
 
     /// <summary>

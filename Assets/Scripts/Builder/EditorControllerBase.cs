@@ -355,6 +355,35 @@ public abstract class EditorControllerBase : MonoBehaviour
     }
 
     /// <summary>
+    /// Stops the tool use, the selection drag and the unconfirmed editing actions.
+    /// </summary>
+    public void CancelEditing()
+    {
+        this.primaryHolding = false;
+        this.secondaryHolding = false;
+
+        this.EndStroke();
+
+        this.selectionManager.CancelDrag();
+        this.selectionManager.CancelResizeDrag();
+
+        if (this.selectionManager.IsReferenceSelectionMode)
+        {
+            this.selectionManager.CancelReferenceSelection();
+        }
+
+        if (this.selectionManager.IsInMovementMode)
+        {
+            this.selectionManager.CancelMovingSelected();
+        }
+
+        if (this.IsSelectionMenuOpen)
+        {
+            this.OnSelectionMenuDismissed();
+        }
+    }
+
+    /// <summary>
     /// Applies the current tool by resolving it into an editor action.
     /// </summary>
     protected void ApplyTool()
@@ -426,6 +455,12 @@ public abstract class EditorControllerBase : MonoBehaviour
     /// </summary>
     private void Update()
     {
+        if (MapEditorManager.Instance != null &&
+            MapEditorManager.Instance.IsInventoryOpen)
+        {
+            return;
+        }
+
         this.selectionManager.CurrentPos = this.currentPos;
 
         Mouse mouse = Mouse.current;

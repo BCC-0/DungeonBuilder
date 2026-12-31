@@ -11,7 +11,9 @@ using UnityEngine.UI;
 [RequireComponent(typeof(CrawlerPlayerData))]
 public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
 {
-    private const string PickupAnimationState = "Use";
+    private const string UseAnimationState = "Use";
+
+    private const string BaseAnimationState = "Base";
 
     private CrawlerPlayerData playerData;
 
@@ -133,6 +135,10 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
     [SerializeField]
     [Tooltip("The object in the pickup animation whose position marks the bottom of the item.")]
     private Transform pickupPlaceholder;
+
+    [SerializeField]
+    [Tooltip("The SpriteRenderer of the WeaponplaceHolder child. The script clears its sprite when a use ends.")]
+    private SpriteRenderer weaponPlaceholderRenderer;
 
     private bool isDead;
 
@@ -369,6 +375,7 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
             // Allow the player's animator to update while the game is paused.
             this.originalAnimatorUpdateMode = this.animator.updateMode;
             this.animator.updateMode = AnimatorUpdateMode.UnscaledTime;
+            this.EndUseAnimation();
 
             // Make the player face down towards the camera.
             this.lastFacingDirection = Vector2.down;
@@ -430,12 +437,12 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
     /// </param>
     public void PlayUseAnimation(AnimationClip clip, float duration)
     {
-        this.overrideController["Use"] = clip;
+        this.overrideController[UseAnimationState] = clip;
 
         float clampedDuration = Mathf.Max(0.01f, duration);
 
         this.animator.speed = clip.length / clampedDuration;
-        this.animator.SetTrigger("Use");
+        this.animator.SetTrigger(UseAnimationState);
 
         if (this.useAnimationRestore != null)
         {
@@ -940,8 +947,31 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
     {
         yield return new WaitForSeconds(delay);
 
-        this.animator.speed = 1f;
         this.useAnimationRestore = null;
+
+        this.EndUseAnimation();
+    }
+
+    /// <summary>
+    /// Ends a use animation right away: hides the weapon, restores the normal
+    /// animation speed and returns the animator to the base state when the Use
+    /// state is still playing.
+    /// </summary>
+    private void EndUseAnimation()
+    {
+        if (this.weaponPlaceholderRenderer != null)
+        {
+            this.weaponPlaceholderRenderer.sprite = null;
+        }
+
+        this.animator.speed = 1f;
+
+        if (this.animator.enabled &&
+            this.animator.GetCurrentAnimatorStateInfo(0).shortNameHash ==
+                Animator.StringToHash(UseAnimationState))
+        {
+            this.animator.Play(BaseAnimationState, 0, 0f);
+        }
     }
 
     /// <summary>
@@ -964,6 +994,16 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
             this.HidePickedItem();
         }
 
+        if (this.useAnimationRestore != null)
+        {
+            this.StopCoroutine(this.useAnimationRestore);
+            this.useAnimationRestore = null;
+        }
+
+        this.EndUseAnimation();
+
+        this.animator.ResetTrigger(UseAnimationState);
+
         this.PausePlayerMovement(this.pickupAnimation.length + this.pickupHoldDuration);
         this.pickupRoutine = this.StartCoroutine(this.PickupSequence(icon));
     }
@@ -977,10 +1017,10 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
     private IEnumerator PickupSequence(Sprite icon)
     {
         this.animator.speed = 1f;
-        this.overrideController[PickupAnimationState] = this.pickupAnimation;
-        this.animator.SetTrigger(PickupAnimationState);
+        this.overrideController[UseAnimationState] = this.pickupAnimation;
+        this.animator.Play(UseAnimationState, 0, 0f);
 
-        int useStateHash = Animator.StringToHash(PickupAnimationState);
+        int useStateHash = Animator.StringToHash(UseAnimationState);
         float clipLength = Mathf.Max(0.01f, this.pickupAnimation.length);
 
         // Wait until the animator has entered the pickup animation state.
@@ -1155,6 +1195,17 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
 
         this.overrideController = new AnimatorOverrideController(this.animator.runtimeAnimatorController);
         this.animator.runtimeAnimatorController = this.overrideController;
+
+        if (this.weaponPlaceholderRenderer == null)
+        {
+            Transform weaponPlaceholder = this.transform.Find("WeaponplaceHolder");
+
+            if (weaponPlaceholder != null)
+            {
+                this.weaponPlaceholderRenderer =
+                    weaponPlaceholder.GetComponent<SpriteRenderer>();
+            }
+        }
 
         this.HidePickedItem();
 

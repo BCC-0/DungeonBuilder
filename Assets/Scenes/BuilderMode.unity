@@ -1317,7 +1317,7 @@ MonoBehaviour:
   sourceText: tools
   characters: ABCDEFGHIJKLMNOPQRSTUVWXYZ
   spaceWidthEm: 0.5
-  letterSpacingEm: -0.1
+  letterSpacingEm: 0.1
   ignoreCase: 1
   caretCharacter: 46
   caretBlinkSeconds: 0.5
@@ -1344,8 +1344,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: <sprite=19 tint=1><space=-0.1em><sprite=14 tint=1><space=-0.1em><sprite=14
-    tint=1><space=-0.1em><sprite=11 tint=1><space=-0.1em><sprite=18 tint=1>
+  m_text: <sprite=19 tint=1><space=0.1em><sprite=14 tint=1><space=0.1em><sprite=14
+    tint=1><space=0.1em><sprite=11 tint=1><space=0.1em><sprite=18 tint=1>
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
   m_sharedMaterial: {fileID: 5216245048539841939, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
@@ -3640,7 +3640,7 @@ MonoBehaviour:
   sourceText: Map name
   characters: ABCDEFGHIJKLMNOPQRSTUVWXYZ
   spaceWidthEm: 0.5
-  letterSpacingEm: -0.1
+  letterSpacingEm: 0.1
   ignoreCase: 1
   caretCharacter: 46
   caretBlinkSeconds: 0.5
@@ -3667,9 +3667,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: <sprite=12 tint=1><space=-0.1em><sprite=0 tint=1><space=-0.1em><sprite=15
-    tint=1><space=-0.1em><space=0.5em><space=-0.1em><sprite=13 tint=1><space=-0.1em><sprite=0
-    tint=1><space=-0.1em><sprite=12 tint=1><space=-0.1em><sprite=4 tint=1>
+  m_text: <sprite=12 tint=1><space=0.1em><sprite=0 tint=1><space=0.1em><sprite=15
+    tint=1><space=0.1em><space=0.5em><space=0.1em><sprite=13 tint=1><space=0.1em><sprite=0
+    tint=1><space=0.1em><sprite=12 tint=1><space=0.1em><sprite=4 tint=1>
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
   m_sharedMaterial: {fileID: 5216245048539841939, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
@@ -5827,9 +5827,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: <sprite=8 tint=1><space=-0.1em><sprite=13 tint=1><space=-0.1em><sprite=18
-    tint=1><space=-0.1em><sprite=15 tint=1><space=-0.1em><sprite=4 tint=1><space=-0.1em><sprite=2
-    tint=1><space=-0.1em><sprite=19 tint=1><space=-0.1em><sprite=14 tint=1><space=-0.1em><sprite=17
+  m_text: <sprite=8 tint=1><space=0.1em><sprite=13 tint=1><space=0.1em><sprite=18
+    tint=1><space=0.1em><sprite=15 tint=1><space=0.1em><sprite=4 tint=1><space=0.1em><sprite=2
+    tint=1><space=0.1em><sprite=19 tint=1><space=0.1em><sprite=14 tint=1><space=0.1em><sprite=17
     tint=1>
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
@@ -5927,7 +5927,7 @@ MonoBehaviour:
   sourceText: Inspector
   characters: ABCDEFGHIJKLMNOPQRSTUVWXYZ
   spaceWidthEm: 0.5
-  letterSpacingEm: -0.1
+  letterSpacingEm: 0.1
   ignoreCase: 1
   caretCharacter: 46
   caretBlinkSeconds: 0.5
