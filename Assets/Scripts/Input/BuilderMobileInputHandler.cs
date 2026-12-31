@@ -52,7 +52,49 @@ public class BuilderMobileInputHandler : MonoBehaviour
             return;
         }
 
+        if (MapEditorManager.Instance != null &&
+            MapEditorManager.Instance.IsInventoryOpen)
+        {
+            this.CancelTouch();
+            return;
+        }
+
         this.HandleTouch();
+    }
+
+    /// <summary>
+    /// Drops the touch state while the inventory is open, so a touch that was active
+    /// when it opened does not continue or complete after it closes.
+    /// </summary>
+    private void CancelTouch()
+    {
+        this.isResizingSelection = false;
+        this.isTouching = false;
+        this.touchHoldTimer = 0;
+        this.lastPinchDistance = 0;
+        this.isTouchPanningOverride = false;
+        this.isSelectionStarted = false;
+
+        this.cameraController.EndPan();
+
+        if (this.rippleCoroutine != null)
+        {
+            this.StopCoroutine(this.rippleCoroutine);
+            this.rippleCoroutine = null;
+        }
+
+        if (Touchscreen.current == null)
+        {
+            return;
+        }
+
+        foreach (UnityEngine.InputSystem.Controls.TouchControl touch in Touchscreen.current.touches)
+        {
+            if (touch.isInProgress)
+            {
+                this.touchesOverUI[touch.touchId.ReadValue()] = true;
+            }
+        }
     }
 
     private void HandleTouch()

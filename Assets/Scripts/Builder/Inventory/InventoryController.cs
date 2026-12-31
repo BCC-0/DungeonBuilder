@@ -83,6 +83,11 @@ public class InventoryController : MonoBehaviour
         if (MapEditorManager.Instance != null)
         {
             MapEditorManager.Instance.IsInventoryOpen = true;
+
+            if (MapEditorManager.Instance.ActiveController != null)
+            {
+                MapEditorManager.Instance.ActiveController.CancelEditing();
+            }
         }
 
         this.inventory.SetActive(true);

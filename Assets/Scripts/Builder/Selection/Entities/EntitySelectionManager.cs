@@ -1309,7 +1309,8 @@ public class EntitySelectionManager : SelectionManagerBase
             .DOFade(
                 1f,
                 this.referenceOverlayFadeDuration)
-            .SetEase(Ease.OutQuad);
+            .SetEase(Ease.OutQuad)
+            .SetUpdate(true);
 
         this.referenceTextBlock.DOKill();
 
@@ -1320,7 +1321,8 @@ public class EntitySelectionManager : SelectionManagerBase
             .DOAnchorPos(
                 this.GetReferenceTextVisiblePosition(),
                 this.referenceTextSlideDuration)
-            .SetEase(Ease.OutCubic);
+            .SetEase(Ease.OutCubic)
+            .SetUpdate(true);
 
         this.StartReferenceTextAnimation();
     }
@@ -1339,7 +1341,8 @@ public class EntitySelectionManager : SelectionManagerBase
             .DOAnchorPos(
                 this.GetReferenceTextHiddenPosition(),
                 this.referenceTextSlideDuration)
-            .SetEase(Ease.InCubic);
+            .SetEase(Ease.InCubic)
+            .SetUpdate(true);
 
         this.referenceOverlayCanvasGroup.DOKill();
 
@@ -1348,6 +1351,7 @@ public class EntitySelectionManager : SelectionManagerBase
                 0f,
                 this.referenceOverlayFadeDuration)
             .SetEase(Ease.InQuad)
+            .SetUpdate(true)
             .OnComplete(() =>
             {
                 this.referenceOverlay.SetActive(false);
@@ -1396,7 +1400,8 @@ public class EntitySelectionManager : SelectionManagerBase
             {
                 this.referenceOverlayText.SetText("Select entities");
             })
-            .SetLoops(-1);
+            .SetLoops(-1)
+            .SetUpdate(true);
     }
 
     /// <summary>

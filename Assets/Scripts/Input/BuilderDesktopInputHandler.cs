@@ -52,6 +52,11 @@ public class BuilderDesktopInputHandler : MonoBehaviour
             return;
         }
 
+        if (this.IsInventoryOpen())
+        {
+            return;
+        }
+
         Vector2 screen = ctx.ReadValue<Vector2>();
         Vector3 world = this.cam.ScreenToWorldPoint(screen);
         world.z = 0;
@@ -67,6 +72,11 @@ public class BuilderDesktopInputHandler : MonoBehaviour
     public void OnPrimary(InputAction.CallbackContext ctx)
     {
         Vector2 pointerPos = Mouse.current.position.ReadValue();
+
+        if (this.IsInventoryOpen())
+        {
+            return;
+        }
 
         // A left click also confirms a move, so it is not passed on to the tools.
         if (MapEditorManager.Instance.IsMovingSelection)
@@ -142,6 +152,12 @@ public class BuilderDesktopInputHandler : MonoBehaviour
     public void OnSecondary(InputAction.CallbackContext ctx)
     {
         Vector2 pointerPos = Mouse.current.position.ReadValue();
+
+        if (this.IsInventoryOpen())
+        {
+            return;
+        }
+
         if (this.IsPointerOverUI(pointerPos))
         {
             return;
@@ -227,7 +243,7 @@ public class BuilderDesktopInputHandler : MonoBehaviour
     /// <param name="ctx">The input context.</param>
     public void OnDelete(InputAction.CallbackContext ctx)
     {
-        if (this.IsTyping())
+        if (this.IsEditingBlocked())
         {
             return;
         }
@@ -244,7 +260,7 @@ public class BuilderDesktopInputHandler : MonoBehaviour
     /// <param name="ctx">The input context.</param>
     public void OnMove(InputAction.CallbackContext ctx)
     {
-        if (this.IsTyping())
+        if (this.IsEditingBlocked())
         {
             return;
         }
@@ -261,7 +277,7 @@ public class BuilderDesktopInputHandler : MonoBehaviour
     /// <param name="ctx">The input context.</param>
     public void OnConfirmMove(InputAction.CallbackContext ctx)
     {
-        if (this.IsTyping())
+        if (this.IsEditingBlocked())
         {
             return;
         }
@@ -278,7 +294,7 @@ public class BuilderDesktopInputHandler : MonoBehaviour
     /// <param name="ctx">The input context.</param>
     public void OnCancelMove(InputAction.CallbackContext ctx)
     {
-        if (this.IsTyping())
+        if (this.IsEditingBlocked())
         {
             return;
         }
@@ -338,7 +354,7 @@ public class BuilderDesktopInputHandler : MonoBehaviour
     /// <param name="ctx">The input context.</param>
     public void OnMoveCamera(InputAction.CallbackContext ctx)
     {
-        if (this.IsTyping())
+        if (this.IsEditingBlocked())
         {
             this.CancelCameraInput();
             return;
@@ -360,7 +376,7 @@ public class BuilderDesktopInputHandler : MonoBehaviour
     /// <param name="ctx">The input context.</param>
     public void OnSelectSlot(InputAction.CallbackContext ctx)
     {
-        if (this.IsTyping())
+        if (this.IsEditingBlocked())
         {
             return;
         }
@@ -386,7 +402,7 @@ public class BuilderDesktopInputHandler : MonoBehaviour
     /// <param name="ctx">The input context.</param>
     public void OnSwitchTool(InputAction.CallbackContext ctx)
     {
-        if (this.IsTyping())
+        if (this.IsEditingBlocked())
         {
             return;
         }
@@ -475,7 +491,7 @@ public class BuilderDesktopInputHandler : MonoBehaviour
     /// <param name="ctx">The input context.</param>
     public void OnSwitchLayer(InputAction.CallbackContext ctx)
     {
-        if (this.IsTyping())
+        if (this.IsEditingBlocked())
         {
             return;
         }
@@ -532,7 +548,7 @@ public class BuilderDesktopInputHandler : MonoBehaviour
     /// <param name="ctx">The input context.</param>
     public void OnSave(InputAction.CallbackContext ctx)
     {
-        if (this.IsTyping())
+        if (this.IsEditingBlocked())
         {
             return;
         }
@@ -549,7 +565,7 @@ public class BuilderDesktopInputHandler : MonoBehaviour
     /// <param name="ctx">The input context.</param>
     public void OnUndo(InputAction.CallbackContext ctx)
     {
-        if (this.IsTyping())
+        if (this.IsEditingBlocked())
         {
             return;
         }
@@ -566,7 +582,7 @@ public class BuilderDesktopInputHandler : MonoBehaviour
     /// <param name="ctx">The input context.</param>
     public void OnRedo(InputAction.CallbackContext ctx)
     {
-        if (this.IsTyping())
+        if (this.IsEditingBlocked())
         {
             return;
         }
@@ -628,7 +644,7 @@ public class BuilderDesktopInputHandler : MonoBehaviour
     private bool CanUseClipboardShortcut(InputAction.CallbackContext ctx)
     {
         return ctx.started &&
-            !this.IsTyping() &&
+            !this.IsEditingBlocked() &&
             this.IsCommandHeld() &&
             !MapEditorManager.Instance.IsMovingSelection &&
             !MapEditorManager.Instance.IsResizingSelection &&
@@ -639,7 +655,7 @@ public class BuilderDesktopInputHandler : MonoBehaviour
     {
         this.SyncModifiers();
 
-        if (this.IsTyping())
+        if (this.IsEditingBlocked())
         {
             this.CancelCameraInput();
             return;
@@ -674,7 +690,7 @@ public class BuilderDesktopInputHandler : MonoBehaviour
     /// <returns>True when the shortcut should select the tool.</returns>
     private bool CanSelectTool(InputAction.CallbackContext ctx)
     {
-        return ctx.performed && !this.IsTyping() && !this.command;
+        return ctx.performed && !this.IsEditingBlocked() && !this.command;
     }
 
     /// <summary>
@@ -768,6 +784,17 @@ public class BuilderDesktopInputHandler : MonoBehaviour
         List<RaycastResult> results = new List<RaycastResult>();
         EventSystem.current.RaycastAll(eventData, results);
         return results.Count > 0;
+    }
+
+    private bool IsInventoryOpen()
+    {
+        return MapEditorManager.Instance != null &&
+            MapEditorManager.Instance.IsInventoryOpen;
+    }
+
+    private bool IsEditingBlocked()
+    {
+        return this.IsTyping() || this.IsInventoryOpen();
     }
 
     private bool IsTyping()
