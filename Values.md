@@ -136,4 +136,5 @@ These values are fixed in the code or the prefabs. The builder cannot change the
 | Ram moved target run multiplier | 2 | RamHead |
 | Ram slow refresh interval | 0.25 s | RamBody |
 | Wall cell size | 1 | Wall prefabs |
+| Builder grid pixels per cell | 16 (line width 1 pixel) | BuilderGridOverlay |
 | Tool use interval | 0.5 s (then multiplied by the attack speed status effects) | EquippableItem (tools) |

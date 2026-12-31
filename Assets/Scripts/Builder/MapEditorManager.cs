@@ -114,6 +114,12 @@ public class MapEditorManager : MonoBehaviour
 
     private Tween layerFadeTween;
 
+    [Header("Builder Grid")]
+    [SerializeField]
+    private Color gridColor = new Color(1f, 0.41f, 0.71f, 0.5f);
+    [SerializeField]
+    private Color axisColor = new Color(1f, 0.85f, 0.95f, 1f);
+
     /// <summary>
     /// Alpha the entities are currently faded to.
     /// </summary>
@@ -705,6 +711,26 @@ public class MapEditorManager : MonoBehaviour
         this.currentMap = MapStore.EnsureCurrentMap();
         this.SelectDrag();
         this.SetLayer(EditLayer.Foreground);
+        this.CreateGridOverlay();
+    }
+
+    /// <summary>
+    /// Creates the grid overlay in the builder view with the colours set in the
+    /// Inspector.
+    /// </summary>
+    private void CreateGridOverlay()
+    {
+        Camera cam = Camera.main;
+
+        if (cam == null)
+        {
+            return;
+        }
+
+        GameObject gridObject = new GameObject("BuilderGrid");
+
+        BuilderGridOverlay overlay = gridObject.AddComponent<BuilderGridOverlay>();
+        overlay.Initialize(cam, this.gridColor, this.axisColor);
     }
 
     private void SelectTool(EditorTool selectedTool, int selectedIndex)

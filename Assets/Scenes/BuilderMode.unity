@@ -177,8 +177,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: <sprite=15 tint=1><space=0.1em><sprite=11 tint=1><space=0.1em><sprite=0
-    tint=1><space=0.1em><sprite=24 tint=1>
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
   m_sharedMaterial: {fileID: 5216245048539841939, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
@@ -1344,8 +1343,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: <sprite=19 tint=1><space=-0.1em><sprite=14 tint=1><space=-0.1em><sprite=14
-    tint=1><space=-0.1em><sprite=11 tint=1><space=-0.1em><sprite=18 tint=1>
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
   m_sharedMaterial: {fileID: 5216245048539841939, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
@@ -2352,10 +2350,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: '<sprite=15 tint=1><space=0.1em><sprite=0 tint=1><space=0.1em><sprite=18
-    tint=1><space=0.1em><sprite=19 tint=1><space=0.1em><sprite=4 tint=1>
-
-'
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
   m_sharedMaterial: {fileID: 5216245048539841939, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
@@ -3147,8 +3142,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: <sprite=12 tint=1><space=0.1em><sprite=14 tint=1><space=0.1em><sprite=21
-    tint=1><space=0.1em><sprite=4 tint=1>
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
   m_sharedMaterial: {fileID: 5216245048539841939, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
@@ -3504,8 +3498,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: <sprite=15 tint=1><space=0.1em><sprite=8 tint=1><space=0.1em><sprite=2
-    tint=1><space=0.1em><sprite=10 tint=1>
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
   m_sharedMaterial: {fileID: 5216245048539841939, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
@@ -3667,9 +3660,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: <sprite=12 tint=1><space=-0.1em><sprite=0 tint=1><space=-0.1em><sprite=15
-    tint=1><space=-0.1em><space=0.5em><space=-0.1em><sprite=13 tint=1><space=-0.1em><sprite=0
-    tint=1><space=-0.1em><sprite=12 tint=1><space=-0.1em><sprite=4 tint=1>
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
   m_sharedMaterial: {fileID: 5216245048539841939, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
@@ -4417,10 +4408,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: '<sprite=2 tint=1><space=0.1em><sprite=20 tint=1><space=0.1em><sprite=19
-    tint=1>
-
-'
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
   m_sharedMaterial: {fileID: 5216245048539841939, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
@@ -5508,8 +5496,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: <sprite=20 tint=1><space=0.1em><sprite=13 tint=1><space=0.1em><sprite=3
-    tint=1><space=0.1em><sprite=14 tint=1>
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
   m_sharedMaterial: {fileID: 5216245048539841939, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
@@ -5827,10 +5814,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: <sprite=8 tint=1><space=-0.1em><sprite=13 tint=1><space=-0.1em><sprite=18
-    tint=1><space=-0.1em><sprite=15 tint=1><space=-0.1em><sprite=4 tint=1><space=-0.1em><sprite=2
-    tint=1><space=-0.1em><sprite=19 tint=1><space=-0.1em><sprite=14 tint=1><space=-0.1em><sprite=17
-    tint=1>
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
   m_sharedMaterial: {fileID: 5216245048539841939, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
@@ -6938,11 +6922,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: '<sprite=2 tint=1><space=0.1em><sprite=0 tint=1><space=0.1em><sprite=13
-    tint=1><space=0.1em><sprite=2 tint=1><space=0.1em><sprite=4 tint=1><space=0.1em><sprite=11
-    tint=1>
-
-'
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
   m_sharedMaterial: {fileID: 5216245048539841939, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
@@ -7517,12 +7497,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: <sprite=18 tint=1><space=0.1em><sprite=4 tint=1><space=0.1em><sprite=11
-    tint=1><space=0.1em><sprite=4 tint=1><space=0.1em><sprite=2 tint=1><space=0.1em><sprite=19
-    tint=1><space=0.1em><space=0.5em><space=0.1em><sprite=4 tint=1><space=0.1em><sprite=13
-    tint=1><space=0.1em><sprite=19 tint=1><space=0.1em><sprite=8 tint=1><space=0.1em><sprite=19
-    tint=1><space=0.1em><sprite=8 tint=1><space=0.1em><sprite=4 tint=1><space=0.1em><sprite=18
-    tint=1>
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
   m_sharedMaterial: {fileID: 5216245048539841939, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
@@ -8446,9 +8421,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: <sprite=2 tint=1><space=0.1em><sprite=14 tint=1><space=0.1em><sprite=13
-    tint=1><space=0.1em><sprite=5 tint=1><space=0.1em><sprite=8 tint=1><space=0.1em><sprite=17
-    tint=1><space=0.1em><sprite=12 tint=1>
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
   m_sharedMaterial: {fileID: 5216245048539841939, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
@@ -9459,8 +9432,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: <sprite=18 tint=1><space=0.1em><sprite=0 tint=1><space=0.1em><sprite=21
-    tint=1><space=0.1em><sprite=4 tint=1>
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
   m_sharedMaterial: {fileID: 5216245048539841939, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
@@ -10062,8 +10034,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: <sprite=25 tint=1><space=0.1em><sprite=14 tint=1><space=0.1em><sprite=14
-    tint=1><space=0.1em><sprite=12 tint=1>
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
   m_sharedMaterial: {fileID: 5216245048539841939, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
@@ -10900,8 +10871,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: <sprite=26 tint=1><space=0.1em><sprite=37 tint=1><space=0.1em><sprite=26
-    tint=1>
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
   m_sharedMaterial: {fileID: 5216245048539841939, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
@@ -11385,10 +11355,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: '<sprite=1 tint=1><space=0.1em><sprite=17 tint=1><space=0.1em><sprite=20
-    tint=1><space=0.1em><sprite=18 tint=1><space=0.1em><sprite=7 tint=1>
-
-'
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
   m_sharedMaterial: {fileID: 5216245048539841939, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
@@ -11601,9 +11568,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: <sprite=2 tint=1><space=0.1em><sprite=0 tint=1><space=0.1em><sprite=13
-    tint=1><space=0.1em><sprite=2 tint=1><space=0.1em><sprite=4 tint=1><space=0.1em><sprite=11
-    tint=1>
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
   m_sharedMaterial: {fileID: 5216245048539841939, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
@@ -12336,9 +12301,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: <sprite=3 tint=1><space=0.1em><sprite=4 tint=1><space=0.1em><sprite=11
-    tint=1><space=0.1em><sprite=4 tint=1><space=0.1em><sprite=19 tint=1><space=0.1em><sprite=4
-    tint=1>
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
   m_sharedMaterial: {fileID: 5216245048539841939, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
@@ -12798,8 +12761,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: <sprite=3 tint=1><space=0.1em><sprite=17 tint=1><space=0.1em><sprite=0
-    tint=1><space=0.1em><sprite=6 tint=1>
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
   m_sharedMaterial: {fileID: 5216245048539841939, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
@@ -13245,6 +13207,8 @@ MonoBehaviour:
   backgroundLayerImage: {fileID: 205616415}
   foregroundLayerImage: {fileID: 559147937}
   layerTransitionDuration: 0.25
+  gridColor: {r: 1, g: 0.41, b: 0.71, a: 0.19607843}
+  axisColor: {r: 0.8594774, g: 0.41176474, b: 1, a: 0.29411766}
 --- !u!1 &1740962441
 GameObject:
   m_ObjectHideFlags: 0
@@ -13708,10 +13672,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: '<sprite=2 tint=1><space=0.1em><sprite=14 tint=1><space=0.1em><sprite=15
-    tint=1><space=0.1em><sprite=24 tint=1>
-
-'
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
   m_sharedMaterial: {fileID: 5216245048539841939, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
@@ -14124,11 +14085,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: <sprite=4 tint=1><space=0.1em><sprite=13 tint=1><space=0.1em><sprite=19
-    tint=1><space=0.1em><sprite=4 tint=1><space=0.1em><sprite=17 tint=1><space=0.1em><space=0.5em><space=0.1em><sprite=19
-    tint=1><space=0.1em><sprite=4 tint=1><space=0.1em><sprite=23 tint=1><space=0.1em><sprite=19
-    tint=1><space=0.1em><sprite=36 tint=1><space=0.1em><sprite=36 tint=1><space=0.1em><sprite=36
-    tint=1>
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
   m_sharedMaterial: {fileID: 5216245048539841939, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
@@ -15127,10 +15084,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: <sprite=8 tint=1><space=0.1em><sprite=13 tint=1><space=0.1em><sprite=21
-    tint=1><space=0.1em><sprite=4 tint=1><space=0.1em><sprite=13 tint=1><space=0.1em><sprite=19
-    tint=1><space=0.1em><sprite=14 tint=1><space=0.1em><sprite=17 tint=1><space=0.1em><sprite=24
-    tint=1>
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
   m_sharedMaterial: {fileID: 5216245048539841939, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
@@ -16571,8 +16525,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: <sprite=4 tint=1><space=0.1em><sprite=17 tint=1><space=0.1em><sprite=0
-    tint=1><space=0.1em><sprite=18 tint=1><space=0.1em><sprite=4 tint=1>
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
   m_sharedMaterial: {fileID: 5216245048539841939, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
@@ -16910,9 +16863,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: <sprite=18 tint=1><space=0.1em><sprite=4 tint=1><space=0.1em><sprite=11
-    tint=1><space=0.1em><sprite=4 tint=1><space=0.1em><sprite=2 tint=1><space=0.1em><sprite=19
-    tint=1>
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
   m_sharedMaterial: {fileID: 5216245048539841939, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
@@ -17151,8 +17102,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: <sprite=17 tint=1><space=0.1em><sprite=4 tint=1><space=0.1em><sprite=3
-    tint=1><space=0.1em><sprite=14 tint=1>
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
   m_sharedMaterial: {fileID: 5216245048539841939, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
