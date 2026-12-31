@@ -8,8 +8,12 @@ public abstract class Weapon : EquippableItem
 {
     [Header("Weapon Stats")]
     [SerializeField]
+    [RuntimeEditable(min: 1f, max: 3f, priority: 5, displayName: "Attack speed", description: "The amount of attacks this item can make per second.")]
+    private float attackSpeed = 2f;
+
+    [SerializeField]
     [RuntimeEditable(min: 1, 100, priority: 10, displayName: "Damage", description: "The damage this weapon deals.")]
-    private float baseDamage = 1f;
+    private float baseDamage = 20f;
 
     [SerializeField]
     [RuntimeEditable(min: 1f, max: 10f, priority: 20, displayName: "Knockback", description: "The knockback this weapon deals.")]
@@ -18,6 +22,11 @@ public abstract class Weapon : EquippableItem
     [Header("Status Effects")]
     [SerializeField]
     private StatusEffectApplication[] onHitEffects;
+
+    /// <summary>
+    /// Gets the amount of attacks this weapon can make per second.
+    /// </summary>
+    public float AttackSpeed => this.attackSpeed;
 
     /// <summary>
     /// Gets the base damage of this weapon.
@@ -75,5 +84,17 @@ public abstract class Weapon : EquippableItem
             playerHandler != null ? (object)playerHandler : this,
             this.knockbackForce,
             this.onHitEffects);
+    }
+
+    /// <summary>
+    /// Gets the time between two attacks of this weapon, including the attack
+    /// speed status effects of the player.
+    /// </summary>
+    /// <param name="playerData">The player that uses the weapon.</param>
+    /// <returns>The time between two attacks in seconds.</returns>
+    protected override float GetAttackInterval(CrawlerPlayerData playerData)
+    {
+        float interval = 1f / Mathf.Max(0.1f, this.attackSpeed);
+        return interval * playerData.StatusEffects.AttackSpeedMultiplier;
     }
 }

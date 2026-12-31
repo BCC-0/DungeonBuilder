@@ -25,6 +25,9 @@ public class BuilderEntity : SaveableEntity
     private bool isEnemyBody;
     private Vector3 headDownPosition;
 
+    private bool isDoor;
+    private Door doorSource;
+
     private bool isWall;
     private SpriteRenderer wallOverlayRenderer;
     private float wallCellSize = 1f;
@@ -86,6 +89,11 @@ public class BuilderEntity : SaveableEntity
         this.CopyRenderer(prefab);
         this.CopySelectionOutline(prefab);
         this.DisableOtherBehaviours();
+
+        if (this.isDoor)
+        {
+            this.RefreshDoorVisual();
+        }
     }
 
     /// <summary>
@@ -152,6 +160,11 @@ public class BuilderEntity : SaveableEntity
         if (this.isWall)
         {
             this.RefreshWallSprite();
+        }
+
+        if (this.isDoor)
+        {
+            this.RefreshDoorVisual();
         }
 
         if (fitsFieldType &&
@@ -326,6 +339,11 @@ public class BuilderEntity : SaveableEntity
 
             this.CopyRuntimeEditableFields(
                 this.originalItem);
+        }
+
+        if (this.isDoor)
+        {
+            this.RefreshDoorVisual();
         }
     }
 
@@ -527,6 +545,12 @@ public class BuilderEntity : SaveableEntity
         if (source is Wall wallSource)
         {
             this.InitializeWall(wallSource);
+        }
+
+        if (source is Door door)
+        {
+            this.isDoor = true;
+            this.doorSource = door;
         }
 
         if (source is ItemObject itemSource)
@@ -1140,6 +1164,59 @@ public class BuilderEntity : SaveableEntity
         return value is WallOrientation orientation
             ? orientation
             : WallOrientation.Down;
+    }
+
+    /// <summary>
+    /// Gets the orientation the player chose for this door.
+    /// </summary>
+    /// <returns>The chosen orientation, or Up when none is set.</returns>
+    private WallOrientation GetDoorOrientation()
+    {
+        object value =
+            this.GetRuntimeEditableValue(Door.OrientationFieldName);
+
+        return value is WallOrientation orientation
+            ? orientation
+            : WallOrientation.Up;
+    }
+
+    /// <summary>
+    /// Updates the door preview for the chosen orientation and key setting.
+    /// </summary>
+    private void RefreshDoorVisual()
+    {
+        if (this.doorSource == null)
+        {
+            return;
+        }
+
+        SpriteRenderer renderer = this.GetComponent<SpriteRenderer>();
+
+        if (renderer == null)
+        {
+            return;
+        }
+
+        bool requiresKey = true;
+
+        object keyValue =
+            this.GetRuntimeEditableValue(
+                UnlockableEntity.RequiresKeyFieldName);
+
+        if (keyValue is bool needsKey)
+        {
+            requiresKey = needsKey;
+        }
+
+        Sprite sprite =
+            this.doorSource.GetPreviewSprite(
+                this.GetDoorOrientation(),
+                requiresKey);
+
+        if (sprite != null)
+        {
+            renderer.sprite = sprite;
+        }
     }
 
     private void OnEnable()

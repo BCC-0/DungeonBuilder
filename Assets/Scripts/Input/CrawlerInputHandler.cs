@@ -58,7 +58,8 @@ public class CrawlerInputHandler : MonoBehaviour
     }
 
     /// <summary>
-    /// Called when the player interact button (keyboard) or the interaction object is pressed (mobile).
+    /// Called when the player interact action is confirmed by Space or a
+    /// double tap.
     /// </summary>
     /// <param name="context">Input context.</param>
     public void OnInteract(InputAction.CallbackContext context)
@@ -73,10 +74,7 @@ public class CrawlerInputHandler : MonoBehaviour
             return;
         }
 
-        Vector2 interaction = new Vector2(0, 0);
-
-        // TODO: What does the player interact with?
-        this.player.Interact(interaction);
+        this.player.Interact();
     }
 
     /// <summary>

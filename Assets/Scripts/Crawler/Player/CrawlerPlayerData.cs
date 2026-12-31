@@ -276,6 +276,91 @@ public class CrawlerPlayerData : StatusEffectEntity
     }
 
     /// <summary>
+    /// Removes an item from the inventory, unequips it when it is equipped and
+    /// destroys the runtime item.
+    /// </summary>
+    /// <param name="item">The item to remove.</param>
+    public void RemoveItem(Item item)
+    {
+        if (item == null)
+        {
+            return;
+        }
+
+        this.inventory.Remove(item);
+
+        bool wasTool = this.equippedTool == item;
+        bool wasWeapon = this.equippedWeapon == item;
+
+        if (wasTool)
+        {
+            this.equippedTool = null;
+        }
+
+        if (wasWeapon)
+        {
+            this.equippedWeapon = null;
+        }
+
+        if (item is EquippableItem equippable)
+        {
+            equippable.Unequip();
+        }
+
+        Destroy(item);
+
+        if (wasTool)
+        {
+            Tool nextTool = this.inventory.OfType<Tool>().FirstOrDefault();
+
+            if (nextTool != null)
+            {
+                this.EquipItem(nextTool);
+            }
+        }
+
+        if (wasWeapon)
+        {
+            Weapon nextWeapon = this.inventory.OfType<Weapon>().FirstOrDefault();
+
+            if (nextWeapon != null)
+            {
+                this.EquipItem(nextWeapon);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Checks whether the player carries a key.
+    /// </summary>
+    /// <returns>True when the inventory contains a key.</returns>
+    public bool HasKey()
+    {
+        return this.inventory.OfType<KeyItem>().Any();
+    }
+
+    /// <summary>
+    /// Uses the first key in the inventory on an unlockable. The key is removed
+    /// only when it unlocks the object.
+    /// </summary>
+    /// <param name="unlockable">The unlockable to open.</param>
+    /// <returns>True when the key unlocked the object.</returns>
+    public bool UseKeyOn(UnlockableEntity unlockable)
+    {
+        KeyItem key = this.inventory.OfType<KeyItem>().FirstOrDefault();
+
+        if (key == null ||
+            unlockable == null ||
+            !unlockable.TryOpenWithKey())
+        {
+            return false;
+        }
+
+        this.RemoveItem(key);
+        return true;
+    }
+
+    /// <summary>
     /// Sets the last time an equippable item was used.
     /// </summary>
     /// <param name="time">The current time when an item is used.</param>

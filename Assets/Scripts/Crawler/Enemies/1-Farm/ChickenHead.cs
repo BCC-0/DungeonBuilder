@@ -19,7 +19,7 @@ public class ChickenHead : TimedAttackHead
 
     [SaveField(1, 100, displayName: "Egg damage", description: "The damage an egg deals.")]
     [SerializeField]
-    private float eggDamage = 1f;
+    private float eggDamage = 20f;
 
     [SaveField(1, 10, displayName: "Knockback", description: "The knockback an egg deals.")]
     [SerializeField]

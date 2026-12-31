@@ -6,10 +6,13 @@
 /// </summary>
 public abstract class EquippableItem : Item
 {
+    /// <summary>
+    /// The time between two uses of an item that has no attack speed, such as
+    /// a tool.
+    /// </summary>
+    private const float DefaultUseInterval = 0.5f;
+
     [Header("Equippable Item Settings")]
-    [SerializeField]
-    [RuntimeEditable(min: 1f, max: 3f, priority: 5, displayName: "Attack speed", description: "The amount of attacks this item can make per second.")]
-    private float attackSpeed = 2f;
 
     [Header("Directional Animations")]
     [SerializeField]
@@ -22,11 +25,6 @@ public abstract class EquippableItem : Item
     private AnimationClip useRight;
 
     private GameObject spawnedInstance;
-
-    /// <summary>
-    /// Gets the amount of attacks this item can make per second.
-    /// </summary>
-    public float AttackSpeed => this.attackSpeed;
 
     /// <summary>
     /// Gets the currently spawned instance of this equippable item.
@@ -137,13 +135,13 @@ public abstract class EquippableItem : Item
 
     /// <summary>
     /// Gets the time between two uses of this item, including the attack speed
-    /// status effects of the player.
+    /// status effects of the player. Items without an attack speed use a fixed
+    /// interval. Weapons override this to use their attack speed.
     /// </summary>
     /// <param name="playerData">The player that uses the item.</param>
     /// <returns>The time between two uses in seconds.</returns>
-    private float GetAttackInterval(CrawlerPlayerData playerData)
+    protected virtual float GetAttackInterval(CrawlerPlayerData playerData)
     {
-        float interval = 1f / Mathf.Max(0.1f, this.attackSpeed);
-        return interval * playerData.StatusEffects.AttackSpeedMultiplier;
+        return DefaultUseInterval * playerData.StatusEffects.AttackSpeedMultiplier;
     }
 }

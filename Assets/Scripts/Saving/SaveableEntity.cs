@@ -82,7 +82,7 @@ public abstract class SaveableEntity : MonoBehaviour
     /// <see cref="PrefabIdentity"/>, the description is edited on the prefab.
     /// </summary>
     /// <returns>The hover info of this entity.</returns>
-    public HoverInfo GetHoverInfo()
+    public virtual HoverInfo GetHoverInfo()
     {
         string name = this.GetPrefabID();
 
