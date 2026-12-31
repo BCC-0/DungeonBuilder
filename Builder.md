@@ -23,6 +23,11 @@ Only one layer is edited at a time. Walls are entities on the Background layer, 
 - Save and load: save a dungeon, load it later and add existing maps.
 - Shortcuts: keys for common actions.
 
+## Grid
+
+- The builder shows a grid over the map cells.
+- The middle lines at x = 0 and y = 0 use a different colour.
+
 ## Property rules
 
 Each placed object has adjustable properties. Properties have a name and a description.
