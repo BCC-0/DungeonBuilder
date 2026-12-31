@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Reflection;
-using System.Text;
 using UnityEngine;
 
 /// <summary>
@@ -124,16 +123,6 @@ public abstract class Item : ScriptableObject
     }
 
     /// <summary>
-    /// Helper method to get display info for UI.
-    /// Also useful for debugging.
-    /// </summary>
-    /// <returns>Returns the item and description.</returns>
-    public virtual string GetDisplayInfo()
-    {
-        return $"{this.itemID}\n{this.description}";
-    }
-
-    /// <summary>
     /// Checks whether a runtime editable field is shown in the builder.
     /// Items can hide a field that changes nothing for them, such as the level
     /// of an effect that has only one level.
@@ -146,21 +135,61 @@ public abstract class Item : ScriptableObject
     }
 
     /// <summary>
-    /// Gets the description for all user-editable fields.
+    /// Gets the shown label and value of each user-editable field that is shown
+    /// for this item, in the same order as the builder shows them.
     /// </summary>
-    /// <returns>A string with the descriptions.</returns>
-    public virtual string GetRuntimeEditableDescription()
+    /// <returns>A list of label and value pairs.</returns>
+    public virtual List<KeyValuePair<string, string>> GetRuntimeEditableValues()
     {
-        StringBuilder sb = new StringBuilder();
-        sb.AppendLine(this.GetDisplayInfo()); // existing name/description
+        FieldInfo[] fields = this.GetRuntimeEditableFields();
+        Array.Sort(fields, (a, b) => GetFieldPriority(b).CompareTo(GetFieldPriority(a)));
 
-        foreach (FieldInfo field in this.GetRuntimeEditableFields())
+        List<KeyValuePair<string, string>> result = new ();
+
+        foreach (FieldInfo field in fields)
         {
-            object value = field.GetValue(this);
-            sb.AppendLine($"{field.Name}: {value}");
+            if (!this.IsRuntimeFieldVisible(field.Name))
+            {
+                continue;
+            }
+
+            RuntimeEditableAttribute attribute =
+                field.GetCustomAttribute<RuntimeEditableAttribute>();
+            string label = attribute != null &&
+                           !string.IsNullOrEmpty(attribute.DisplayName)
+                ? attribute.DisplayName
+                : field.Name;
+
+            result.Add(
+                new KeyValuePair<string, string>(
+                    label,
+                    FormatFieldValue(field.GetValue(this))));
         }
 
-        return sb.ToString();
+        return result;
+    }
+
+    private static int GetFieldPriority(FieldInfo field)
+    {
+        RuntimeEditableAttribute attribute =
+            field.GetCustomAttribute<RuntimeEditableAttribute>();
+
+        return attribute != null ? attribute.Priority : 0;
+    }
+
+    private static string FormatFieldValue(object value)
+    {
+        if (value == null)
+        {
+            return string.Empty;
+        }
+
+        if (value is float number)
+        {
+            return number.ToString("0.##", CultureInfo.InvariantCulture);
+        }
+
+        return Convert.ToString(value, CultureInfo.InvariantCulture);
     }
 
     /// <summary>

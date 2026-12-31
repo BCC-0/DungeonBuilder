@@ -102,20 +102,24 @@ public class GameOver : MonoBehaviour
     }
 
     /// <summary>
-    /// Restarts the crawler, either through the playtest manager
-    /// or by reloading the current scene.
+    /// Restarts the crawler, either through the playtest manager or by reloading
+    /// the current scene and loading the map again.
     /// </summary>
     public void Retry()
     {
         if (this.playtester != null)
         {
             this.playtester.StartCrawler();
+            return;
         }
-        else
-        {
-            // TODO: Find context behaviour to reload map correctly.
-            Debug.Log("RETRY");
-        }
+
+        // The scene does not load the map by itself, so remember to load it
+        // again once the new scene is ready.
+        Time.timeScale = 1f;
+        EntityWorldUI.SetGlobalEnabled(true);
+
+        SceneManager.sceneLoaded += ReloadMap;
+        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 
     /// <summary>
@@ -140,6 +144,17 @@ public class GameOver : MonoBehaviour
             // TODO: Find context behaviour to quit map to last screen.
             Debug.Log("QUIT");
         }
+    }
+
+    /// <summary>
+    /// Loads the current map into the crawler scene that was just reloaded.
+    /// </summary>
+    /// <param name="scene">The scene that was loaded.</param>
+    /// <param name="mode">How the scene was loaded.</param>
+    private static void ReloadMap(Scene scene, LoadSceneMode mode)
+    {
+        SceneManager.sceneLoaded -= ReloadMap;
+        SaveManager.LoadMap(MapSession.Current);
     }
 
     private void Start()

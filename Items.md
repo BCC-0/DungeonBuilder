@@ -27,7 +27,8 @@ A seed is an item that can hold any SaveableEntity. See [Tools.md](Tools.md).
 - Picked-up consumables are used immediately and are not stored in the inventory.
 - A new weapon or tool is equipped automatically when its slot is empty.
 - The player has one weapon slot and one tool slot.
-- The hover info of an item object in the builder uses the description of its item.
+- The hover info of an item object in the builder uses the name and the description of its item. The item ID is the only stored name, and the description field is the only stored description.
+- The crawler inventory shows the name, the description and the builder-editable values of the equipped weapon or tool. Each value uses the same label and the same shown value as the builder.
 - When the player picks up an item, the player plays a pickup animation and holds the item. The item sprite follows the placeholder in the animation. The last frame stays on screen for a set time, and the item sprite is shown during the animation and the hold.
 
 ## Builder-editable item values

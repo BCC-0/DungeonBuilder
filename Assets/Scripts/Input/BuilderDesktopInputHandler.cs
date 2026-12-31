@@ -376,7 +376,7 @@ public class BuilderDesktopInputHandler : MonoBehaviour
     /// <param name="ctx">The input context.</param>
     public void OnSelectSlot(InputAction.CallbackContext ctx)
     {
-        if (this.IsEditingBlocked())
+        if (this.IsTyping())
         {
             return;
         }

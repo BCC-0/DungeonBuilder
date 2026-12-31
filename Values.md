@@ -65,7 +65,7 @@ CowBody, PigBody and DogBody have no fields of their own. They use the EnemyBody
 | Field | Class | Min | Max | Default | Notes |
 | --- | --- | --- | --- | --- | --- |
 | Attack speed | Weapon | 1 | 3 | 2 | Pitchfork asset uses 2. |
-| Damage | Weapon | 1 | 100 | 20 | Pitchfork asset uses 1. |
+| Damage | Weapon | 1 | 100 | 20 | Pitchfork asset uses 20. |
 | Knockback | Weapon | 1 | 10 | 5.5 | Pitchfork asset uses 5.5. |
 | Duration (s) | PotionItem | 0 | 300 | 0 | 0 lasts until removed. All 17 potion assets use 0. |
 | Level | PotionItem | I | V | I | All 17 potion assets use I. |

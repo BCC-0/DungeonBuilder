@@ -10,6 +10,8 @@ using UnityEngine.UI;
 /// </summary>
 public class CrawlerPlayerData : StatusEffectEntity
 {
+    private readonly List<ItemStatRow> statRows = new ();
+
     [Header("Player Attributes")]
     [SerializeField]
     [SaveField(1, 100, displayName: "health", description: "The max amount of health the player can have.")]
@@ -34,7 +36,22 @@ public class CrawlerPlayerData : StatusEffectEntity
     private GameObject inventoryCanvas;
 
     [SerializeField]
+    [Tooltip("The button of the inventory that leaves the crawler for the map list. Hidden during a playtest, where the playtest HUD has its own stop button.")]
+    private GameObject inventoryExitButton;
+
+    [SerializeField]
+    private SpriteFontText inventoryNameText;
+
+    [SerializeField]
     private SpriteFontText inventoryDescriptionText;
+
+    [SerializeField]
+    [Tooltip("The parent of the value rows. Use a vertical layout group so the rows stack.")]
+    private RectTransform inventoryStatsContainer;
+
+    [SerializeField]
+    [Tooltip("The prefab of one value row with the ItemStatRow component on its root.")]
+    private ItemStatRow itemStatRowPrefab;
 
     [SerializeField]
     private InventoryUI inventoryWeaponsUI;
@@ -48,12 +65,9 @@ public class CrawlerPlayerData : StatusEffectEntity
     [SerializeField]
     private Tool equippedTool;
 
-    [Header("Equipment Placeholders")]
+    [Header("Equipment Placeholder")]
     [SerializeField]
     private Transform weaponPlaceholder;
-
-    [SerializeField]
-    private Transform toolPlaceholder;
 
     private float lastUseTime = 0;
 
@@ -205,7 +219,7 @@ public class CrawlerPlayerData : StatusEffectEntity
 
                 this.equippedWeapon = weapon;
                 this.equippedWeapon.Equip(this.weaponPlaceholder);
-                this.inventoryDescriptionText.SetText(weapon.GetRuntimeEditableDescription());
+                this.ShowItemInfo(weapon);
             }
             else if (item is Tool tool)
             {
@@ -215,8 +229,8 @@ public class CrawlerPlayerData : StatusEffectEntity
                 }
 
                 this.equippedTool = tool;
-                this.equippedTool.Equip(this.toolPlaceholder);
-                this.inventoryDescriptionText.SetText(tool.Description);
+                this.equippedTool.Equip(this.weaponPlaceholder);
+                this.ShowItemInfo(tool);
             }
         }
 
@@ -376,6 +390,7 @@ public class CrawlerPlayerData : StatusEffectEntity
     {
         this.inventoryCanvas.SetActive(true);
         this.OnInventoryChange();
+        this.ClearItemInfo();
     }
 
     /// <summary>
@@ -430,6 +445,101 @@ public class CrawlerPlayerData : StatusEffectEntity
 
         this.inventoryWeaponsUI.PopulateInventory(this, weapons.ToArray());
         this.inventoryToolsUI.PopulateInventory(this, tools.ToArray());
+    }
+
+    /// <summary>
+    /// Shows the name, the description and the builder-editable values of an
+    /// item in the inventory panel.
+    /// </summary>
+    /// <param name="item">The item to show.</param>
+    private void ShowItemInfo(Item item)
+    {
+        if (item == null)
+        {
+            return;
+        }
+
+        if (this.inventoryNameText != null)
+        {
+            this.inventoryNameText.SetText(item.ItemID);
+        }
+
+        if (this.inventoryDescriptionText != null)
+        {
+            this.inventoryDescriptionText.SetText(item.Description);
+            this.inventoryDescriptionText.gameObject.SetActive(
+                !string.IsNullOrEmpty(item.Description));
+        }
+
+        this.ClearStatRows();
+
+        if (this.inventoryStatsContainer == null ||
+            this.itemStatRowPrefab == null)
+        {
+            return;
+        }
+
+        foreach (KeyValuePair<string, string> stat in item.GetRuntimeEditableValues())
+        {
+            ItemStatRow row = Instantiate(
+                this.itemStatRowPrefab,
+                this.inventoryStatsContainer);
+            row.Set(stat.Key, stat.Value);
+            this.statRows.Add(row);
+        }
+    }
+
+    /// <summary>
+    /// Removes the value rows of the item that was shown before.
+    /// </summary>
+    private void ClearStatRows()
+    {
+        foreach (ItemStatRow row in this.statRows)
+        {
+            if (row != null)
+            {
+                row.gameObject.SetActive(false);
+                Destroy(row.gameObject);
+            }
+        }
+
+        this.statRows.Clear();
+    }
+
+    /// <summary>
+    /// Empties the name, the description and the value rows of the inventory
+    /// panel, so it shows no item text until the player selects an item.
+    /// </summary>
+    private void ClearItemInfo()
+    {
+        if (this.inventoryNameText != null)
+        {
+            this.inventoryNameText.SetText(string.Empty);
+        }
+
+        if (this.inventoryDescriptionText != null)
+        {
+            this.inventoryDescriptionText.SetText(string.Empty);
+            this.inventoryDescriptionText.gameObject.SetActive(false);
+        }
+
+        this.ClearStatRows();
+    }
+
+    /// <summary>
+    /// Hides the button that leaves the crawler to the map list during a
+    /// playtest. A playtest has no map list to return to, and the playtest HUD
+    /// has its own stop button.
+    /// </summary>
+    private void Start()
+    {
+        if (this.inventoryExitButton == null)
+        {
+            return;
+        }
+
+        this.inventoryExitButton.SetActive(
+            FindAnyObjectByType<PlaytestManager>() == null);
     }
 
     private void OnDisable()
