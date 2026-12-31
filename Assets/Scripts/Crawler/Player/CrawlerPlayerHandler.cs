@@ -11,6 +11,8 @@ using UnityEngine.UI;
 [RequireComponent(typeof(CrawlerPlayerData))]
 public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
 {
+    private const string PickupAnimationState = "Use";
+
     private CrawlerPlayerData playerData;
 
     private Rigidbody2D rigidbody2d;
@@ -116,11 +118,31 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
     [SerializeField]
     private Color interactionHighlightColor = new Color(1f, 0.9f, 0.5f, 1f);
 
+    [Header("Pickup Animation")]
+    [SerializeField]
+    private AnimationClip pickupAnimation;
+
+    [SerializeField]
+    [Range(0f, 300f)]
+    [Tooltip("How long the last frame of the pickup animation stays on screen, in seconds.")]
+    private float pickupHoldDuration = 5f;
+
+    [SerializeField]
+    private SpriteRenderer pickedItemRenderer;
+
+    [SerializeField]
+    [Tooltip("The object in the pickup animation whose position marks the bottom of the item.")]
+    private Transform pickupPlaceholder;
+
     private bool isDead;
 
     private bool isWon;
 
+    private bool isPickedItemShown;
+
     private Coroutine useAnimationRestore;
+
+    private Coroutine pickupRoutine;
 
     private EntityWorldUI statusWorldUI;
 
@@ -922,6 +944,142 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
         this.useAnimationRestore = null;
     }
 
+    /// <summary>
+    /// Plays the pickup animation when a pickup animation clip is assigned,
+    /// shows the picked-up item sprite and holds the last frame of the
+    /// animation for the configured time.
+    /// </summary>
+    /// <param name="icon">The sprite of the item that was picked up.</param>
+    private void PlayPickupSequence(Sprite icon)
+    {
+        if (this.pickupAnimation == null)
+        {
+            return;
+        }
+
+        if (this.pickupRoutine != null)
+        {
+            this.StopCoroutine(this.pickupRoutine);
+            this.animator.enabled = true;
+            this.HidePickedItem();
+        }
+
+        this.PausePlayerMovement(this.pickupAnimation.length + this.pickupHoldDuration);
+        this.pickupRoutine = this.StartCoroutine(this.PickupSequence(icon));
+    }
+
+    /// <summary>
+    /// Plays the pickup animation in the Use state, holds its last frame and
+    /// shows the picked-up item sprite while the last frame stays on screen.
+    /// </summary>
+    /// <param name="icon">The sprite of the item that was picked up.</param>
+    /// <returns>The coroutine enumerator.</returns>
+    private IEnumerator PickupSequence(Sprite icon)
+    {
+        this.animator.speed = 1f;
+        this.overrideController[PickupAnimationState] = this.pickupAnimation;
+        this.animator.SetTrigger(PickupAnimationState);
+
+        int useStateHash = Animator.StringToHash(PickupAnimationState);
+        float clipLength = Mathf.Max(0.01f, this.pickupAnimation.length);
+
+        // Wait until the animator has entered the pickup animation state.
+        float elapsed = 0f;
+
+        while (elapsed < 1f &&
+               this.animator.GetCurrentAnimatorStateInfo(0).shortNameHash != useStateHash)
+        {
+            elapsed += Time.deltaTime;
+            yield return null;
+        }
+
+        if (elapsed >= 1f)
+        {
+            Debug.LogWarning("Pickup animation state 'Use' was not entered.", this);
+        }
+        else
+        {
+            this.ShowPickedItem(icon);
+
+            // Wait until the last frame of the animation.
+            elapsed = 0f;
+
+            while (elapsed < clipLength &&
+                   this.animator.GetCurrentAnimatorStateInfo(0).shortNameHash == useStateHash)
+            {
+                elapsed += Time.deltaTime;
+                yield return null;
+            }
+        }
+
+        // The animator is stopped, so the last frame is sampled from the clip
+        // and stays on screen while the item is shown.
+        this.animator.enabled = false;
+        this.pickupAnimation.SampleAnimation(this.gameObject, clipLength);
+        this.ShowPickedItem(icon);
+
+        yield return new WaitForSeconds(this.pickupHoldDuration);
+
+        this.HidePickedItem();
+        this.animator.enabled = true;
+        this.pickupRoutine = null;
+    }
+
+    /// <summary>
+    /// Shows the sprite of the picked-up item in the item display renderer.
+    /// </summary>
+    /// <param name="icon">The sprite of the picked-up item.</param>
+    private void ShowPickedItem(Sprite icon)
+    {
+        if (this.pickedItemRenderer == null || icon == null)
+        {
+            return;
+        }
+
+        this.pickedItemRenderer.sprite = icon;
+        this.pickedItemRenderer.enabled = true;
+        this.isPickedItemShown = true;
+        this.UpdatePickedItemPosition();
+    }
+
+    /// <summary>
+    /// Hides the item display renderer.
+    /// </summary>
+    private void HidePickedItem()
+    {
+        this.isPickedItemShown = false;
+
+        if (this.pickedItemRenderer == null)
+        {
+            return;
+        }
+
+        this.pickedItemRenderer.enabled = false;
+    }
+
+    /// <summary>
+    /// Puts the bottom center of the picked-up item sprite on the pickup
+    /// placeholder, so the item follows the placeholder during the animation.
+    /// </summary>
+    private void UpdatePickedItemPosition()
+    {
+        if (!this.isPickedItemShown ||
+            this.pickedItemRenderer == null ||
+            this.pickupPlaceholder == null ||
+            this.pickedItemRenderer.sprite == null)
+        {
+            return;
+        }
+
+        // Put the bottom center of the sprite on the placeholder.
+        Transform itemTransform = this.pickedItemRenderer.transform;
+        Sprite icon = this.pickedItemRenderer.sprite;
+        float bottomOffset = icon.bounds.min.y * Mathf.Abs(itemTransform.lossyScale.y);
+        Vector3 position = this.pickupPlaceholder.position;
+        position.y -= bottomOffset;
+        itemTransform.position = position;
+    }
+
     private IEnumerator PlayerPauser(float time)
     {
         this.SetCanMove(false);
@@ -998,6 +1156,8 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
         this.overrideController = new AnimatorOverrideController(this.animator.runtimeAnimatorController);
         this.animator.runtimeAnimatorController = this.overrideController;
 
+        this.HidePickedItem();
+
         this.originalCameraLocalPosition = this.playerCamera.transform.localPosition;
         this.originalCameraSize = this.playerCamera.orthographicSize;
 
@@ -1029,6 +1189,7 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
     private void LateUpdate()
     {
         this.statusWorldUI?.UpdateUIPosition(this.transform.position);
+        this.UpdatePickedItemPosition();
     }
 
     private void OnDestroy()
@@ -1071,8 +1232,8 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
                 return;
             }
 
-            // TODO: Add get item animation!
             Item item = itemObject.TakeItem();
+            Sprite itemIcon = item.Icon;
 
             if (item is ConsumableItem consumable)
             {
@@ -1094,6 +1255,8 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
             {
                 this.playerData.AddToInventory(item);
             }
+
+            this.PlayPickupSequence(itemIcon);
 
             Destroy(gameObject);
         }

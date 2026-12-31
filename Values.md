@@ -12,7 +12,7 @@ This file is a check table for the values in the game. The default values are th
 | range, distance, eyesight | 1 | 15 | 8 (ChickenBody distance: 3) | EnemyBody range, RamHead eyesight length, ChickenBody distance |
 | damage | 1 | 100 | 20 | RamHead, ChickenHead egg damage, Weapon |
 | knockback | 1 | 10 | 5.5 | RamHead, ChickenHead egg knockback, Weapon |
-| duration, time (seconds) | 0 | 300 | 5 (PotionItem duration: 0) | RamBody, PigHead, CowHead, DogHead, PotionItem |
+| duration, time (seconds) | 0 | 300 | 5 (PotionItem duration: 0) | RamBody, PigHead, CowHead, DogHead, PotionItem, CrawlerPlayerHandler pickup hold |
 
 Deviations from the shared rules:
 - DogHead buff reach uses 1 to 5, default 3. It is not the shared range of 1 to 15.
@@ -138,3 +138,4 @@ These values are fixed in the code or the prefabs. The builder cannot change the
 | Wall cell size | 1 | Wall prefabs |
 | Builder grid pixels per cell | 16 (line width 1 pixel) | BuilderGridOverlay |
 | Tool use interval | 0.5 s (then multiplied by the attack speed status effects) | EquippableItem (tools) |
+| Pickup hold duration | 5 s default, 0 to 300 s in the Inspector | CrawlerPlayerHandler |
