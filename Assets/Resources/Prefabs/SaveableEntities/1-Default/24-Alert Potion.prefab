@@ -191,7 +191,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   uniqueID: 
   spriteRenderer: {fileID: 4911899575539996239}
-  hoverDescription: Applies the alert status effect.
+  hoverDescription: 
   originalItem: {fileID: 11400000, guid: 1201b6166e426734eb71db7159fe7072, type: 2}
   runtimeItem: {fileID: 0}
 --- !u!212 &4911899575539996239

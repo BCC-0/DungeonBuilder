@@ -58,15 +58,12 @@ public class ItemObject : SaveableEntity
             ? this.originalItem
             : this.runtimeItem;
 
-        if (item == null ||
-            string.IsNullOrEmpty(item.Description))
+        if (item == null)
         {
             return base.GetHoverInfo();
         }
 
-        HoverInfo baseInfo = base.GetHoverInfo();
-
-        return new HoverInfo(baseInfo.Name, item.Description);
+        return new HoverInfo(item.ItemID, item.Description);
     }
 
 #if UNITY_EDITOR

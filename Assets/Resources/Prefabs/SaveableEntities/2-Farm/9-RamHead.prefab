@@ -68,7 +68,7 @@ MonoBehaviour:
   attackingSpeed: 7
   attackCooldown: 5
   knockbackForce: 5.5
-  contactDamage: 1
+  contactDamage: 20
   playerKnockback: 5.5
   animator: {fileID: 4110574955272484897}
 --- !u!212 &8832082082192167856
