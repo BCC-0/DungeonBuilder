@@ -285,6 +285,19 @@ public class RuntimePropertyEditor : MonoBehaviour
             return;
         }
 
+        if (MapEditorManager.Instance != null)
+        {
+            if (MapEditorManager.Instance.CurrentLayer != EditLayer.Foreground)
+            {
+                MapEditorManager.Instance.SetLayer(EditLayer.Foreground);
+            }
+
+            if (MapEditorManager.Instance.CurrentTool != EditorTool.Selection)
+            {
+                MapEditorManager.Instance.SelectSelectionForReference();
+            }
+        }
+
         this.referenceField = propertyField;
         this.referenceIndex = index;
 

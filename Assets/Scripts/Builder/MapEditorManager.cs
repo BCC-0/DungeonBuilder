@@ -446,6 +446,13 @@ public class MapEditorManager : MonoBehaviour
     public void SelectSelection() => this.SelectTool(EditorTool.Selection, 3);
 
     /// <summary>
+    /// Selects the selection tool without clearing the current selection.
+    /// Used when reference selection starts while another tool is active.
+    /// </summary>
+    public void SelectSelectionForReference() =>
+        this.SelectTool(EditorTool.Selection, 3, false);
+
+    /// <summary>
     /// Selects the pick tool.
     /// </summary>
     public void SelectPick() => this.SelectTool(EditorTool.Pick, 4);
@@ -733,7 +740,10 @@ public class MapEditorManager : MonoBehaviour
         overlay.Initialize(cam, this.gridColor, this.axisColor);
     }
 
-    private void SelectTool(EditorTool selectedTool, int selectedIndex)
+    private void SelectTool(
+        EditorTool selectedTool,
+        int selectedIndex,
+        bool resetSelection = true)
     {
         this.CurrentTool = selectedTool;
 
@@ -745,7 +755,8 @@ public class MapEditorManager : MonoBehaviour
             this.toolOutline[i].SetActive(i == selectedIndex);
         }
 
-        if (this.activeController != null)
+        if (resetSelection &&
+            this.activeController != null)
         {
             this.activeController.ResetSelectionTool();
         }

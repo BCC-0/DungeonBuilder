@@ -31,6 +31,11 @@ A seed is an item that can hold any SaveableEntity. See [Tools.md](Tools.md).
 - The crawler inventory shows the name, the description and the builder-editable values of the equipped weapon or tool. Each value uses the same label and the same shown value as the builder.
 - When the player picks up an item, the player plays a pickup animation and holds the item. The item sprite follows the placeholder in the animation. The last frame stays on screen for a set time, and the item sprite is shown during the animation and the hold.
 
+## Enemy drops
+
+- Enemies can drop items when they die. See [Enemies.md](Enemies.md).
+- A dropped item is an item object with its own item and runtime-editable values.
+
 ## Builder-editable item values
 
 - Weapons have an attack speed, damage and knockback.
