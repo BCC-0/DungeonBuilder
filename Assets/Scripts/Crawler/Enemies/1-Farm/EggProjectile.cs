@@ -7,6 +7,11 @@ using UnityEngine;
 /// </summary>
 public class EggProjectile : MonoBehaviour
 {
+    /// <summary>
+    /// How long a new egg ignores a wall it moves away from, in seconds.
+    /// </summary>
+    private const float WallIgnoreDuration = 0.1f;
+
     [SerializeField]
     private Rigidbody2D rb;
 
@@ -27,6 +32,7 @@ public class EggProjectile : MonoBehaviour
 
     private EnemyBody owner;
     private bool destroying;
+    private float wallIgnoreEndTime;
 
     /// <summary>
     /// Launches the egg.
@@ -39,6 +45,7 @@ public class EggProjectile : MonoBehaviour
     public void Initialize(EnemyBody shooter, Vector2 direction, float speed, float damageAmount, float knockback)
     {
         this.owner = shooter;
+        this.wallIgnoreEndTime = Time.time + WallIgnoreDuration;
         this.rb.linearVelocity = direction * speed;
         DamageSource damage = this.GetComponent<DamageSource>();
         damage.Amount = damageAmount * shooter.DamageMultiplier;
@@ -74,11 +81,48 @@ public class EggProjectile : MonoBehaviour
     /// <param name="collision">The collision involving the egg.</param>
     private void OnTriggerEnter2D(Collider2D collision)
     {
-        if (collision.gameObject.layer == LayerMask.NameToLayer("Player") ||
-            collision.gameObject.layer == LayerMask.NameToLayer("Wall"))
+        int layer = collision.gameObject.layer;
+
+        if (layer == LayerMask.NameToLayer("Player"))
         {
             this.DestroyEgg();
+            return;
         }
+
+        if (layer != LayerMask.NameToLayer("Wall"))
+        {
+            return;
+        }
+
+        if (Time.time < this.wallIgnoreEndTime &&
+            !this.IsMovingIntoWall(collision))
+        {
+            return;
+        }
+
+        this.DestroyEgg();
+    }
+
+    private void OnTriggerStay2D(Collider2D collision)
+    {
+        if (collision.gameObject.layer != LayerMask.NameToLayer("Wall") ||
+            Time.time < this.wallIgnoreEndTime)
+        {
+            return;
+        }
+
+        this.DestroyEgg();
+    }
+
+    private bool IsMovingIntoWall(Collider2D wall)
+    {
+        if (this.rb == null)
+        {
+            return true;
+        }
+
+        Vector2 toWall = (Vector2)wall.bounds.center - this.rb.position;
+        return Vector2.Dot(this.rb.linearVelocity, toWall) > 0f;
     }
 
     /// <summary>

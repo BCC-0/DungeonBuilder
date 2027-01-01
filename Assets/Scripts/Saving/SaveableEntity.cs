@@ -350,6 +350,17 @@ public abstract class SaveableEntity : MonoBehaviour
     }
 
     /// <summary>
+    /// Gets a value indicating whether the given save field is shown in the
+    /// builder. Hidden fields are still saved and loaded.
+    /// </summary>
+    /// <param name="field">The field to check.</param>
+    /// <returns>True when the field should be shown.</returns>
+    public virtual bool IsSaveFieldVisible(FieldInfo field)
+    {
+        return true;
+    }
+
+    /// <summary>
     /// Gets all fields that should be saved on this entity.
     /// </summary>
     /// <returns>The save fields.</returns>

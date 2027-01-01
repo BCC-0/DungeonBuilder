@@ -23,7 +23,8 @@ public class EntitySelectionVisualizer : MonoBehaviour
 
         foreach (SaveableEntity entity in MapEditorManager.Instance.SelectedEntities)
         {
-            if (entity == null)
+            if (entity == null ||
+                !entity.gameObject.activeInHierarchy)
             {
                 continue;
             }
@@ -123,8 +124,9 @@ public class EntitySelectionVisualizer : MonoBehaviour
     }
 
     /// <summary>
-    /// Enables or disables the selection outline on a consumed head.
-    /// The outline is parented to the body's HeadRenderer and follows its transform.
+    /// Enables or disables the selection outline on a consumed head. A copy of
+    /// the current head's outline is parented to the body's HeadRenderer, so it
+    /// follows the head and always shows the silhouette of the current head.
     /// </summary>
     /// <param name="body">The enemy body displaying the head.</param>
     /// <param name="head">The consumed head.</param>
@@ -138,31 +140,35 @@ public class EntitySelectionVisualizer : MonoBehaviour
             return;
         }
 
-        // The outline is moved under the HeadRenderer on first use, so look
-        // there first and fall back to the head itself.
-        EntitySelectionOutline outline =
-            headRenderer.GetComponentInChildren<EntitySelectionOutline>(true);
-
-        if (outline == null)
+        foreach (EntitySelectionOutline old in
+                 headRenderer.GetComponentsInChildren<EntitySelectionOutline>(true))
         {
-            outline = head.GetComponentInChildren<EntitySelectionOutline>(true);
+            old.HideSelection();
+            Destroy(old.gameObject);
         }
 
-        if (outline == null)
+        if (!enabled)
         {
             return;
         }
 
-        outline.transform.SetParent(headRenderer, false);
-        outline.transform.localPosition = Vector3.zero;
+        EntitySelectionOutline source =
+            head.GetComponentInChildren<EntitySelectionOutline>(true);
 
-        if (enabled)
+        if (source == null)
+        {
+            return;
+        }
+
+        GameObject copy = Instantiate(source.gameObject, headRenderer, false);
+        copy.transform.localPosition = Vector3.zero;
+        copy.SetActive(true);
+
+        EntitySelectionOutline outline = copy.GetComponent<EntitySelectionOutline>();
+
+        if (outline != null)
         {
             outline.ShowSelection();
-        }
-        else
-        {
-            outline.HideSelection();
         }
     }
 

@@ -296,10 +296,13 @@ public class BuilderEntity : SaveableEntity
                         field,
                         fieldName);
 
-                this.runtimeEditableFields[fieldName] =
-                    new RuntimeEditableValue(
-                        field,
-                        value);
+                if (this.IsSourceSaveFieldVisible(field))
+                {
+                    this.runtimeEditableFields[fieldName] =
+                        new RuntimeEditableValue(
+                            field,
+                            value);
+                }
             }
             else
             {
@@ -734,6 +737,11 @@ public class BuilderEntity : SaveableEntity
                 continue;
             }
 
+            if (!source.IsSaveFieldVisible(field))
+            {
+                continue;
+            }
+
             object value =
                 this.CopyIfEntityList(
                     field,
@@ -783,6 +791,21 @@ public class BuilderEntity : SaveableEntity
         }
 
         return fields;
+    }
+
+    private bool IsSourceSaveFieldVisible(FieldInfo field)
+    {
+        if (string.IsNullOrEmpty(this.PrefabID))
+        {
+            return true;
+        }
+
+        GameObject prefab = SaveRegistry.GetPrefab(this.PrefabID);
+        SaveableEntity source = prefab != null
+            ? prefab.GetComponent<SaveableEntity>()
+            : null;
+
+        return source == null || source.IsSaveFieldVisible(field);
     }
 
     private FieldInfo FindSourceField(string fieldName)

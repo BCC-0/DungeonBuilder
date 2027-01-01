@@ -7,7 +7,8 @@ using UnityEngine.Serialization;
 /// without a wall in between. The body holds still for the attack start
 /// animation, then charges at the charge speed to the spot the target stood on
 /// when the attack started, while the attack animation plays. The charge ends
-/// when the ram reaches that spot or hits something. When the target left the
+/// when the ram reaches that spot or hits something in front of it. Touching a
+/// wall on the side does not end the charge. When the target left the
 /// spot, the ram charges twice that distance instead. Every hit pushes the ram
 /// back before it may attack again.
 /// </summary>
@@ -258,14 +259,37 @@ public class RamHead : EnemyHead
     }
 
     /// <summary>
-    /// Ends the charge on anything else, such as a wall, without dealing damage.
-    /// Only a charge that runs into a wall pushes the ram back; a wall that stops
-    /// the ram while it wanders does nothing.
+    /// Ends the charge when the ram runs front-first into an obstacle, without
+    /// dealing damage. Side contact and contact during the start animation are
+    /// ignored, so grazing a wall does not stop the charge.
     /// </summary>
-    /// <param name="other">The collider the body ran into.</param>
-    public override void OnContactObstacle(Collider2D other)
+    /// <param name="collision">The collision with the obstacle.</param>
+    public override void OnContactObstacle(Collision2D collision)
     {
-        if (this.isAttacking)
+        if (!this.isCharging || collision.contactCount == 0)
+        {
+            return;
+        }
+
+        ContactPoint2D contact = collision.GetContact(0);
+
+        // The normal points out of the obstacle. A wall in front of the charge
+        // therefore points against the charge direction.
+        if (Vector2.Dot(contact.normal, this.chargeDirection) > -0.5f)
+        {
+            return;
+        }
+
+        this.OnAttackHit(null);
+    }
+
+    /// <summary>
+    /// Ends the charge and bounces the ram back when it is hit during the charge.
+    /// </summary>
+    /// <param name="damage">The damage the body is about to receive.</param>
+    public override void OnDamageReceived(ref DamageInfo damage)
+    {
+        if (this.isCharging)
         {
             this.OnAttackHit(null);
         }

@@ -5,7 +5,7 @@
 /// registers in the wall grid and keeps the orientation chosen in the builder.
 /// A door that needs a key opens when a key is used on it and the key is
 /// consumed. A door that does not need a key is opened by puzzle elements.
-/// Enemies and items can never pass through it.
+/// Items can never pass through it. An open door lets the player and enemies pass.
 /// </summary>
 public class Door : UnlockableEntity
 {
@@ -98,7 +98,7 @@ public class Door : UnlockableEntity
     protected override void ApplyState()
     {
         base.ApplyState();
-        this.UpdatePlayerCollision();
+        this.UpdatePassableCollision();
     }
 
     /// <inheritdoc/>
@@ -114,11 +114,11 @@ public class Door : UnlockableEntity
     }
 
     /// <summary>
-    /// Ignores or restores the collision with the player for the current open
-    /// state. The collider stays enabled, so enemies and items are always
+    /// Ignores or restores the collision with the player and enemies for the
+    /// current open state. The collider stays enabled, so items are always
     /// blocked.
     /// </summary>
-    private void UpdatePlayerCollision()
+    private void UpdatePassableCollision()
     {
         if (this.blockingCollider == null)
         {
@@ -127,18 +127,33 @@ public class Door : UnlockableEntity
 
         CrawlerPlayerHandler player = FindAnyObjectByType<CrawlerPlayerHandler>();
 
-        if (player == null)
+        if (player != null)
         {
-            return;
+            foreach (Collider2D playerCollider in
+                     player.GetComponentsInChildren<Collider2D>(true))
+            {
+                Physics2D.IgnoreCollision(
+                    playerCollider,
+                    this.blockingCollider,
+                    this.IsOpen);
+            }
         }
 
-        foreach (Collider2D playerCollider in
-                 player.GetComponentsInChildren<Collider2D>(true))
+        foreach (EnemyBody enemy in EnemyBody.ActiveEnemies)
         {
-            Physics2D.IgnoreCollision(
-                playerCollider,
-                this.blockingCollider,
-                this.IsOpen);
+            if (enemy == null)
+            {
+                continue;
+            }
+
+            foreach (Collider2D enemyCollider in
+                     enemy.GetComponentsInChildren<Collider2D>(true))
+            {
+                Physics2D.IgnoreCollision(
+                    enemyCollider,
+                    this.blockingCollider,
+                    this.IsOpen);
+            }
         }
     }
 }

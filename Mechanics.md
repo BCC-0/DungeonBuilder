@@ -38,10 +38,10 @@ Connections link an input to another object.
 - A door is an entity placed like a wall prefab. It does not connect to walls and never changes its orientation on its own.
 - Every door has an Orientation property: Up, Right, Down or Left. See [Values.md](Values.md) for the default.
 - Every door has 4 closed orientation sprites, 4 locked orientation sprites and 4 optional open orientation sprites. When the open sprites are empty, an open door keeps its closed sprite for that orientation.
-- Every door blocks movement and sight.
+- A closed door blocks movement and sight.
 - A key is a tool. Using a key while facing an unlockable that needs a key unlocks the object. Any simple key unlocks any unlockable that needs a key. The key is consumed when it unlocks an object.
 - An unlockable that does not need a key ignores the key. Puzzle elements choose unlockables as their triggered objects and unlock them. Puzzle elements hold the references, so one unlockable can be triggered by several puzzle elements.
-- A door opened with a key lets the player pass and stays open. A door opened by a puzzle element closes again when its trigger ends. Enemies and items can never pass through a door, also when it is open.
+- A door opened with a key lets the player and enemies pass and stays open. A door opened by a puzzle element closes again when its trigger ends. An open door does not block enemy sight. Items can never pass through a door, also when it is open.
 
 ## Traps
 
@@ -55,10 +55,19 @@ Connections link an input to another object.
 - Enemy spawner: the enemy comes back when the player enters the room again.
 - Timed enemy spawner: the enemy spawns again after a set number of seconds.
 
+## Combat
+
+- An enemy that takes damage from the player detects the player for 5 seconds and turns to face the player. Each hit restarts the time.
+- A chicken egg ignores a wall for its first 0.1 seconds when it moves away from it. An egg that moves into a wall, or is still in it after 0.1 seconds, breaks.
+- A ram that is charging ends its charge and bounces back when it hits something or takes damage.
+
 ## Win condition
 
 - The player wins a dungeon by reaching the WinBook.
 - If the player has no health left, the dungeon ends.
+- If the player is stuck inside a collision, they suffocate and lose 10% of their max health immediately and then every second.
+- If the player is not standing on a tile, they fall to their death.
+- Enemies also suffocate when stuck inside a collision and fall when they no longer touch a tile. A fallen enemy stops moving and shrinks until it disappears.
 
 ## Logic and properties
 

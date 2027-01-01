@@ -140,6 +140,14 @@ These values are fixed in the code or the prefabs. The builder cannot change the
 | Builder grid pixels per cell | 16 (line width 1 pixel) | BuilderGridOverlay |
 | Tool use interval | 0.5 s (then multiplied by the attack speed status effects) | EquippableItem (tools) |
 | Pickup hold duration | 5 s default, 0 to 300 s in the Inspector | CrawlerPlayerHandler |
+| Suffocation damage | 10% of max health immediately, then every 1 s | CrawlerPlayerHandler, EnemyBody |
+| Suffocation interval | 1 s | CrawlerPlayerHandler, EnemyBody |
+| Stuck collision depth | More than 0.05 units of overlap | CrawlerPlayerHandler, EnemyBody |
+| Stuck grace time | 0.2 s | CrawlerPlayerHandler, EnemyBody |
+| Damage alert duration | 5 s | EnemyBody |
+| Egg wall ignore time | 0.1 s | EggProjectile |
+| Enemy fall shrink duration | 0.5 s | EnemyBody |
+| Fall animation timeout | 5 s default, in the Inspector | CrawlerPlayerHandler |
 | Death drop gravity | 12 | ItemDropMotion |
 | Death drop horizontal drift factor | 0.35 | ItemDropMotion |
 | Death drop bounce force | 3 to 5 default, 0 or more in the Inspector | DropSourceEntity prefabs |

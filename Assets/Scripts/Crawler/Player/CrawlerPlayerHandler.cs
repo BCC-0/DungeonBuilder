@@ -15,6 +15,14 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
 
     private const string BaseAnimationState = "Base";
 
+    private const float SuffocationDamageFraction = 0.1f;
+
+    private const float SuffocationInterval = 1f;
+
+    private const float StuckPenetrationDepth = 0.05f;
+
+    private const float StuckGraceDuration = 0.2f;
+
     private CrawlerPlayerData playerData;
 
     private Rigidbody2D rigidbody2d;
@@ -73,19 +81,32 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
     private float breathingFrameDuration = 0.15f;
 
     private Coroutine inventoryBreathingCoroutine;
+    private float suffocationTimer;
+    private float stuckTimer;
+    private bool isSuffocating;
+    private Collider2D playerCollider;
+    private int stuckLayerMask;
+
+    [Header("World")]
+    [SerializeField]
+    private SaveableTilemap tilemap;
 
     [Header("Death Animation")]
     [SerializeField]
     private SpriteRenderer playerSpriteRenderer;
 
     [SerializeField]
-    private string deathAnimationTrigger = "Die";
-
-    [SerializeField]
-    private string deathAnimationState = "Death";
+    private AnimationClip deathAnimation;
 
     [SerializeField]
     private float deathAnimationTimeout = 5f;
+
+    [SerializeField]
+    [Tooltip("The animation clip played when the player falls to their death.")]
+    private AnimationClip fallAnimation;
+
+    [SerializeField]
+    private float fallAnimationTimeout = 5f;
 
     [Header("Death UI")]
     [SerializeField]
@@ -475,6 +496,31 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
             return;
         }
 
+        this.BeginDeath();
+
+        this.StartCoroutine(this.DeathSequence());
+    }
+
+    /// <summary>
+    /// Starts the fall-to-death sequence when the player is not standing on a tile.
+    /// </summary>
+    private void FallToDeath()
+    {
+        if (this.isDead || this.isWon)
+        {
+            return;
+        }
+
+        this.BeginDeath();
+
+        this.StartCoroutine(this.FallDeathSequence());
+    }
+
+    /// <summary>
+    /// Sets the shared death state and stops player control and effects.
+    /// </summary>
+    private void BeginDeath()
+    {
         this.isDead = true;
 
         this.playerData.StatusEffects?.ClearAll();
@@ -510,8 +556,6 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
 
         this.inventoryCanvasGroup.interactable = false;
         this.inventoryCanvasGroup.blocksRaycasts = false;
-
-        this.StartCoroutine(this.DeathSequence());
     }
 
     /// <summary>
@@ -609,135 +653,77 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
         this.endScreen?.ShowGameOver();
 
         yield return this.PlayEndSequence(
-            this.deathAnimationTrigger,
-            this.deathAnimationState,
+            this.deathAnimation,
             this.deathAnimationTimeout,
             "Game Over",
             this.deathCanvasGroup,
             this.deathFadeDuration,
+            true,
             this.deathSpriteFadeDuration);
     }
 
     /// <summary>
-    /// Plays an end-of-level animation, fades out the player,
+    /// Plays the fall death animation, hides the player,
+    /// and fades in the game over screen.
+    /// </summary>
+    /// <returns>The coroutine enumerator.</returns>
+    private IEnumerator FallDeathSequence()
+    {
+        this.endScreen?.ShowGameOver();
+
+        yield return this.PlayEndSequence(
+            this.fallAnimation,
+            this.fallAnimationTimeout,
+            "Game Over",
+            this.deathCanvasGroup,
+            this.deathFadeDuration,
+            false,
+            this.deathSpriteFadeDuration);
+    }
+
+    /// <summary>
+    /// Plays an end animation directly on the player, fades out the player,
     /// and fades in the screen that ends the level.
     /// </summary>
-    /// <param name="animationTrigger">The animator trigger that starts the animation.</param>
-    /// <param name="animationState">The animator state that is waited for.</param>
+    /// <param name="animationClip">The animation clip to play.</param>
     /// <param name="animationTimeout">How long to wait for the animation, in seconds.</param>
     /// <param name="screenName">The name of the screen, used in log messages.</param>
     /// <param name="screenCanvasGroup">The canvas group of the screen to fade in.</param>
     /// <param name="fadeDuration">How long the screen fades in, in seconds.</param>
+    /// <param name="fadeSprite">Whether the player sprite fades out.</param>
     /// <param name="spriteFadeDuration">How long the player sprite fades out, in seconds.</param>
     /// <returns>The coroutine enumerator.</returns>
     private IEnumerator PlayEndSequence(
-        string animationTrigger,
-        string animationState,
+        AnimationClip animationClip,
         float animationTimeout,
         string screenName,
         CanvasGroup screenCanvasGroup,
         float fadeDuration,
+        bool fadeSprite,
         float spriteFadeDuration)
     {
-        this.animator.updateMode = AnimatorUpdateMode.UnscaledTime;
+        this.animator.enabled = false;
 
-        bool canPlayAnimation = true;
-
-        // Check that the animation state exists.
-        string fullStatePath = "Base Layer." + animationState;
-        int fullStateHash = Animator.StringToHash(fullStatePath);
-
-        if (!this.animator.HasState(0, fullStateHash))
+        if (animationClip == null)
         {
             Debug.LogError(
-                $"{screenName} animation state '{fullStatePath}' does not exist. " +
+                $"{screenName} animation clip is not assigned. " +
                 $"Skipping the animation and continuing to {screenName}."
             );
-
-            canPlayAnimation = false;
         }
-
-        // Check that the trigger exists.
-        bool hasTrigger = false;
-
-        foreach (AnimatorControllerParameter parameter in this.animator.parameters)
+        else
         {
-            if (parameter.name == animationTrigger &&
-                parameter.type == AnimatorControllerParameterType.Trigger)
-            {
-                hasTrigger = true;
-                break;
-            }
-        }
-
-        if (!hasTrigger)
-        {
-            Debug.LogError(
-                $"{screenName} animation trigger '{animationTrigger}' " +
-                $"does not exist. Skipping the animation and continuing to {screenName}."
-            );
-
-            canPlayAnimation = false;
-        }
-
-        // Play and wait for the animation if configured correctly.
-        if (canPlayAnimation)
-        {
-            this.animator.SetTrigger(animationTrigger);
-
-            int stateHash = Animator.StringToHash(animationState);
             float elapsed = 0f;
-            bool animationStarted = false;
+            float duration = Mathf.Min(animationClip.length, animationTimeout);
 
-            while (elapsed < 1f)
+            while (elapsed < duration)
             {
-                if (this.animator.GetCurrentAnimatorStateInfo(0).shortNameHash
-                    == stateHash)
-                {
-                    animationStarted = true;
-                    break;
-                }
-
+                animationClip.SampleAnimation(this.gameObject, elapsed);
                 elapsed += Time.unscaledDeltaTime;
                 yield return null;
             }
 
-            if (!animationStarted)
-            {
-                Debug.LogWarning(
-                    $"{screenName} animation '{animationState}' was not entered. " +
-                    $"Continuing to {screenName}."
-                );
-            }
-            else
-            {
-                elapsed = 0f;
-                bool animationFinished = false;
-
-                while (elapsed < animationTimeout)
-                {
-                    AnimatorStateInfo state =
-                        this.animator.GetCurrentAnimatorStateInfo(0);
-
-                    if (state.shortNameHash == stateHash &&
-                        state.normalizedTime >= 1f)
-                    {
-                        animationFinished = true;
-                        break;
-                    }
-
-                    elapsed += Time.unscaledDeltaTime;
-                    yield return null;
-                }
-
-                if (!animationFinished)
-                {
-                    Debug.LogWarning(
-                        $"{screenName} animation '{animationState}' timed out. " +
-                        $"Continuing to {screenName}."
-                    );
-                }
-            }
+            animationClip.SampleAnimation(this.gameObject, duration);
         }
 
         // Pause gameplay before fading out the player.
@@ -746,16 +732,17 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
         // Fade out the player using unscaled time.
         if (this.playerSpriteRenderer != null)
         {
-            yield return this.playerSpriteRenderer
-                .DOFade(0f, spriteFadeDuration)
-                .SetEase(Ease.OutSine)
-                .SetUpdate(true)
-                .WaitForCompletion();
+            if (fadeSprite)
+            {
+                yield return this.playerSpriteRenderer
+                    .DOFade(0f, spriteFadeDuration)
+                    .SetEase(Ease.OutSine)
+                    .SetUpdate(true)
+                    .WaitForCompletion();
+            }
 
             this.playerSpriteRenderer.enabled = false;
         }
-
-        this.animator.enabled = false;
 
         this.ShowEndScreen(screenCanvasGroup, fadeDuration);
     }
@@ -1192,6 +1179,13 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
         this.playerData = this.GetComponent<CrawlerPlayerData>();
         this.animator = this.GetComponent<Animator>();
         this.inputHandler = this.GetComponent<CrawlerInputHandler>();
+        this.playerCollider = this.GetComponent<Collider2D>();
+        this.stuckLayerMask = LayerMask.GetMask("Wall", "Default");
+
+        if (this.tilemap == null)
+        {
+            this.tilemap = FindAnyObjectByType<SaveableTilemap>();
+        }
 
         this.overrideController = new AnimatorOverrideController(this.animator.runtimeAnimatorController);
         this.animator.runtimeAnimatorController = this.overrideController;
@@ -1235,6 +1229,116 @@ public class CrawlerPlayerHandler : MonoBehaviour, IDamageable, IKnockbackable
     {
         this.UpdateAnimator();
         this.UpdateInteractionHighlight();
+        this.UpdateStuckSuffocation();
+        this.UpdateFalling();
+    }
+
+    private void UpdateStuckSuffocation()
+    {
+        if (this.isDead || this.isWon || !this.IsStuckInCollision())
+        {
+            this.suffocationTimer = 0f;
+            this.stuckTimer = 0f;
+            this.isSuffocating = false;
+            return;
+        }
+
+        if (!this.isSuffocating)
+        {
+            this.stuckTimer += Time.deltaTime;
+
+            if (this.stuckTimer < StuckGraceDuration)
+            {
+                return;
+            }
+
+            this.stuckTimer = 0f;
+            this.isSuffocating = true;
+            this.suffocationTimer = 0f;
+            this.playerData.ApplyStatusDamage(
+                this.playerData.MaxHealth * SuffocationDamageFraction);
+            return;
+        }
+
+        this.suffocationTimer += Time.deltaTime;
+
+        if (this.suffocationTimer < SuffocationInterval)
+        {
+            return;
+        }
+
+        this.suffocationTimer -= SuffocationInterval;
+        this.playerData.ApplyStatusDamage(
+            this.playerData.MaxHealth * SuffocationDamageFraction);
+    }
+
+    private bool IsStuckInCollision()
+    {
+        if (this.playerCollider == null)
+        {
+            return false;
+        }
+
+        Bounds bounds = this.playerCollider.bounds;
+        float radius = Mathf.Max(bounds.extents.x, bounds.extents.y);
+
+        Collider2D[] hits = Physics2D.OverlapCircleAll(
+            bounds.center,
+            radius,
+            this.stuckLayerMask);
+
+        foreach (Collider2D hit in hits)
+        {
+            if (hit.isTrigger ||
+                Physics2D.GetIgnoreCollision(this.playerCollider, hit))
+            {
+                continue;
+            }
+
+            ColliderDistance2D distance = this.playerCollider.Distance(hit);
+
+            if (distance.isValid &&
+                distance.distance < -StuckPenetrationDepth)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private void UpdateFalling()
+    {
+        if (this.isDead || this.isWon || this.tilemap == null ||
+            !this.tilemap.IsLoaded || this.playerCollider == null)
+        {
+            return;
+        }
+
+        if (!this.IsTouchingTile())
+        {
+            this.FallToDeath();
+        }
+    }
+
+    private bool IsTouchingTile()
+    {
+        Bounds bounds = this.playerCollider.bounds;
+        Vector3Int minCell = this.tilemap.Tilemap.WorldToCell(bounds.min);
+        Vector3Int maxCell = this.tilemap.Tilemap.WorldToCell(bounds.max);
+
+        for (int x = minCell.x; x <= maxCell.x; x++)
+        {
+            for (int y = minCell.y; y <= maxCell.y; y++)
+            {
+                if (this.tilemap.GetTileData(new Vector2Int(x, y)) != null)
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     private void LateUpdate()

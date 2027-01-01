@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using DG.Tweening;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -14,6 +15,18 @@ public abstract class EnemyBody : StatusEffectEntity, IDamageable
     /// How much of the normal movement speed an enemy uses while it wanders.
     /// </summary>
     private const float WanderSpeedMultiplier = 0.5f;
+
+    private const float SuffocationDamageFraction = 0.1f;
+
+    private const float SuffocationInterval = 1f;
+
+    private const float StuckPenetrationDepth = 0.05f;
+
+    private const float StuckGraceDuration = 0.2f;
+
+    private const float FallShrinkDuration = 0.5f;
+
+    private const float DamageAlertDuration = 5f;
 
     private static int wallLayerMask;
 
@@ -105,6 +118,10 @@ public abstract class EnemyBody : StatusEffectEntity, IDamageable
     [Tooltip("Optional effect that bursts into the pixels of this enemy when it dies.")]
     private PixelBurstEffect deathBurstPrefab;
 
+    [Header("World")]
+    [SerializeField]
+    private SaveableTilemap tilemap;
+
     private Transform redirectedPlayerTarget;
 
     private float bobTime;
@@ -113,6 +130,7 @@ public abstract class EnemyBody : StatusEffectEntity, IDamageable
     private float damageMultiplier = 1f;
     private CrawlerPlayerData player;
     private Transform threat;
+    private float damageAlertTimer;
     private Direction direction = Direction.Down;
     private Direction visibleDirection = Direction.Down;
     private bool directionSwitchPending;
@@ -120,6 +138,11 @@ public abstract class EnemyBody : StatusEffectEntity, IDamageable
 
     private Collider2D bodyCollider;
     private ContactFilter2D contactFilter;
+    private bool isFalling;
+    private bool isSuffocating;
+    private float suffocationTimer;
+    private float stuckTimer;
+    private int stuckLayerMask;
 
     private Animator bodyAnimator;
     private bool bodyAnimationInitialized;
@@ -287,6 +310,11 @@ public abstract class EnemyBody : StatusEffectEntity, IDamageable
                 return true;
             }
 
+            if (this.damageAlertTimer > 0f)
+            {
+                return true;
+            }
+
             Vector2 position = this.Rb != null
                 ? this.Rb.position
                 : this.Origin;
@@ -433,7 +461,26 @@ public abstract class EnemyBody : StatusEffectEntity, IDamageable
             wallLayerMask = LayerMask.GetMask("Wall");
         }
 
-        return !Physics2D.Linecast(from, to, wallLayerMask);
+        RaycastHit2D[] hits = Physics2D.LinecastAll(from, to, wallLayerMask);
+
+        foreach (RaycastHit2D hit in hits)
+        {
+            if (hit.collider == null)
+            {
+                continue;
+            }
+
+            Door door = hit.collider.GetComponentInParent<Door>();
+
+            if (door != null && door.IsOpen)
+            {
+                continue;
+            }
+
+            return false;
+        }
+
+        return true;
     }
 
     /// <summary>
@@ -458,10 +505,28 @@ public abstract class EnemyBody : StatusEffectEntity, IDamageable
     /// <param name="damage">The damage to apply.</param>
     public void TakeDamage(DamageInfo damage)
     {
+        if (this.isFalling)
+        {
+            return;
+        }
+
         this.RememberAttacker(damage);
 
-        // Damage travels away from its source, so the enemy turns back to it.
-        this.FaceDirection(-damage.Direction);
+        if (damage.Team == Team.Player)
+        {
+            this.damageAlertTimer = DamageAlertDuration;
+
+            Vector2 toPlayer = this.Player != null
+                ? (Vector2)this.Player.transform.position - this.Origin
+                : -damage.Direction;
+
+            this.FaceDirectionImmediately(toPlayer);
+        }
+        else
+        {
+            // Damage travels away from its source, so the enemy turns back to it.
+            this.FaceDirection(-damage.Direction);
+        }
 
         this.OnDamageReceived(ref damage);
 
@@ -513,7 +578,7 @@ public abstract class EnemyBody : StatusEffectEntity, IDamageable
     /// <param name="amount">The amount of damage.</param>
     public override void ApplyStatusDamage(float amount)
     {
-        if (amount <= 0f || !this.ExistsInWorld)
+        if (amount <= 0f || !this.ExistsInWorld || this.isFalling)
         {
             return;
         }
@@ -543,6 +608,7 @@ public abstract class EnemyBody : StatusEffectEntity, IDamageable
     public void ApplyKnockback(Vector2 direction, float force)
     {
         if (!this.canReceiveKnockback ||
+            this.isFalling ||
             !this.ExistsInWorld ||
             !KnockbackUtility.Apply(this.Rb, direction, force))
         {
@@ -592,6 +658,7 @@ public abstract class EnemyBody : StatusEffectEntity, IDamageable
         base.OnFinishMapLoad();
 
         this.currentHealth = this.maxHealth;
+        this.damageAlertTimer = 0f;
 
         // Start with the wanted direction, without any delay.
         this.visibleDirection = this.direction;
@@ -664,7 +731,7 @@ public abstract class EnemyBody : StatusEffectEntity, IDamageable
 
         if (this.head != null)
         {
-            this.head.OnContactObstacle(collision.collider);
+            this.head.OnContactObstacle(collision);
         }
     }
 
@@ -697,7 +764,7 @@ public abstract class EnemyBody : StatusEffectEntity, IDamageable
     /// <param name="speed">The speed to move at. Zero holds the body still.</param>
     protected virtual void ApplyHeadMovement(Vector2 direction, float speed)
     {
-        if (this.Rb == null)
+        if (this.Rb == null || this.isFalling)
         {
             return;
         }
@@ -737,6 +804,13 @@ public abstract class EnemyBody : StatusEffectEntity, IDamageable
 
         this.Rb = this.GetComponent<Rigidbody2D>();
         this.bodyCollider = this.GetComponent<Collider2D>();
+        this.stuckLayerMask = LayerMask.GetMask("Wall", "Default");
+
+        if (this.tilemap == null)
+        {
+            this.tilemap = FindAnyObjectByType<SaveableTilemap>();
+        }
+
         this.contactFilter = default(ContactFilter2D);
         this.contactFilter.useTriggers = true;
         this.bodyAnimator = this.SpriteRenderer != null
@@ -875,7 +949,26 @@ public abstract class EnemyBody : StatusEffectEntity, IDamageable
 
     private void Update()
     {
-        if (!this.ExistsInWorld)
+        if (!this.ExistsInWorld || this.isFalling)
+        {
+            return;
+        }
+
+        if (this.damageAlertTimer > 0f)
+        {
+            this.damageAlertTimer -= Time.deltaTime;
+        }
+
+        this.UpdateStuckSuffocation();
+
+        if (this.currentHealth <= 0f)
+        {
+            return;
+        }
+
+        this.UpdateFalling();
+
+        if (this.isFalling)
         {
             return;
         }
@@ -888,9 +981,149 @@ public abstract class EnemyBody : StatusEffectEntity, IDamageable
         }
     }
 
+    private void UpdateStuckSuffocation()
+    {
+        if (this.isFalling || !this.IsStuckInCollision())
+        {
+            this.suffocationTimer = 0f;
+            this.stuckTimer = 0f;
+            this.isSuffocating = false;
+            return;
+        }
+
+        if (!this.isSuffocating)
+        {
+            this.stuckTimer += Time.deltaTime;
+
+            if (this.stuckTimer < StuckGraceDuration)
+            {
+                return;
+            }
+
+            this.stuckTimer = 0f;
+            this.isSuffocating = true;
+            this.suffocationTimer = 0f;
+            this.ApplyStatusDamage(
+                this.MaxHealth * SuffocationDamageFraction);
+            return;
+        }
+
+        this.suffocationTimer += Time.deltaTime;
+
+        if (this.suffocationTimer < SuffocationInterval)
+        {
+            return;
+        }
+
+        this.suffocationTimer -= SuffocationInterval;
+        this.ApplyStatusDamage(
+            this.MaxHealth * SuffocationDamageFraction);
+    }
+
+    private bool IsStuckInCollision()
+    {
+        if (this.bodyCollider == null)
+        {
+            return false;
+        }
+
+        Bounds bounds = this.bodyCollider.bounds;
+        float radius = Mathf.Max(bounds.extents.x, bounds.extents.y);
+
+        Collider2D[] hits = Physics2D.OverlapCircleAll(
+            bounds.center,
+            radius,
+            this.stuckLayerMask);
+
+        foreach (Collider2D hit in hits)
+        {
+            if (hit.isTrigger ||
+                Physics2D.GetIgnoreCollision(this.bodyCollider, hit))
+            {
+                continue;
+            }
+
+            ColliderDistance2D distance = this.bodyCollider.Distance(hit);
+
+            if (distance.isValid &&
+                distance.distance < -StuckPenetrationDepth)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private void UpdateFalling()
+    {
+        if (this.isFalling || this.tilemap == null || !this.tilemap.IsLoaded)
+        {
+            return;
+        }
+
+        if (!this.IsTouchingTile())
+        {
+            this.FallToDeath();
+        }
+    }
+
+    private bool IsTouchingTile()
+    {
+        if (this.bodyCollider == null || this.tilemap.Tilemap == null)
+        {
+            return true;
+        }
+
+        Bounds bounds = this.bodyCollider.bounds;
+        Vector3Int minCell = this.tilemap.Tilemap.WorldToCell(bounds.min);
+        Vector3Int maxCell = this.tilemap.Tilemap.WorldToCell(bounds.max);
+
+        for (int x = minCell.x; x <= maxCell.x; x++)
+        {
+            for (int y = minCell.y; y <= maxCell.y; y++)
+            {
+                if (this.tilemap.GetTileData(new Vector2Int(x, y)) != null)
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private void FallToDeath()
+    {
+        if (this.isFalling || !this.ExistsInWorld)
+        {
+            return;
+        }
+
+        this.isFalling = true;
+        this.IsMoving = false;
+        this.DropItems();
+
+        if (this.bodyCollider != null)
+        {
+            this.bodyCollider.enabled = false;
+        }
+
+        if (this.Rb != null)
+        {
+            this.Rb.linearVelocity = Vector2.zero;
+            this.Rb.simulated = false;
+        }
+
+        this.transform
+            .DOScale(Vector3.zero, FallShrinkDuration)
+            .SetEase(Ease.InQuad)
+            .OnComplete(() => Destroy(this.gameObject));
+    }
+
     private void FixedUpdate()
     {
-        if (!this.ExistsInWorld)
+        if (!this.ExistsInWorld || this.isFalling)
         {
             return;
         }
@@ -1009,7 +1242,7 @@ public abstract class EnemyBody : StatusEffectEntity, IDamageable
         for (int i = 0; i < count; i++)
         {
             CrawlerPlayerData player =
-                this.contactBuffer[i].GetComponentInParent<CrawlerPlayerData>();
+                this.contactBuffer[i].GetComponent<CrawlerPlayerData>();
 
             if (player != null)
             {
@@ -1036,6 +1269,26 @@ public abstract class EnemyBody : StatusEffectEntity, IDamageable
     /// switch delay. If the wanted direction returns to the visible one
     /// before the delay is over, nothing changes.
     /// </summary>
+    private void FaceDirectionImmediately(Vector2 direction)
+    {
+        if (direction.sqrMagnitude < 0.01f)
+        {
+            return;
+        }
+
+        this.direction = ToCardinalDirection(direction);
+        this.visibleDirection = this.direction;
+        this.directionSwitchPending = false;
+        this.UpdateHeadAnchorPosition();
+
+        if (this.head != null)
+        {
+            this.head.SetFacingDirection(this.visibleDirection);
+        }
+
+        this.OnVisibleDirectionChanged();
+    }
+
     private void UpdateVisibleDirection()
     {
         if (this.direction == this.visibleDirection)

@@ -71,6 +71,13 @@ public class BuilderDesktopInputHandler : MonoBehaviour
     /// <param name="ctx">The input context.</param>
     public void OnPrimary(InputAction.CallbackContext ctx)
     {
+        if (ctx.started &&
+            (Mouse.current == null ||
+             !Mouse.current.leftButton.wasPressedThisFrame))
+        {
+            return;
+        }
+
         Vector2 pointerPos = Mouse.current.position.ReadValue();
 
         if (this.IsInventoryOpen())
@@ -91,6 +98,11 @@ public class BuilderDesktopInputHandler : MonoBehaviour
                 MapEditorManager.Instance.EndSelectionResize();
             }
 
+            return;
+        }
+
+        if (ctx.canceled && !this.isPrimaryHeld)
+        {
             return;
         }
 
@@ -115,6 +127,9 @@ public class BuilderDesktopInputHandler : MonoBehaviour
 
             MapEditorManager.Instance.HideSelectionMenu();
 
+            Vector3 worldPos = this.cam.ScreenToWorldPoint(pointerPos);
+            worldPos.z = 0f;
+            this.ActiveController.OnPointerMoved(worldPos);
             this.ActiveController.OnPrimaryDown(this.primarySelectionMode);
         }
         else if (ctx.canceled)
@@ -151,6 +166,13 @@ public class BuilderDesktopInputHandler : MonoBehaviour
     /// <param name="ctx">The input context.</param>
     public void OnSecondary(InputAction.CallbackContext ctx)
     {
+        if (ctx.started &&
+            (Mouse.current == null ||
+             !Mouse.current.rightButton.wasPressedThisFrame))
+        {
+            return;
+        }
+
         Vector2 pointerPos = Mouse.current.position.ReadValue();
 
         if (this.IsInventoryOpen())
