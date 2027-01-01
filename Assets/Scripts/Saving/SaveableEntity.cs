@@ -253,6 +253,13 @@ public abstract class SaveableEntity : MonoBehaviour
     {
         foreach (Renderer renderer in this.GetComponentsInChildren<Renderer>(true))
         {
+            // Selection outlines are owned by the builder selection visual.
+            // Showing or hiding the entity must not turn them on.
+            if (renderer.GetComponentInParent<EntitySelectionOutline>() != null)
+            {
+                continue;
+            }
+
             renderer.enabled = exists;
         }
 

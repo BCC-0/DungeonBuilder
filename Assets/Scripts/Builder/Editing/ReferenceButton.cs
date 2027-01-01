@@ -16,6 +16,12 @@ public class ReferenceButton : MonoBehaviour
     private Image modeIndicator;
 
     [SerializeField]
+    private Sprite sharedSprite;
+
+    [SerializeField]
+    private Sprite consumedSprite;
+
+    [SerializeField]
     private Button removeButton;
 
     private SaveableEntity entity;
@@ -107,10 +113,18 @@ public class ReferenceButton : MonoBehaviour
     /// <param name="consumed">Whether the entity is consumed.</param>
     public void SetConsumed(bool consumed)
     {
-        if (this.modeIndicator != null)
+        if (this.modeIndicator == null)
         {
-            this.modeIndicator.gameObject.SetActive(consumed);
+            return;
         }
+
+        this.modeIndicator.sprite = consumed
+            ? this.consumedSprite
+            : this.sharedSprite;
+
+        this.modeIndicator.preserveAspect = true;
+        this.modeIndicator.gameObject.SetActive(
+            this.modeIndicator.sprite != null);
     }
 
     /// <summary>

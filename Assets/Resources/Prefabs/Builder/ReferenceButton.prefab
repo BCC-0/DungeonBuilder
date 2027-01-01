@@ -59,14 +59,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 0.5480493, b: 0.49803925, a: 0.8}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -2413806693520163455, guid: 2af5a67061110614ba218d9620430460, type: 3}
+  m_Sprite: {fileID: 3795698567393876261, guid: c206e895e3a0e0a4383a4943c58a8e68, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -240,6 +240,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ReferenceButton
   entityImage: {fileID: 615926764665273560}
   modeIndicator: {fileID: 392605470246526161}
+  sharedSprite: {fileID: -1144519758010979621, guid: c206e895e3a0e0a4383a4943c58a8e68, type: 3}
+  consumedSprite: {fileID: 3115412400504624743, guid: c206e895e3a0e0a4383a4943c58a8e68, type: 3}
   removeButton: {fileID: 6525274723544650645}
 --- !u!114 &86733745021264438
 MonoBehaviour:
@@ -319,7 +321,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.49622637, g: 1, b: 0.5927811, a: 0.5882353}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1

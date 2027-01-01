@@ -31,14 +31,14 @@ public abstract class EnemyBody : StatusEffectEntity, IDamageable
     /// The maximum health.
     /// </summary>
     [SerializeField]
-    [SaveField(1, 100, priority: 8, displayName: "health", description: "The max amount of health the enemy can have.")]
+    [SaveField(1, 100, priority: 7, displayName: "health", description: "The max amount of health the enemy can have.")]
     private float maxHealth = 50f;
 
     /// <summary>
     /// The movement speed.
     /// </summary>
     [SerializeField]
-    [SaveField(1, 7, priority: 7, displayName: "speed", description: "The speed the enemy moves at.")]
+    [SaveField(1, 7, priority: 6, displayName: "speed", description: "The speed the enemy moves at.")]
     private float moveSpeed = 4f;
 
     /// <summary>
@@ -46,7 +46,7 @@ public abstract class EnemyBody : StatusEffectEntity, IDamageable
     /// this range the enemy wanders instead of reacting to the player.
     /// </summary>
     [SerializeField]
-    [SaveField(1, 15, priority: 6, displayName: "range", description: "The range from where the enemy can spot the player.")]
+    [SaveField(1, 15, priority: 5, displayName: "range", description: "The range from where the enemy can spot the player.")]
     private float detectionRange = 8f;
 
     /// <summary>
@@ -819,6 +819,8 @@ public abstract class EnemyBody : StatusEffectEntity, IDamageable
         }
 
         this.SpawnDeathBurst();
+
+        this.DropItems();
 
         Destroy(this.gameObject);
     }

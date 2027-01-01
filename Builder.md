@@ -30,7 +30,7 @@ Only one layer is edited at a time. Walls are entities on the Background layer, 
 
 ## Property rules
 
-Each placed object has adjustable properties. Properties have a name and a description.
+Each placed object has adjustable properties. Properties have a name and a description. The builder shows the properties in a fixed order. On an enemy the order is Name, head, drops, health, speed and range.
 
 Property kinds:
 - MUST SET: the player must set this property before playtest or save.
@@ -39,6 +39,7 @@ Property kinds:
     - Shared: the referenced object still exists, and other objects can also reference it.
     - Consuming: the referenced object is consumed and can only be referenced by one object.
     - Min and max references: the number of links a reference needs. See [Values.md](Values.md) for the default.
+    - Reference button: shows a shared sprite or a consumed sprite on its mode indicator. Set both sprites on the ReferenceButton script.
 - Variable: a number, text or enum value chosen by the player.
     - Range: the minimum and maximum from the SaveField or RuntimeEditable attribute.
     - Default: the value the object has when it is placed in a dungeon.

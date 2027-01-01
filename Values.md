@@ -77,6 +77,7 @@ CowBody, PigBody and DogBody have no fields of their own. They use the EnemyBody
 | --- | --- | --- | --- | --- | --- |
 | head | EnemyBody | Consuming | 1 | 1 | Required. The playtest check blocks when the head is missing. |
 | triggered objects | PuzzleElement | Shared | 0 | Unlimited | Optional. Entities this element triggers. |
+| drops | DropSourceEntity | Consuming | 0 | Unlimited | Optional. Item objects that drop when the entity dies or opens. Shown right after the head on an enemy. |
 
 The SaveField reference defaults are mode Consuming, 1 minimum reference and 1 maximum reference.
 
@@ -139,3 +140,7 @@ These values are fixed in the code or the prefabs. The builder cannot change the
 | Builder grid pixels per cell | 16 (line width 1 pixel) | BuilderGridOverlay |
 | Tool use interval | 0.5 s (then multiplied by the attack speed status effects) | EquippableItem (tools) |
 | Pickup hold duration | 5 s default, 0 to 300 s in the Inspector | CrawlerPlayerHandler |
+| Death drop gravity | 12 | ItemDropMotion |
+| Death drop horizontal drift factor | 0.35 | ItemDropMotion |
+| Death drop bounce force | 3 to 5 default, 0 or more in the Inspector | DropSourceEntity prefabs |
+| Death drop allowed angle | 0 to 360 degrees default, in the Inspector | DropSourceEntity prefabs |

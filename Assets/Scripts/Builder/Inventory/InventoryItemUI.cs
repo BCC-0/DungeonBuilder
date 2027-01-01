@@ -12,6 +12,15 @@ public class InventoryItemUI : MonoBehaviour
     [SerializeField]
     private Image wallOverlayImage;
 
+    [SerializeField]
+    private Image layerImage;
+
+    [SerializeField]
+    private Sprite tileSprite;
+
+    [SerializeField]
+    private Sprite entitySprite;
+
     private InventoryItem item;
     private InventoryController inventoryController;
 
@@ -60,6 +69,27 @@ public class InventoryItemUI : MonoBehaviour
                 }
             }
         }
+
+        this.UpdateLayerImage();
+    }
+
+    /// <summary>
+    /// Shows the tile sprite or the entity sprite on the layer image,
+    /// depending on the item type.
+    /// </summary>
+    private void UpdateLayerImage()
+    {
+        if (this.layerImage == null)
+        {
+            return;
+        }
+
+        Sprite sprite = this.item != null
+            ? (this.item.IsTile ? this.tileSprite : this.entitySprite)
+            : null;
+
+        this.layerImage.sprite = sprite;
+        this.layerImage.enabled = sprite != null;
     }
 
     /// <summary>

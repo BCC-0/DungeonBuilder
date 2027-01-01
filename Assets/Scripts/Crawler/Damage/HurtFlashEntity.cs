@@ -8,7 +8,7 @@ using UnityEngine;
 /// enemies, extend this class. Walls, items and other saveable entities do
 /// not get a hurt effect.
 /// </summary>
-public abstract class HurtFlashEntity : SaveableEntity
+public abstract class HurtFlashEntity : DropSourceEntity
 {
     private readonly List<SpriteRenderer> flashRenderers = new List<SpriteRenderer>();
     private readonly List<Color> baseColors = new List<Color>();

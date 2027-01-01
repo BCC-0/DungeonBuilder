@@ -599,9 +599,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: <sprite=5 tint=1><space=0.1em><sprite=0 tint=1><space=0.1em><sprite=17
-    tint=1><space=0.1em><sprite=12 tint=1><space=0.1em><sprite=4 tint=1><space=0.1em><sprite=17
-    tint=1>
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -803,9 +801,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: <sprite=15 tint=1><space=0.1em><sprite=11 tint=1><space=0.1em><sprite=0
-    tint=1><space=0.1em><sprite=24 tint=1><space=0.1em><space=0.5em><space=0.1em><sprite=0
-    tint=1><space=0.1em><sprite=18 tint=1><space=0.1em><sprite=42 tint=1>
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -967,12 +963,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: <sprite=2 tint=1><space=0.1em><sprite=14 tint=1><space=0.1em><sprite=13
-    tint=1><space=0.1em><sprite=19 tint=1><space=0.1em><sprite=8 tint=1><space=0.1em><sprite=13
-    tint=1><space=0.1em><sprite=20 tint=1><space=0.1em><sprite=4 tint=1><space=0.1em><space=0.5em><space=0.1em><sprite=2
-    tint=1><space=0.1em><sprite=0 tint=1><space=0.1em><sprite=12 tint=1><space=0.1em><sprite=15
-    tint=1><space=0.1em><sprite=0 tint=1><space=0.1em><sprite=8 tint=1><space=0.1em><sprite=6
-    tint=1><space=0.1em><sprite=13 tint=1>
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -1673,8 +1664,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: <sprite=21 tint=1><space=0.1em><sprite=18 tint=1><space=0.1em><sprite=36
-    tint=1>
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -1836,10 +1826,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: <sprite=16 tint=1><space=0.1em><sprite=20 tint=1><space=0.1em><sprite=8
-    tint=1><space=0.1em><sprite=19 tint=1><space=0.1em><space=0.5em><space=0.1em><sprite=6
-    tint=1><space=0.1em><sprite=0 tint=1><space=0.1em><sprite=12 tint=1><space=0.1em><sprite=4
-    tint=1>
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -2439,9 +2426,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: <sprite=22 tint=1><space=0.1em><sprite=8 tint=1><space=0.1em><sprite=25
-    tint=1><space=0.1em><sprite=0 tint=1><space=0.1em><sprite=17 tint=1><space=0.1em><sprite=3
-    tint=1>
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -2985,9 +2970,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: <sprite=22 tint=1><space=0.1em><sprite=8 tint=1><space=0.1em><sprite=25
-    tint=1><space=0.1em><sprite=0 tint=1><space=0.1em><sprite=17 tint=1><space=0.1em><sprite=3
-    tint=1>
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -3372,9 +3355,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: <sprite=5 tint=1><space=0.1em><sprite=0 tint=1><space=0.1em><sprite=17
-    tint=1><space=0.1em><sprite=12 tint=1><space=0.1em><sprite=4 tint=1><space=0.1em><sprite=17
-    tint=1>
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}

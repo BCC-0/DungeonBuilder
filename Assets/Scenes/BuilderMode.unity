@@ -177,8 +177,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: <sprite=15 tint=1><space=0.1em><sprite=11 tint=1><space=0.1em><sprite=0
-    tint=1><space=0.1em><sprite=24 tint=1>
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
   m_sharedMaterial: {fileID: 5216245048539841939, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
@@ -901,6 +900,9 @@ MonoBehaviour:
   slotIndex: 0
   itemImage: {fileID: 1892775821}
   wallOverlayImage: {fileID: 1802587821}
+  layerImage: {fileID: 0}
+  tileSprite: {fileID: 0}
+  entitySprite: {fileID: 0}
 --- !u!1 &141539467
 GameObject:
   m_ObjectHideFlags: 0
@@ -1344,8 +1346,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: <sprite=19 tint=1><space=0.1em><sprite=14 tint=1><space=0.1em><sprite=14
-    tint=1><space=0.1em><sprite=11 tint=1><space=0.1em><sprite=18 tint=1>
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
   m_sharedMaterial: {fileID: 5216245048539841939, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
@@ -2352,10 +2353,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: '<sprite=15 tint=1><space=0.1em><sprite=0 tint=1><space=0.1em><sprite=18
-    tint=1><space=0.1em><sprite=19 tint=1><space=0.1em><sprite=4 tint=1>
-
-'
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
   m_sharedMaterial: {fileID: 5216245048539841939, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
@@ -2757,6 +2755,9 @@ MonoBehaviour:
   slotIndex: 8
   itemImage: {fileID: 1859936110}
   wallOverlayImage: {fileID: 801831980}
+  layerImage: {fileID: 0}
+  tileSprite: {fileID: 0}
+  entitySprite: {fileID: 0}
 --- !u!114 &408119135
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2995,6 +2996,9 @@ MonoBehaviour:
   slotIndex: 5
   itemImage: {fileID: 651055863}
   wallOverlayImage: {fileID: 418750262}
+  layerImage: {fileID: 0}
+  tileSprite: {fileID: 0}
+  entitySprite: {fileID: 0}
 --- !u!114 &433201609
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3147,8 +3151,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: <sprite=12 tint=1><space=0.1em><sprite=14 tint=1><space=0.1em><sprite=21
-    tint=1><space=0.1em><sprite=4 tint=1>
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
   m_sharedMaterial: {fileID: 5216245048539841939, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
@@ -3504,8 +3507,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: <sprite=15 tint=1><space=0.1em><sprite=8 tint=1><space=0.1em><sprite=2
-    tint=1><space=0.1em><sprite=10 tint=1>
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
   m_sharedMaterial: {fileID: 5216245048539841939, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
@@ -3667,9 +3669,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: <sprite=12 tint=1><space=0.1em><sprite=0 tint=1><space=0.1em><sprite=15
-    tint=1><space=0.1em><space=0.5em><space=0.1em><sprite=13 tint=1><space=0.1em><sprite=0
-    tint=1><space=0.1em><sprite=12 tint=1><space=0.1em><sprite=4 tint=1>
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
   m_sharedMaterial: {fileID: 5216245048539841939, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
@@ -4417,10 +4417,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: '<sprite=2 tint=1><space=0.1em><sprite=20 tint=1><space=0.1em><sprite=19
-    tint=1>
-
-'
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
   m_sharedMaterial: {fileID: 5216245048539841939, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
@@ -4641,6 +4638,9 @@ MonoBehaviour:
   slotIndex: 7
   itemImage: {fileID: 685408348}
   wallOverlayImage: {fileID: 760693797}
+  layerImage: {fileID: 0}
+  tileSprite: {fileID: 0}
+  entitySprite: {fileID: 0}
 --- !u!114 &619810069
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5508,8 +5508,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: <sprite=20 tint=1><space=0.1em><sprite=13 tint=1><space=0.1em><sprite=3
-    tint=1><space=0.1em><sprite=14 tint=1>
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
   m_sharedMaterial: {fileID: 5216245048539841939, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
@@ -5827,10 +5826,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: <sprite=8 tint=1><space=0.1em><sprite=13 tint=1><space=0.1em><sprite=18
-    tint=1><space=0.1em><sprite=15 tint=1><space=0.1em><sprite=4 tint=1><space=0.1em><sprite=2
-    tint=1><space=0.1em><sprite=19 tint=1><space=0.1em><sprite=14 tint=1><space=0.1em><sprite=17
-    tint=1>
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
   m_sharedMaterial: {fileID: 5216245048539841939, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
@@ -6193,6 +6189,9 @@ MonoBehaviour:
   slotIndex: 1
   itemImage: {fileID: 1514684837}
   wallOverlayImage: {fileID: 1211342642}
+  layerImage: {fileID: 0}
+  tileSprite: {fileID: 0}
+  entitySprite: {fileID: 0}
 --- !u!114 &848983814
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6938,11 +6937,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: '<sprite=2 tint=1><space=0.1em><sprite=0 tint=1><space=0.1em><sprite=13
-    tint=1><space=0.1em><sprite=2 tint=1><space=0.1em><sprite=4 tint=1><space=0.1em><sprite=11
-    tint=1>
-
-'
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
   m_sharedMaterial: {fileID: 5216245048539841939, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
@@ -7517,12 +7512,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: <sprite=18 tint=1><space=0.1em><sprite=4 tint=1><space=0.1em><sprite=11
-    tint=1><space=0.1em><sprite=4 tint=1><space=0.1em><sprite=2 tint=1><space=0.1em><sprite=19
-    tint=1><space=0.1em><space=0.5em><space=0.1em><sprite=4 tint=1><space=0.1em><sprite=13
-    tint=1><space=0.1em><sprite=19 tint=1><space=0.1em><sprite=8 tint=1><space=0.1em><sprite=19
-    tint=1><space=0.1em><sprite=8 tint=1><space=0.1em><sprite=4 tint=1><space=0.1em><sprite=18
-    tint=1>
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
   m_sharedMaterial: {fileID: 5216245048539841939, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
@@ -8446,9 +8436,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: <sprite=2 tint=1><space=0.1em><sprite=14 tint=1><space=0.1em><sprite=13
-    tint=1><space=0.1em><sprite=5 tint=1><space=0.1em><sprite=8 tint=1><space=0.1em><sprite=17
-    tint=1><space=0.1em><sprite=12 tint=1>
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
   m_sharedMaterial: {fileID: 5216245048539841939, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
@@ -9459,8 +9447,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: <sprite=18 tint=1><space=0.1em><sprite=0 tint=1><space=0.1em><sprite=21
-    tint=1><space=0.1em><sprite=4 tint=1>
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
   m_sharedMaterial: {fileID: 5216245048539841939, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
@@ -9886,6 +9873,9 @@ MonoBehaviour:
   slotIndex: 2
   itemImage: {fileID: 1132820464}
   wallOverlayImage: {fileID: 2081141692}
+  layerImage: {fileID: 0}
+  tileSprite: {fileID: 0}
+  entitySprite: {fileID: 0}
 --- !u!114 &1352341736
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -10062,8 +10052,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: <sprite=25 tint=1><space=0.1em><sprite=14 tint=1><space=0.1em><sprite=14
-    tint=1><space=0.1em><sprite=12 tint=1>
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
   m_sharedMaterial: {fileID: 5216245048539841939, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
@@ -10900,8 +10889,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: <sprite=26 tint=1><space=0.1em><sprite=37 tint=1><space=0.1em><sprite=26
-    tint=1>
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
   m_sharedMaterial: {fileID: 5216245048539841939, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
@@ -11385,10 +11373,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: '<sprite=1 tint=1><space=0.1em><sprite=17 tint=1><space=0.1em><sprite=20
-    tint=1><space=0.1em><sprite=18 tint=1><space=0.1em><sprite=7 tint=1>
-
-'
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
   m_sharedMaterial: {fileID: 5216245048539841939, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
@@ -11601,9 +11586,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: <sprite=2 tint=1><space=0.1em><sprite=0 tint=1><space=0.1em><sprite=13
-    tint=1><space=0.1em><sprite=2 tint=1><space=0.1em><sprite=4 tint=1><space=0.1em><sprite=11
-    tint=1>
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
   m_sharedMaterial: {fileID: 5216245048539841939, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
@@ -12336,9 +12319,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: <sprite=3 tint=1><space=0.1em><sprite=4 tint=1><space=0.1em><sprite=11
-    tint=1><space=0.1em><sprite=4 tint=1><space=0.1em><sprite=19 tint=1><space=0.1em><sprite=4
-    tint=1>
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
   m_sharedMaterial: {fileID: 5216245048539841939, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
@@ -12798,8 +12779,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: <sprite=3 tint=1><space=0.1em><sprite=17 tint=1><space=0.1em><sprite=0
-    tint=1><space=0.1em><sprite=6 tint=1>
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
   m_sharedMaterial: {fileID: 5216245048539841939, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
@@ -13518,6 +13498,9 @@ MonoBehaviour:
   slotIndex: 4
   itemImage: {fileID: 1033182380}
   wallOverlayImage: {fileID: 1613106094}
+  layerImage: {fileID: 0}
+  tileSprite: {fileID: 0}
+  entitySprite: {fileID: 0}
 --- !u!114 &1763227674
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -13710,10 +13693,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: '<sprite=2 tint=1><space=0.1em><sprite=14 tint=1><space=0.1em><sprite=15
-    tint=1><space=0.1em><sprite=24 tint=1>
-
-'
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
   m_sharedMaterial: {fileID: 5216245048539841939, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
@@ -14126,11 +14106,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: <sprite=4 tint=1><space=0.1em><sprite=13 tint=1><space=0.1em><sprite=19
-    tint=1><space=0.1em><sprite=4 tint=1><space=0.1em><sprite=17 tint=1><space=0.1em><space=0.5em><space=0.1em><sprite=19
-    tint=1><space=0.1em><sprite=4 tint=1><space=0.1em><sprite=23 tint=1><space=0.1em><sprite=19
-    tint=1><space=0.1em><sprite=36 tint=1><space=0.1em><sprite=36 tint=1><space=0.1em><sprite=36
-    tint=1>
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
   m_sharedMaterial: {fileID: 5216245048539841939, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
@@ -14265,6 +14241,9 @@ MonoBehaviour:
   slotIndex: 3
   itemImage: {fileID: 2023584259}
   wallOverlayImage: {fileID: 2001153497}
+  layerImage: {fileID: 0}
+  tileSprite: {fileID: 0}
+  entitySprite: {fileID: 0}
 --- !u!114 &1836601847
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14843,6 +14822,9 @@ MonoBehaviour:
   slotIndex: 6
   itemImage: {fileID: 243676336}
   wallOverlayImage: {fileID: 1173997524}
+  layerImage: {fileID: 0}
+  tileSprite: {fileID: 0}
+  entitySprite: {fileID: 0}
 --- !u!114 &1914879351
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -15129,10 +15111,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: <sprite=8 tint=1><space=0.1em><sprite=13 tint=1><space=0.1em><sprite=21
-    tint=1><space=0.1em><sprite=4 tint=1><space=0.1em><sprite=13 tint=1><space=0.1em><sprite=19
-    tint=1><space=0.1em><sprite=14 tint=1><space=0.1em><sprite=17 tint=1><space=0.1em><sprite=24
-    tint=1>
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
   m_sharedMaterial: {fileID: 5216245048539841939, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
@@ -16573,8 +16552,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: <sprite=4 tint=1><space=0.1em><sprite=17 tint=1><space=0.1em><sprite=0
-    tint=1><space=0.1em><sprite=18 tint=1><space=0.1em><sprite=4 tint=1>
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
   m_sharedMaterial: {fileID: 5216245048539841939, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
@@ -16912,9 +16890,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: <sprite=18 tint=1><space=0.1em><sprite=4 tint=1><space=0.1em><sprite=11
-    tint=1><space=0.1em><sprite=4 tint=1><space=0.1em><sprite=2 tint=1><space=0.1em><sprite=19
-    tint=1>
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
   m_sharedMaterial: {fileID: 5216245048539841939, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
@@ -17153,8 +17129,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: <sprite=17 tint=1><space=0.1em><sprite=4 tint=1><space=0.1em><sprite=3
-    tint=1><space=0.1em><sprite=14 tint=1>
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
   m_sharedMaterial: {fileID: 5216245048539841939, guid: c65aec9542632bb47a357e5ca0d02c36, type: 2}
