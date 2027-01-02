@@ -29,6 +29,11 @@ public class SaveableTilemap : SaveableEntity
     }
 
     /// <summary>
+    /// Gets a value indicating whether a map has been loaded into this tilemap.
+    /// </summary>
+    public bool IsLoaded { get; private set; }
+
+    /// <summary>
     /// Writes the tilemap data to the save file.
     /// </summary>
     /// <param name="writer">Binary writer.</param>
@@ -76,6 +81,7 @@ public class SaveableTilemap : SaveableEntity
         }
 
         this.RebuildTilemap();
+        this.IsLoaded = true;
     }
 
     /// <summary>
@@ -210,6 +216,76 @@ public class SaveableTilemap : SaveableEntity
     {
         this.tiles.TryGetValue(position, out TileData tile);
         return tile;
+    }
+
+    /// <summary>
+    /// Gets the center of the tile nearest to the given world position. The
+    /// tile under the position is used when one exists.
+    /// </summary>
+    /// <param name="worldPosition">The world position to search from.</param>
+    /// <param name="tileCenter">The center of the nearest tile.</param>
+    /// <returns>True if the tilemap has a tile; otherwise false.</returns>
+    public bool TryGetNearestTileCenter(
+        Vector2 worldPosition,
+        out Vector2 tileCenter)
+    {
+        tileCenter = default(Vector2);
+
+        if (this.tilemap == null || this.tiles.Count == 0)
+        {
+            return false;
+        }
+
+        Vector3Int worldCell = this.tilemap.WorldToCell(
+            new Vector3(worldPosition.x, worldPosition.y, 0f));
+        Vector2Int cell = new Vector2Int(worldCell.x, worldCell.y);
+
+        if (this.tiles.ContainsKey(cell))
+        {
+            Vector3 center = this.tilemap.CellToWorld(
+                new Vector3Int(cell.x, cell.y, 0)) +
+                new Vector3(0.5f, 0.5f, 0f);
+
+            tileCenter = new Vector2(center.x, center.y);
+            return true;
+        }
+
+        bool found = false;
+        float bestDistance = float.PositiveInfinity;
+
+        foreach (Vector2Int position in this.tiles.Keys)
+        {
+            Vector3 center = this.tilemap.CellToWorld(
+                new Vector3Int(position.x, position.y, 0)) +
+                new Vector3(0.5f, 0.5f, 0f);
+            Vector2 centerPoint = new Vector2(center.x, center.y);
+            float distance = (centerPoint - worldPosition).sqrMagnitude;
+
+            if (distance < bestDistance)
+            {
+                bestDistance = distance;
+                tileCenter = centerPoint;
+                found = true;
+            }
+        }
+
+        return found;
+    }
+
+    /// <summary>
+    /// Gets the world position of the center of every tile.
+    /// </summary>
+    /// <returns>The center of each tile.</returns>
+    public IEnumerable<Vector2> GetTileCenters()
+    {
+        foreach (Vector2Int position in this.tiles.Keys)
+        {
+            Vector3 center = this.tilemap.CellToWorld(
+                new Vector3Int(position.x, position.y, 0)) +
+                new Vector3(0.5f, 0.5f, 0f);
+
+            yield return new Vector2(center.x, center.y);
+        }
     }
 
     /// <summary>

@@ -2129,10 +2129,12 @@ MonoBehaviour:
   minBreathingInterval: 5
   maxBreathingInterval: 12
   breathingFrameDuration: 0.3
+  tilemap: {fileID: 0}
   playerSpriteRenderer: {fileID: 836631101}
-  deathAnimationTrigger: Die
-  deathAnimationState: Death
+  deathAnimation: {fileID: -4630339522487117836, guid: 41dc954c57c257645b98caf90f31f01b, type: 3}
   deathAnimationTimeout: 5
+  fallAnimation: {fileID: -4630339522487117836, guid: 1dd520bd4fc08de47881350ab858ff0f, type: 3}
+  fallAnimationTimeout: 5
   deathCanvasGroup: {fileID: 1357572514}
   deathFadeDuration: 1
   deathSpriteFadeDuration: 1
@@ -2205,6 +2207,11 @@ MonoBehaviour:
   uniqueID: Player
   spriteRenderer: {fileID: 836631101}
   hoverDescription: 
+  deathDrops: []
+  dropBounceForceMin: 3
+  dropBounceForceMax: 5
+  dropAngleMin: 0
+  dropAngleMax: 360
   hurtColor: {r: 1, g: 0, b: 0, a: 1}
   hurtFlashDuration: 0.15
   maxHealth: 100

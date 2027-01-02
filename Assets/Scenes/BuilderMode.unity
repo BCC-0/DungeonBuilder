@@ -900,9 +900,6 @@ MonoBehaviour:
   slotIndex: 0
   itemImage: {fileID: 1892775821}
   wallOverlayImage: {fileID: 1802587821}
-  layerImage: {fileID: 0}
-  tileSprite: {fileID: 0}
-  entitySprite: {fileID: 0}
 --- !u!1 &141539467
 GameObject:
   m_ObjectHideFlags: 0
@@ -2755,9 +2752,6 @@ MonoBehaviour:
   slotIndex: 8
   itemImage: {fileID: 1859936110}
   wallOverlayImage: {fileID: 801831980}
-  layerImage: {fileID: 0}
-  tileSprite: {fileID: 0}
-  entitySprite: {fileID: 0}
 --- !u!114 &408119135
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2996,9 +2990,6 @@ MonoBehaviour:
   slotIndex: 5
   itemImage: {fileID: 651055863}
   wallOverlayImage: {fileID: 418750262}
-  layerImage: {fileID: 0}
-  tileSprite: {fileID: 0}
-  entitySprite: {fileID: 0}
 --- !u!114 &433201609
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4638,9 +4629,6 @@ MonoBehaviour:
   slotIndex: 7
   itemImage: {fileID: 685408348}
   wallOverlayImage: {fileID: 760693797}
-  layerImage: {fileID: 0}
-  tileSprite: {fileID: 0}
-  entitySprite: {fileID: 0}
 --- !u!114 &619810069
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6189,9 +6177,6 @@ MonoBehaviour:
   slotIndex: 1
   itemImage: {fileID: 1514684837}
   wallOverlayImage: {fileID: 1211342642}
-  layerImage: {fileID: 0}
-  tileSprite: {fileID: 0}
-  entitySprite: {fileID: 0}
 --- !u!114 &848983814
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9873,9 +9858,6 @@ MonoBehaviour:
   slotIndex: 2
   itemImage: {fileID: 1132820464}
   wallOverlayImage: {fileID: 2081141692}
-  layerImage: {fileID: 0}
-  tileSprite: {fileID: 0}
-  entitySprite: {fileID: 0}
 --- !u!114 &1352341736
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -13498,9 +13480,6 @@ MonoBehaviour:
   slotIndex: 4
   itemImage: {fileID: 1033182380}
   wallOverlayImage: {fileID: 1613106094}
-  layerImage: {fileID: 0}
-  tileSprite: {fileID: 0}
-  entitySprite: {fileID: 0}
 --- !u!114 &1763227674
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14241,9 +14220,6 @@ MonoBehaviour:
   slotIndex: 3
   itemImage: {fileID: 2023584259}
   wallOverlayImage: {fileID: 2001153497}
-  layerImage: {fileID: 0}
-  tileSprite: {fileID: 0}
-  entitySprite: {fileID: 0}
 --- !u!114 &1836601847
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14822,9 +14798,6 @@ MonoBehaviour:
   slotIndex: 6
   itemImage: {fileID: 243676336}
   wallOverlayImage: {fileID: 1173997524}
-  layerImage: {fileID: 0}
-  tileSprite: {fileID: 0}
-  entitySprite: {fileID: 0}
 --- !u!114 &1914879351
 MonoBehaviour:
   m_ObjectHideFlags: 0

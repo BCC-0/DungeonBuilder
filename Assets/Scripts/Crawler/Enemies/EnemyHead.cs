@@ -110,8 +110,8 @@ public abstract class EnemyHead : SaveableEntity
     /// Called when the body this head belongs to runs into something that is not
     /// the player, such as a wall.
     /// </summary>
-    /// <param name="other">The collider the body ran into.</param>
-    public virtual void OnContactObstacle(Collider2D other)
+    /// <param name="collision">The collision with the obstacle.</param>
+    public virtual void OnContactObstacle(Collision2D collision)
     {
     }
 
