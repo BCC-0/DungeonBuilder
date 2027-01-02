@@ -273,6 +273,22 @@ public class SaveableTilemap : SaveableEntity
     }
 
     /// <summary>
+    /// Gets the world position of the center of every tile.
+    /// </summary>
+    /// <returns>The center of each tile.</returns>
+    public IEnumerable<Vector2> GetTileCenters()
+    {
+        foreach (Vector2Int position in this.tiles.Keys)
+        {
+            Vector3 center = this.tilemap.CellToWorld(
+                new Vector3Int(position.x, position.y, 0)) +
+                new Vector3(0.5f, 0.5f, 0f);
+
+            yield return new Vector2(center.x, center.y);
+        }
+    }
+
+    /// <summary>
     /// Moves a tile from one grid position to another.
     /// </summary>
     /// <param name="oldPosition">The current tile position.</param>

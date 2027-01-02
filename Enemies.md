@@ -7,8 +7,8 @@ Every enemy is a mix of a body and a head. The body has health, speed and range,
 - Every enemy can have 0 or more drops. Each drop is an item object, not another entity.
 - A drop is consumed by the enemy: it is hidden until the enemy dies.
 - When the enemy dies or falls into a pit, each drop appears at the enemy, bounces in a random direction and falls to the ground with gravity.
-- Before the bounce, the drop calculates its landing point. If that point has no tile, the drop lands on the tile nearest to the dead enemy.
-- A drop stops before the first solid collider in its bounce path, such as a wall, door or other blocking object.
+- Before the bounce, the drop calculates its landing point. If that point has no tile, has a solid collider on it, or its path from the dead enemy crosses a solid collider, the drop lands on the nearest tile that has no solid collider on it and that can be reached from the dead enemy without touching a solid collider. If no such tile exists, the drop lands on the nearest tile that has no solid collider on it, even when a solid collider blocks the path to it. If there is no free tile at all, or the tilemap is not loaded, the drop stays where the enemy died and does not bounce.
+- A drop stops before the first solid collider in its bounce path, such as a wall, door or other blocking object. Moving entities, such as the player and enemies, do not count as blockers.
 - A dropped item can be picked up after it lands.
 - A drop does not show a selection outline.
 - The drops list and the bounce settings are reusable by other objects, such as chests.

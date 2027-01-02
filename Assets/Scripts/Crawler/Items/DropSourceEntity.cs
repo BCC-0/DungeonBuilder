@@ -13,6 +13,11 @@ public abstract class DropSourceEntity : SaveableEntity
     /// </summary>
     public const string DeathDropsFieldName = nameof(deathDrops);
 
+    /// <summary>
+    /// The radius of the circle probe that checks if a tile center is clear.
+    /// </summary>
+    private const float TileProbeRadius = 0.3f;
+
     [Header("Drops")]
     [SaveField(
         referenceMode: ReferenceMode.Consuming,
@@ -66,6 +71,7 @@ public abstract class DropSourceEntity : SaveableEntity
                 this.transform.position.x,
                 this.transform.position.y,
                 drop.transform.position.z);
+            Physics2D.SyncTransforms();
 
             float angle = UnityEngine.Random.Range(
                 Mathf.Min(this.dropAngleMin, this.dropAngleMax),
@@ -88,35 +94,50 @@ public abstract class DropSourceEntity : SaveableEntity
                 startPosition,
                 landingPosition,
                 this.transform,
-                drop);
-            bool landingBlocked = IsBlockedAt(
-                landingPosition,
-                this.transform,
-                drop);
+                drop,
+                out bool pathBlocked);
 
-            if (tilemap != null &&
+            bool hasTilemap = tilemap != null &&
                 tilemap.IsLoaded &&
-                tilemap.Tilemap != null &&
-                (landingBlocked ||
-                 !IsOnTile(tilemap, landingPosition)) &&
-                tilemap.TryGetNearestTileCenter(
-                    startPosition,
-                    out Vector2 nearestTileCenter))
-            {
-                Vector2 clampedFallback = StopAtFirstBlocker(
-                    startPosition,
-                    nearestTileCenter,
+                tilemap.Tilemap != null;
+            bool landingValid = hasTilemap &&
+                !pathBlocked &&
+                IsOnTile(
+                    tilemap,
+                    landingPosition + GetDropColliderOffset(drop)) &&
+                !IsBlockedAt(
+                    landingPosition,
                     this.transform,
                     drop);
 
-                landingPosition =
-                    IsOnTile(tilemap, clampedFallback) &&
-                    !IsBlockedAt(
-                        clampedFallback,
+            if (!landingValid)
+            {
+                if (hasTilemap &&
+                    FindNearestFreeTileCenter(
+                        tilemap,
+                        startPosition,
                         this.transform,
-                        drop)
-                    ? clampedFallback
-                    : nearestTileCenter;
+                        drop,
+                        true,
+                        out Vector2 freeTileCenter))
+                {
+                    landingPosition = freeTileCenter;
+                }
+                else if (hasTilemap &&
+                    FindNearestFreeTileCenter(
+                        tilemap,
+                        startPosition,
+                        this.transform,
+                        drop,
+                        false,
+                        out Vector2 nearFreeTileCenter))
+                {
+                    landingPosition = nearFreeTileCenter;
+                }
+                else
+                {
+                    continue;
+                }
             }
 
             ItemDropMotion motion =
@@ -124,6 +145,122 @@ public abstract class DropSourceEntity : SaveableEntity
 
             motion.Launch(direction, force, landingPosition);
         }
+    }
+
+    /// <summary>
+    /// Gets the offset from the drop's root position to the center of its
+    /// collider.
+    /// </summary>
+    /// <param name="drop">The item being dropped.</param>
+    /// <returns>The offset from the drop root to its collider center.</returns>
+    private static Vector2 GetDropColliderOffset(ItemObject drop)
+    {
+        Collider2D dropCollider =
+            drop.GetComponentInChildren<Collider2D>(true);
+
+        if (dropCollider == null)
+        {
+            return Vector2.zero;
+        }
+
+        return (Vector2)dropCollider.bounds.center -
+            new Vector2(
+                drop.transform.position.x,
+                drop.transform.position.y);
+    }
+
+    /// <summary>
+    /// Finds the nearest tile that has no solid collider on it. When a clear
+    /// path is required, the tile must also be reachable in a straight line
+    /// without touching a solid collider. The returned position places the
+    /// drop so that its collider center is on the tile center.
+    /// </summary>
+    /// <param name="tilemap">The tilemap that holds the tiles.</param>
+    /// <param name="worldPosition">The position to search from.</param>
+    /// <param name="source">The entity that dropped the item.</param>
+    /// <param name="drop">The item being dropped.</param>
+    /// <param name="requireClearPath">True to skip tiles whose path from the position hits a solid collider.</param>
+    /// <param name="tileCenter">The drop root position that puts the collider center on the nearest free tile.</param>
+    /// <returns>True when a matching free tile exists; otherwise false.</returns>
+    private static bool FindNearestFreeTileCenter(
+        SaveableTilemap tilemap,
+        Vector2 worldPosition,
+        Transform source,
+        ItemObject drop,
+        bool requireClearPath,
+        out Vector2 tileCenter)
+    {
+        tileCenter = default(Vector2);
+        bool found = false;
+        float bestDistance = float.PositiveInfinity;
+        Vector2 colliderOffset = GetDropColliderOffset(drop);
+
+        foreach (Vector2 center in tilemap.GetTileCenters())
+        {
+            if (IsTileCenterBlocked(center, source, drop))
+            {
+                continue;
+            }
+
+            Vector2 candidate = center - colliderOffset;
+
+            if (requireClearPath)
+            {
+                StopAtFirstBlocker(
+                    worldPosition,
+                    candidate,
+                    source,
+                    drop,
+                    out bool blocked);
+
+                if (blocked)
+                {
+                    continue;
+                }
+            }
+
+            float distance = (candidate - worldPosition).sqrMagnitude;
+
+            if (distance < bestDistance)
+            {
+                bestDistance = distance;
+                tileCenter = candidate;
+                found = true;
+            }
+        }
+
+        return found;
+    }
+
+    /// <summary>
+    /// Checks whether the center of a tile is clear of solid colliders, using a
+    /// small circle probe that does not depend on the drop's own collider size.
+    /// </summary>
+    /// <param name="tileCenter">The tile center to check.</param>
+    /// <param name="source">The entity that dropped the item.</param>
+    /// <param name="drop">The item being dropped.</param>
+    /// <returns>True when a solid collider is at the tile center; otherwise false.</returns>
+    private static bool IsTileCenterBlocked(
+        Vector2 tileCenter,
+        Transform source,
+        ItemObject drop)
+    {
+        Collider2D[] overlaps = Physics2D.OverlapCircleAll(
+            tileCenter,
+            TileProbeRadius);
+
+        foreach (Collider2D overlap in overlaps)
+        {
+            if (!IsIgnoredBlocker(
+                overlap,
+                source,
+                drop.transform))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>
@@ -135,13 +272,17 @@ public abstract class DropSourceEntity : SaveableEntity
     /// <param name="landingPosition">The calculated landing position.</param>
     /// <param name="source">The entity that dropped the item.</param>
     /// <param name="drop">The item being dropped.</param>
+    /// <param name="blocked">True when a blocker was found in the path; otherwise false.</param>
     /// <returns>The landing position before the first blocker, or the original landing position when the path is clear.</returns>
     private static Vector2 StopAtFirstBlocker(
         Vector2 startPosition,
         Vector2 landingPosition,
         Transform source,
-        ItemObject drop)
+        ItemObject drop,
+        out bool blocked)
     {
+        blocked = false;
+
         Collider2D dropCollider =
             drop.GetComponentInChildren<Collider2D>(true);
         Vector2 colliderOffset = Vector2.zero;
@@ -195,6 +336,8 @@ public abstract class DropSourceEntity : SaveableEntity
         {
             return landingPosition;
         }
+
+        blocked = true;
 
         return pathStart +
             (pathDirection * nearestDistance) -
@@ -256,7 +399,8 @@ public abstract class DropSourceEntity : SaveableEntity
 
     /// <summary>
     /// Checks whether a collider must be ignored by the drop blocker checks.
-    /// Triggers, the source entity and the drop itself are ignored.
+    /// Triggers, colliders on rigidbodies (moving entities), the source entity
+    /// and the drop itself are ignored.
     /// </summary>
     /// <param name="blocker">The collider to check.</param>
     /// <param name="source">The entity that dropped the item.</param>
@@ -269,6 +413,7 @@ public abstract class DropSourceEntity : SaveableEntity
     {
         return blocker == null ||
             blocker.isTrigger ||
+            blocker.attachedRigidbody != null ||
             blocker.transform == source ||
             blocker.transform.IsChildOf(source) ||
             blocker.transform == drop ||

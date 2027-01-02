@@ -152,3 +152,4 @@ These values are fixed in the code or the prefabs. The builder cannot change the
 | Death drop horizontal drift factor | 0.35 | ItemDropMotion |
 | Death drop bounce force | 3 to 5 default, 0 or more in the Inspector | DropSourceEntity prefabs |
 | Death drop allowed angle | 0 to 360 degrees default, in the Inspector | DropSourceEntity prefabs |
+| Death drop tile probe radius | 0.3 | DropSourceEntity |
