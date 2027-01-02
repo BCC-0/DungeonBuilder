@@ -25,6 +25,33 @@ public abstract class SaveableEntity : MonoBehaviour
     [Tooltip("Description shown in the builder when the player hovers over this entity. The name is the prefab's name.")]
     private string hoverDescription;
 
+    [Header("Drops")]
+    [SaveField(
+        referenceMode: ReferenceMode.Consuming,
+        minReferences: 0,
+        maxReferences: -1,
+        priority: 8,
+        displayName: "drops",
+        description: "Items this entity drops when it dies or opens. Can be empty.")]
+    [SerializeField]
+    private List<ItemObject> deathDrops = new List<ItemObject>();
+
+    [SerializeField]
+    [Tooltip("Minimum bounce force of a dropped item. Higher values bounce higher and travel further.")]
+    private float dropBounceForceMin = 3f;
+
+    [SerializeField]
+    [Tooltip("Maximum bounce force of a dropped item. Higher values bounce higher and travel further.")]
+    private float dropBounceForceMax = 5f;
+
+    [SerializeField]
+    [Tooltip("Minimum angle of a drop direction, in degrees. 0 points right and 90 points up.")]
+    private float dropAngleMin = 0f;
+
+    [SerializeField]
+    [Tooltip("Maximum angle of a drop direction, in degrees. 0 points right and 90 points up.")]
+    private float dropAngleMax = 360f;
+
     private SaveableEntity consumedBy;
 
     /// <summary>
@@ -49,6 +76,12 @@ public abstract class SaveableEntity : MonoBehaviour
     /// Gets a value indicating whether there are references that still wait to be resolved.
     /// </summary>
     protected bool HasPendingReferences => this.pendingReferences.Count > 0;
+
+    /// <summary>
+    /// Gets a value indicating whether this entity can have item drops. When
+    /// false, the builder hides the drops field.
+    /// </summary>
+    protected virtual bool CanHaveDrops => false;
 
     /// <summary>
     /// Gets the unique id of this entity.
@@ -350,6 +383,21 @@ public abstract class SaveableEntity : MonoBehaviour
     }
 
     /// <summary>
+    /// Releases the consumed item drops of this entity, moves them to this
+    /// entity and makes each one bounce to a new landing position.
+    /// </summary>
+    protected void DropItems()
+    {
+        ItemDropSpawner.DropItems(
+            this,
+            this.deathDrops,
+            this.dropBounceForceMin,
+            this.dropBounceForceMax,
+            this.dropAngleMin,
+            this.dropAngleMax);
+    }
+
+    /// <summary>
     /// Gets a value indicating whether the given save field is shown in the
     /// builder. Hidden fields are still saved and loaded.
     /// </summary>
@@ -357,6 +405,13 @@ public abstract class SaveableEntity : MonoBehaviour
     /// <returns>True when the field should be shown.</returns>
     public virtual bool IsSaveFieldVisible(FieldInfo field)
     {
+        if (!this.CanHaveDrops &&
+            field != null &&
+            field.Name == nameof(this.deathDrops))
+        {
+            return false;
+        }
+
         return true;
     }
 

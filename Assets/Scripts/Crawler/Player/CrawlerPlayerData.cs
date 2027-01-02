@@ -1,6 +1,5 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
-using System.Reflection;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -135,12 +134,7 @@ public class CrawlerPlayerData : StatusEffectEntity
     public override Team Team => Team.Player;
 
     /// <inheritdoc/>
-    public override bool IsSaveFieldVisible(FieldInfo field)
-    {
-        return base.IsSaveFieldVisible(field) &&
-            (field == null ||
-             field.Name != DropSourceEntity.DeathDropsFieldName);
-    }
+    protected override bool CanHaveDrops => false;
 
     /// <summary>
     /// Heals the player.
