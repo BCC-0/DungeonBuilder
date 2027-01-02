@@ -76,7 +76,7 @@ public class MoveEntitiesAction : IUndoableAction
 
         if (builderEntity != null)
         {
-            builderEntity.RefreshWallPosition();
+            builderEntity.RefreshPosition();
         }
     }
 }

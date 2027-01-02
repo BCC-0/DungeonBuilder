@@ -321,7 +321,7 @@ public class RuntimePositionField : MonoBehaviour
 
             if (builderEntity != null)
             {
-                builderEntity.RefreshWallPosition();
+                builderEntity.RefreshPosition();
             }
 
             if (manager != null)

@@ -570,7 +570,8 @@ public static class SaveManager
 
             GameObject go = new GameObject(prefabID);
             go.transform.SetParent(entityParent);
-            BuilderEntity builder = go.AddComponent<BuilderEntity>();
+            BuilderEntity builder =
+                BuilderEntityFactory.AddTo(go, prefabID);
 
             BuilderRegistry.Unregister(builder);
 

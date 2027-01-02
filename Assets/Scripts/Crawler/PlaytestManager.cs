@@ -434,15 +434,9 @@ public class PlaytestManager : MonoBehaviour
 
         foreach (BuilderEntity entity in BuilderRegistry.GetAll())
         {
-            if (entity.PrefabID != null &&
-                SaveRegistry.GetPrefab(entity.PrefabID)
-                    ?.GetComponent<ItemObject>() != null)
+            if (entity is BuilderItemEntity itemEntity)
             {
-                FieldInfo f = typeof(BuilderEntity).GetField("originalItem", BindingFlags.NonPublic | BindingFlags.Instance);
-
-                Item item = f != null
-                    ? (Item)f.GetValue(entity)
-                    : null;
+                Item item = itemEntity.OriginalItem;
 
                 if (item == null ||
                     string.IsNullOrEmpty(item.ItemID))

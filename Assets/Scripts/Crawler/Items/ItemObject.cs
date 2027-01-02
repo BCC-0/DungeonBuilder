@@ -20,6 +20,11 @@ public class ItemObject : SaveableEntity
     public Item Item => this.runtimeItem;
 
     /// <summary>
+    /// Gets the original item assigned on the prefab.
+    /// </summary>
+    public Item OriginalItem => this.originalItem;
+
+    /// <summary>
     /// Sets the item of this object.
     /// </summary>
     /// <param name="item">A copy of a scriptable item object. Don't ever use the scriptable object itself.</param>

@@ -1895,7 +1895,8 @@ public class EntitySelectionManager : SelectionManagerBase
 
             created.transform.SetParent(parent);
 
-            BuilderEntity builder = created.AddComponent<BuilderEntity>();
+            BuilderEntity builder =
+                BuilderEntityFactory.AddTo(created, entry.PrefabID);
 
             builder.Initialize(entry.PrefabID);
 
@@ -2056,7 +2057,8 @@ public class EntitySelectionManager : SelectionManagerBase
 
         created.transform.SetParent(this.GetEntityParent());
 
-        BuilderEntity copy = created.AddComponent<BuilderEntity>();
+        BuilderEntity copy =
+            BuilderEntityFactory.AddTo(created, entry.PrefabID);
 
         copy.Initialize(entry.PrefabID);
 
@@ -2153,7 +2155,7 @@ public class EntitySelectionManager : SelectionManagerBase
 
         if (builderEntity != null)
         {
-            builderEntity.RefreshWallPosition();
+            builderEntity.RefreshPosition();
         }
     }
 
