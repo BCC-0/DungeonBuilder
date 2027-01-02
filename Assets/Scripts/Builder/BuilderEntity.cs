@@ -7,43 +7,14 @@ using System.Reflection;
 using UnityEngine;
 
 /// <summary>
-/// A light-weight replacement of the actual entity behaviour.
+/// Base class for the light-weight replacement of an actual entity behaviour
+/// in the builder. Subclasses add the builder behaviour that belongs to one
+/// kind of entity.
 /// </summary>
-public class BuilderEntity : SaveableEntity
+public abstract class BuilderEntity : SaveableEntity
 {
     private readonly Dictionary<string, RuntimeEditableValue> runtimeEditableFields =
         new Dictionary<string, RuntimeEditableValue>();
-
-    /// <summary>
-    /// The renderer that draws the consumed head on an enemy body. It lives on
-    /// a child object that is created in code.
-    /// </summary>
-    private SpriteRenderer headSpriteRenderer;
-
-    private Item originalItem;
-
-    private bool isEnemyBody;
-    private Vector3 headDownPosition;
-
-    private bool isDoor;
-    private Door doorSource;
-
-    private bool isChest;
-    private Chest chestSource;
-
-    private bool isPuzzleElement;
-
-    private bool isWall;
-    private SpriteRenderer wallOverlayRenderer;
-    private float wallCellSize = 1f;
-    private Vector2Int wallCell;
-    private bool wallRegistered;
-    private bool rotateWallBase;
-    private SpriteRenderer wallBaseRenderer;
-
-    private Sprite wallCornerSprite;
-    private Sprite wallInnerCornerSprite;
-    private Sprite wallBaseSprite;
 
     /// <summary>
     /// Gets the ID of the entity's prefab.
@@ -54,6 +25,12 @@ public class BuilderEntity : SaveableEntity
     /// Gets the editable fields on this entity.
     /// </summary>
     public IReadOnlyDictionary<string, RuntimeEditableValue> RuntimeEditableFields => this.runtimeEditableFields;
+
+    /// <summary>
+    /// Gets the transform whose selection outlines must not be hidden by this
+    /// entity, or null when there is none.
+    /// </summary>
+    protected virtual Transform SelectionOutlineSkipRoot => null;
 
     /// <summary>
     /// Initializes the builder entity.
@@ -88,22 +65,13 @@ public class BuilderEntity : SaveableEntity
 
         if (source != null)
         {
-            this.InitializeSourceData(source);
+            this.InitializeFromSource(source);
         }
 
         this.CopyRenderer(prefab);
         this.CopySelectionOutline(prefab);
         this.DisableOtherBehaviours();
-
-        if (this.isDoor)
-        {
-            this.RefreshDoorVisual();
-        }
-
-        if (this.isChest)
-        {
-            this.RefreshChestVisual();
-        }
+        this.OnInitialized();
     }
 
     /// <summary>
@@ -167,29 +135,11 @@ public class BuilderEntity : SaveableEntity
 
         editableValue.Value = value;
 
-        if (this.isWall)
-        {
-            this.RefreshWallSprite();
-        }
-
-        if (this.isDoor)
-        {
-            this.RefreshDoorVisual();
-        }
-
-        if (fitsFieldType &&
-            this.originalItem != null &&
-            Attribute.IsDefined(
-                editableValue.Field,
-                typeof(RuntimeEditableAttribute)) &&
-            editableValue.Field.DeclaringType != null &&
-            editableValue.Field.DeclaringType.IsAssignableFrom(
-                this.originalItem.GetType()))
-        {
-            editableValue.Field.SetValue(
-                this.originalItem,
-                value);
-        }
+        this.OnRuntimeEditableValueChanged(
+            fieldName,
+            editableValue,
+            value,
+            fitsFieldType);
     }
 
     /// <summary>
@@ -213,7 +163,6 @@ public class BuilderEntity : SaveableEntity
     /// Writes the entity to the map file.
     /// </summary>
     /// <param name="writer">The writer to use.</param>
-    /// <exception cref="InvalidOperationException">The exception that can be found.</exception>
     public override void Write(BinaryWriter writer)
     {
         this.WriteTransformData(writer);
@@ -257,21 +206,6 @@ public class BuilderEntity : SaveableEntity
                 writer,
                 editableValue.Field.FieldType,
                 editableValue.Value);
-        }
-
-        if (this.originalItem != null)
-        {
-            if (string.IsNullOrEmpty(
-                    this.originalItem.ItemID))
-            {
-                throw new InvalidOperationException(
-                    $"Cannot save: BuilderEntity for prefab " +
-                    $"'{this.PrefabID}' has an originalItem with no " +
-                    $"ItemID. Fix the asset before saving.");
-            }
-
-            writer.Write(this.originalItem.ItemID);
-            this.originalItem.WriteRuntimeFields(writer);
         }
     }
 
@@ -323,85 +257,101 @@ public class BuilderEntity : SaveableEntity
             }
         }
 
-        if (this.originalItem != null)
-        {
-            string itemID =
-                reader.ReadString();
-
-            Item def =
-                ItemLibrary.GetItemByIDGlobal(itemID);
-
-            if (def == null)
-            {
-                Debug.LogError(
-                    $"BuilderEntity: could not find Item " +
-                    $"with ID '{itemID}'.");
-
-                return;
-            }
-
-            Item copy =
-                Instantiate(def);
-
-            copy.name =
-                def.name + "_RuntimeCopy";
-
-            copy.ReadRuntimeFields(reader);
-
-            this.originalItem = copy;
-
-            this.CopyRuntimeEditableFields(
-                this.originalItem);
-        }
-
-        if (this.isDoor)
-        {
-            this.RefreshDoorVisual();
-        }
+        this.OnAfterRead();
     }
 
     /// <summary>
-    /// Immediately refreshes this builder wall's grid registration after its
-    /// position changes. This only updates the builder wall grid.
+    /// Immediately refreshes this builder entity after its position changes.
     /// </summary>
-    public void RefreshWallPosition()
+    public virtual void RefreshPosition()
     {
-        if (!this.isWall)
-        {
-            return;
-        }
-
-        this.UpdateWallCell();
     }
 
     /// <summary>
-    /// Gets the consumed head that belongs to this enemy body.
+    /// Stores a runtime editable field and its value.
     /// </summary>
-    /// <returns>The consumed head, or null when there is none.</returns>
-    public BuilderEntity GetConsumedHead()
+    /// <param name="fieldName">The name of the field.</param>
+    /// <param name="value">The value to store.</param>
+    protected void SetRuntimeEditableField(
+        string fieldName,
+        RuntimeEditableValue value)
     {
-        return this.FindConsumedHead();
+        this.runtimeEditableFields[fieldName] = value;
     }
 
     /// <summary>
-    /// Checks whether this builder entity is a puzzle element that triggers the
-    /// given entity.
+    /// Captures the data of the source entity that this builder entity stands for.
     /// </summary>
-    /// <param name="target">The entity to check.</param>
-    /// <returns>True when this builder entity triggers the target.</returns>
-    public bool Triggers(SaveableEntity target)
+    /// <param name="source">The entity on the prefab.</param>
+    protected virtual void InitializeFromSource(SaveableEntity source)
     {
-        if (!this.isPuzzleElement || target == null)
-        {
-            return false;
-        }
+        this.CopySaveFields(source);
+    }
 
-        object value =
-            this.GetRuntimeEditableValue(
-                PuzzleElement.TriggeredObjectsFieldName);
+    /// <summary>
+    /// Called at the end of <see cref="Initialize"/>, after the renderer and
+    /// the selection outline are copied.
+    /// </summary>
+    protected virtual void OnInitialized()
+    {
+    }
 
-        return value is IList targets &&
-               targets.Contains(target);
+    /// <summary>
+    /// Called after an editable value was stored.
+    /// </summary>
+    /// <param name="fieldName">The name of the field that changed.</param>
+    /// <param name="editableValue">The stored field and value.</param>
+    /// <param name="value">The new value.</param>
+    /// <param name="fitsFieldType">Whether the value fits the field type.</param>
+    protected virtual void OnRuntimeEditableValueChanged(
+        string fieldName,
+        RuntimeEditableValue editableValue,
+        object value,
+        bool fitsFieldType)
+    {
+    }
+
+    /// <summary>
+    /// Called at the end of <see cref="Read"/>.
+    /// </summary>
+    protected virtual void OnAfterRead()
+    {
+    }
+
+    /// <summary>
+    /// Called after this entity was shown in or removed from the world.
+    /// </summary>
+    /// <param name="exists">Whether this entity exists in the world.</param>
+    protected virtual void OnWorldPresenceChanged(bool exists)
+    {
+    }
+
+    /// <summary>
+    /// Called from the Unity OnEnable message.
+    /// </summary>
+    protected virtual void OnBuilderEnable()
+    {
+    }
+
+    /// <summary>
+    /// Called from the Unity OnDisable message.
+    /// </summary>
+    protected virtual void OnBuilderDisable()
+    {
+    }
+
+    /// <summary>
+    /// Called from the Unity LateUpdate message.
+    /// </summary>
+    protected virtual void OnBuilderLateUpdate()
+    {
+    }
+
+    /// <summary>
+    /// Called from OnDestroy before this entity is removed from the builder registry.
+    /// </summary>
+    protected virtual void OnBuilderDestroy()
+    {
     }
 
     /// <summary>
@@ -532,232 +482,117 @@ public class BuilderEntity : SaveableEntity
     }
 
     /// <summary>
-    /// Applies world presence, then restores renderers that are controlled by other logic.
+    /// Applies world presence, then lets subclasses restore their own visuals.
     /// </summary>
     /// <param name="exists">Whether this entity should exist in the world.</param>
     protected override void SetWorldPresence(bool exists)
     {
         base.SetWorldPresence(exists);
 
-        if (!exists)
+        if (exists)
         {
-            if (this.headSpriteRenderer != null)
-            {
-                this.headSpriteRenderer.enabled = false;
-            }
-
-            return;
+            this.HideSelectionOutline();
         }
 
-        this.HideSelectionOutline();
-
-        if (this.isWall &&
-            this.rotateWallBase &&
-            this.wallBaseRenderer != null)
-        {
-            SpriteRenderer rootRenderer = this.GetComponent<SpriteRenderer>();
-
-            if (rootRenderer != null)
-            {
-                rootRenderer.enabled = false;
-            }
-        }
-
-        if (this.isEnemyBody)
-        {
-            this.UpdateHeadRenderer();
-        }
+        this.OnWorldPresenceChanged(exists);
     }
 
-    private void InitializeSourceData(SaveableEntity source)
+    /// <summary>
+    /// Removes this entity from the builder registry when it is destroyed.
+    /// </summary>
+    protected override void OnDestroy()
     {
-        if (source is EnemyBody)
-        {
-            this.InitializeEnemyBody(source);
-        }
+        base.OnDestroy();
 
-        if (source is Wall wallSource)
-        {
-            this.InitializeWall(wallSource);
-        }
+        this.OnBuilderDestroy();
 
-        if (source is Door door)
-        {
-            this.isDoor = true;
-            this.doorSource = door;
-        }
-
-        if (source is Chest chest)
-        {
-            this.isChest = true;
-            this.chestSource = chest;
-        }
-
-        if (source is PuzzleElement)
-        {
-            this.isPuzzleElement = true;
-        }
-
-        if (source is ItemObject itemSource)
-        {
-            FieldInfo originalItemField =
-                typeof(ItemObject).GetField(
-                    "originalItem",
-                    BindingFlags.NonPublic | BindingFlags.Instance);
-
-            if (originalItemField != null)
-            {
-                this.originalItem =
-                    (Item)originalItemField.GetValue(itemSource);
-            }
-
-            if (this.originalItem == null ||
-                string.IsNullOrEmpty(this.originalItem.ItemID))
-            {
-                Debug.LogError(
-                    $"BuilderEntity '{this.PrefabID}' failed to capture " +
-                    $"a valid originalItem " +
-                    $"(item={(this.originalItem == null ? "NULL" : this.originalItem.name)}, " +
-                    $"ItemID='{this.originalItem?.ItemID}'). " +
-                    $"This entity WILL corrupt the save stream.");
-            }
-
-            if (this.originalItem != null)
-            {
-                this.CopyRuntimeEditableFields(
-                    this.originalItem);
-            }
-
-            this.CopySaveFields(source);
-
-            return;
-        }
-
-        this.CopySaveFields(source);
+        BuilderRegistry.Unregister(this);
     }
 
-    private void InitializeEnemyBody(SaveableEntity source)
+    /// <summary>
+    /// Hides selection outlines that do not belong to the consumed head.
+    /// </summary>
+    protected void HideSelectionOutline()
     {
-        this.isEnemyBody = true;
-
-        FieldInfo downPositionField =
-            typeof(EnemyBody).GetField(
-                "headDownPosition",
-                BindingFlags.NonPublic | BindingFlags.Instance);
-
-        if (downPositionField != null)
+        foreach (EntitySelectionOutline outline in
+                 this.GetComponentsInChildren<EntitySelectionOutline>(true))
         {
-            this.headDownPosition =
-                (Vector3)downPositionField.GetValue(source);
-        }
-        else
-        {
-            Debug.LogWarning(
-                $"BuilderEntity '{this.PrefabID}' could not read " +
-                $"'headDownPosition' from EnemyBody.");
-        }
-
-        if (this.headSpriteRenderer == null)
-        {
-            GameObject headObject = new GameObject("HeadRenderer");
-            headObject.transform.SetParent(this.transform, false);
-            headObject.transform.localPosition = this.headDownPosition;
-
-            this.headSpriteRenderer =
-                headObject.AddComponent<SpriteRenderer>();
-
-            this.headSpriteRenderer.enabled = false;
-        }
-    }
-
-    private void InitializeWall(Wall source)
-    {
-        this.isWall = true;
-        this.wallCellSize = source.CellSize;
-        this.rotateWallBase = source.RotateSpriteWithOverlay;
-        this.wallCornerSprite = source.CornerSprite;
-        this.wallInnerCornerSprite = source.InnerCornerSprite;
-
-        if (this.wallOverlayRenderer != null)
-        {
-            return;
-        }
-
-        SpriteRenderer prefabOverlay = source.OverlayRenderer;
-
-        if (prefabOverlay == null)
-        {
-            Debug.LogWarning(
-                $"BuilderEntity '{this.PrefabID}' has no overlay " +
-                $"renderer on its Wall.");
-
-            return;
-        }
-
-        GameObject overlayObject =
-            Instantiate(
-                prefabOverlay.gameObject,
-                this.transform);
-
-        overlayObject.name = prefabOverlay.gameObject.name;
-
-        overlayObject.transform.localPosition =
-            prefabOverlay.transform.localPosition;
-
-        overlayObject.transform.localRotation =
-            prefabOverlay.transform.localRotation;
-
-        overlayObject.transform.localScale =
-            prefabOverlay.transform.localScale;
-
-        foreach (MonoBehaviour mb in
-                 overlayObject.GetComponentsInChildren<MonoBehaviour>(true))
-        {
-            mb.enabled = false;
-        }
-
-        this.wallOverlayRenderer =
-            overlayObject.GetComponent<SpriteRenderer>();
-
-        this.wallOverlayRenderer.enabled = true;
-        this.wallOverlayRenderer.sprite = null;
-    }
-
-    private void CopyRuntimeEditableFields(object source)
-    {
-        if (source == null)
-        {
-            return;
-        }
-
-        List<FieldInfo> sourceFields =
-            this.GetAllFields(source.GetType());
-
-        foreach (FieldInfo field in sourceFields)
-        {
-            if (!Attribute.IsDefined(
-                    field,
-                    typeof(RuntimeEditableAttribute)))
+            if (this.SelectionOutlineSkipRoot != null &&
+                outline.transform.IsChildOf(this.SelectionOutlineSkipRoot))
             {
                 continue;
             }
 
-            if (source is Item item &&
-                !item.IsRuntimeFieldVisible(field.Name))
-            {
-                continue;
-            }
-
-            object value =
-                this.CopyIfEntityList(
-                    field,
-                    field.GetValue(source));
-
-            this.runtimeEditableFields[field.Name] =
-                new RuntimeEditableValue(
-                    field,
-                    value);
+            outline.HideSelection();
+            return;
         }
+    }
+
+    /// <summary>
+    /// Gives every builder entity its own list, so entities made from the same
+    /// prefab do not share one list instance with the prefab.
+    /// </summary>
+    /// <param name="field">The field the value belongs to.</param>
+    /// <param name="value">The value read from the source.</param>
+    /// <returns>A copy when the value is a list of entities, otherwise the value.</returns>
+    protected object CopyIfEntityList(FieldInfo field, object value)
+    {
+        if (IsEntityList(field.FieldType) &&
+            value is IList original)
+        {
+            return new List<SaveableEntity>(
+                original.Cast<SaveableEntity>());
+        }
+
+        return value;
+    }
+
+    /// <summary>
+    /// Gets all instance fields of a type and its base types.
+    /// </summary>
+    /// <param name="type">The type whose fields should be retrieved.</param>
+    /// <returns>All instance fields of the type.</returns>
+    protected List<FieldInfo> GetAllFields(Type type)
+    {
+        List<FieldInfo> fields =
+            new List<FieldInfo>();
+
+        while (type != null)
+        {
+            fields.AddRange(
+                type.GetFields(
+                    BindingFlags.Instance |
+                    BindingFlags.Public |
+                    BindingFlags.NonPublic |
+                    BindingFlags.DeclaredOnly));
+
+            type = type.BaseType;
+        }
+
+        return fields;
+    }
+
+    private void Start()
+    {
+        if (this.HasPendingReferences)
+        {
+            this.OnFinishMapLoad();
+        }
+    }
+
+    private void OnEnable()
+    {
+        this.OnBuilderEnable();
+    }
+
+    private void OnDisable()
+    {
+        this.OnBuilderDisable();
+    }
+
+    private void LateUpdate()
+    {
+        this.OnBuilderLateUpdate();
     }
 
     private void CopySaveFields(SaveableEntity source)
@@ -794,45 +629,6 @@ public class BuilderEntity : SaveableEntity
                     field,
                     value);
         }
-    }
-
-    /// <summary>
-    /// Gives every builder entity its own list, so entities made from the same
-    /// prefab do not share one list instance with the prefab.
-    /// </summary>
-    /// <param name="field">The field the value belongs to.</param>
-    /// <param name="value">The value read from the source.</param>
-    /// <returns>A copy when the value is a list of entities, otherwise the value.</returns>
-    private object CopyIfEntityList(FieldInfo field, object value)
-    {
-        if (IsEntityList(field.FieldType) &&
-            value is IList original)
-        {
-            return new List<SaveableEntity>(
-                original.Cast<SaveableEntity>());
-        }
-
-        return value;
-    }
-
-    private List<FieldInfo> GetAllFields(Type type)
-    {
-        List<FieldInfo> fields =
-            new List<FieldInfo>();
-
-        while (type != null)
-        {
-            fields.AddRange(
-                type.GetFields(
-                    BindingFlags.Instance |
-                    BindingFlags.Public |
-                    BindingFlags.NonPublic |
-                    BindingFlags.DeclaredOnly));
-
-            type = type.BaseType;
-        }
-
-        return fields;
     }
 
     private bool IsSourceSaveFieldVisible(FieldInfo field)
@@ -946,506 +742,6 @@ public class BuilderEntity : SaveableEntity
             {
                 mb.enabled = false;
             }
-        }
-    }
-
-    /// <summary>
-    /// Finds the head builder entity that this enemy body consumes.
-    /// </summary>
-    /// <returns>The consumed head, or null when there is none.</returns>
-    private BuilderEntity FindConsumedHead()
-    {
-        foreach (RuntimeEditableValue editable in
-                 this.runtimeEditableFields.Values)
-        {
-            FieldInfo field = editable?.Field;
-
-            if (field == null ||
-                !typeof(EnemyHead).IsAssignableFrom(field.FieldType))
-            {
-                continue;
-            }
-
-            SaveFieldAttribute attribute =
-                field.GetCustomAttribute<SaveFieldAttribute>();
-
-            if (attribute == null ||
-                attribute.ReferenceMode != ReferenceMode.Consuming)
-            {
-                continue;
-            }
-
-            BuilderEntity head = editable.Value as BuilderEntity;
-
-            if (head != null)
-            {
-                return head;
-            }
-        }
-
-        return null;
-    }
-
-    /// <summary>
-    /// Draws the consumed head on the child object at the down anchor
-    /// position, one sorting order above this entity's own sprite, or hides
-    /// it when no head is consumed or this body is consumed itself.
-    /// </summary>
-    private void UpdateHeadRenderer()
-    {
-        if (this.headSpriteRenderer == null)
-        {
-            return;
-        }
-
-        if (this.ConsumedBy != null)
-        {
-            this.headSpriteRenderer.enabled = false;
-            this.HideHeadOutline();
-            this.HideSelectionOutline();
-            return;
-        }
-
-        BuilderEntity head = this.FindConsumedHead();
-
-        SpriteRenderer headSource =
-            head != null
-                ? head.GetComponent<SpriteRenderer>()
-                : null;
-
-        if (headSource == null ||
-            headSource.sprite == null)
-        {
-            this.headSpriteRenderer.enabled = false;
-            this.HideHeadOutline();
-            return;
-        }
-
-        SpriteRenderer bodyRenderer =
-            this.GetComponent<SpriteRenderer>();
-
-        this.headSpriteRenderer.transform.localPosition =
-            this.headDownPosition;
-
-        this.headSpriteRenderer.sprite = headSource.sprite;
-        this.headSpriteRenderer.color = headSource.color;
-
-        if (bodyRenderer != null)
-        {
-            this.headSpriteRenderer.sortingLayerID =
-                bodyRenderer.sortingLayerID;
-
-            this.headSpriteRenderer.sortingOrder =
-                bodyRenderer.sortingOrder + 1;
-        }
-        else
-        {
-            this.headSpriteRenderer.sortingLayerID =
-                headSource.sortingLayerID;
-
-            this.headSpriteRenderer.sortingOrder =
-                headSource.sortingOrder;
-        }
-
-        this.headSpriteRenderer.enabled = true;
-    }
-
-
-    /// <summary>
-    /// Keeps this wall registered in the grid cell it is standing in, and
-    /// updates the sprite of this wall and its neighbours when the cell changes.
-    /// </summary>
-    private void UpdateWallCell()
-    {
-        if (this.ConsumedBy != null)
-        {
-            this.UnregisterWall();
-            return;
-        }
-
-        Vector2Int cell =
-            WallGrid.ToCell(
-                this.transform.position,
-                this.wallCellSize);
-
-        if (this.wallRegistered &&
-            cell == this.wallCell)
-        {
-            return;
-        }
-
-        if (this.wallRegistered)
-        {
-            WallGrid.Builder.Unregister(this.wallCell, this);
-            WallGrid.Builder.RefreshNeighbours(this.wallCell);
-        }
-
-        this.wallCell = cell;
-        this.wallRegistered = true;
-
-        WallGrid.Builder.Register(
-            this.wallCell,
-            this,
-            this.RefreshWallSprite);
-
-        this.RefreshWallSprite();
-
-        WallGrid.Builder.RefreshNeighbours(this.wallCell);
-    }
-
-    /// <summary>
-    /// Picks the overlay sprite and its rotation from the neighbouring walls
-    /// and the chosen orientation.
-    /// </summary>
-    private void RefreshWallSprite()
-    {
-        WallSpriteSet spriteSet = WallSpriteSet.Instance;
-
-        if (!this.wallRegistered ||
-            spriteSet == null ||
-            this.wallOverlayRenderer == null)
-        {
-            return;
-        }
-
-        WallOrientation orientation = this.GetWallOrientation();
-        WallConnections connections = WallGrid.Builder.GetConnections(this.wallCell);
-        WallCorners corners = WallGrid.Builder.GetCorners(this.wallCell);
-
-        if (!spriteSet.TryGetOverlay(
-                connections,
-                corners,
-                orientation,
-                out Sprite sprite,
-                out Quaternion rotation))
-        {
-            this.wallOverlayRenderer.sprite = null;
-            return;
-        }
-
-        this.wallOverlayRenderer.sprite = sprite;
-        this.wallOverlayRenderer.transform.localRotation = rotation;
-        this.ApplyWallBaseRotation(
-            spriteSet,
-            orientation,
-            rotation,
-            connections,
-            corners);
-    }
-
-    /// <summary>
-    /// Rotates the base sprite together with the overlay when the wall prefab
-    /// asks for it. On an outer or inner corner the matching corner sprite is
-    /// used instead of the base sprite, when one is set. Inner corner sprites
-    /// are used directly, without an additional 180-degree rotation. The
-    /// sprite is moved to a child object the first time, so the root transform
-    /// that is saved stays untouched.
-    /// </summary>
-    /// <param name="spriteSet">The sprites that pick the rotations.</param>
-    /// <param name="orientation">The orientation chosen for this wall.</param>
-    /// <param name="overlayRotation">The rotation that was chosen for the overlay.</param>
-    /// <param name="connections">The sides that connect to another wall.</param>
-    /// <param name="corners">The diagonals that contain a wall.</param>
-    private void ApplyWallBaseRotation(
-        WallSpriteSet spriteSet,
-        WallOrientation orientation,
-        Quaternion overlayRotation,
-        WallConnections connections,
-        WallCorners corners)
-    {
-        if (!this.rotateWallBase)
-        {
-            return;
-        }
-
-        SpriteRenderer rootRenderer =
-            this.GetComponent<SpriteRenderer>();
-
-        if (rootRenderer == null)
-        {
-            return;
-        }
-
-        if (this.wallBaseRenderer == null)
-        {
-            GameObject baseObject = new GameObject("WallBase");
-            baseObject.transform.SetParent(this.transform, false);
-
-            this.wallBaseRenderer =
-                baseObject.AddComponent<SpriteRenderer>();
-
-            this.wallBaseSprite = rootRenderer.sprite;
-            this.wallBaseRenderer.color = rootRenderer.color;
-            this.wallBaseRenderer.sortingLayerID = rootRenderer.sortingLayerID;
-            this.wallBaseRenderer.sortingOrder = rootRenderer.sortingOrder;
-
-            rootRenderer.enabled = false;
-        }
-
-        Quaternion rotation = overlayRotation;
-        Sprite chosenSprite = this.wallBaseSprite;
-
-        if (spriteSet.TryGetCornerRotation(
-                connections,
-                corners,
-                orientation,
-                out WallCornerKind kind,
-                out Quaternion cornerRotation))
-        {
-            rotation = cornerRotation;
-
-            if (kind == WallCornerKind.Outer &&
-                this.wallCornerSprite != null)
-            {
-                chosenSprite = this.wallCornerSprite;
-            }
-            else if (kind == WallCornerKind.Inner &&
-                     this.wallInnerCornerSprite != null)
-            {
-                chosenSprite = this.wallInnerCornerSprite;
-            }
-        }
-
-        this.wallBaseRenderer.sprite = chosenSprite;
-
-        Vector3 center =
-            this.wallBaseRenderer.sprite != null
-            ? this.wallBaseRenderer.sprite.bounds.center
-            : Vector3.zero;
-
-        this.wallBaseRenderer.transform.localRotation = rotation;
-        this.wallBaseRenderer.transform.localPosition = center - (rotation * center);
-    }
-
-    /// <summary>
-    /// Gets the orientation the player chose for this wall.
-    /// </summary>
-    /// <returns>The chosen orientation, or Down when none is set.</returns>
-    private WallOrientation GetWallOrientation()
-    {
-        object value =
-            this.GetRuntimeEditableValue(Wall.OrientationFieldName);
-
-        return value is WallOrientation orientation
-            ? orientation
-            : WallOrientation.Down;
-    }
-
-    /// <summary>
-    /// Gets the orientation the player chose for this door.
-    /// </summary>
-    /// <returns>The chosen orientation, or Up when none is set.</returns>
-    private WallOrientation GetDoorOrientation()
-    {
-        object value =
-            this.GetRuntimeEditableValue(Door.OrientationFieldName);
-
-        return value is WallOrientation orientation
-            ? orientation
-            : WallOrientation.Up;
-    }
-
-    /// <summary>
-    /// Updates the door preview for the chosen orientation and key setting.
-    /// </summary>
-    private void RefreshDoorVisual()
-    {
-        if (this.doorSource == null)
-        {
-            return;
-        }
-
-        SpriteRenderer renderer = this.GetComponent<SpriteRenderer>();
-
-        if (renderer == null)
-        {
-            return;
-        }
-
-        bool requiresKey = true;
-
-        object keyValue =
-            this.GetRuntimeEditableValue(
-                UnlockableEntity.RequiresKeyFieldName);
-
-        if (keyValue is bool needsKey)
-        {
-            requiresKey = needsKey;
-        }
-
-        Sprite sprite =
-            this.doorSource.GetPreviewSprite(
-                this.GetDoorOrientation(),
-                requiresKey);
-
-        if (sprite != null)
-        {
-            renderer.sprite = sprite;
-        }
-    }
-
-    /// <summary>
-    /// Updates the chest preview for the key setting and the puzzle elements
-    /// that trigger this chest.
-    /// </summary>
-    private void RefreshChestVisual()
-    {
-        if (this.chestSource == null)
-        {
-            return;
-        }
-
-        SpriteRenderer renderer = this.GetComponent<SpriteRenderer>();
-
-        if (renderer == null)
-        {
-            return;
-        }
-
-        bool requiresKey = true;
-
-        object keyValue =
-            this.GetRuntimeEditableValue(
-                UnlockableEntity.RequiresKeyFieldName);
-
-        if (keyValue is bool needsKey)
-        {
-            requiresKey = needsKey;
-        }
-
-        bool wired =
-            !requiresKey &&
-            this.IsTriggeredByPuzzleElement();
-
-        Sprite sprite =
-            this.chestSource.GetPreviewSprite(
-                requiresKey,
-                wired);
-
-        if (sprite != null &&
-            renderer.sprite != sprite)
-        {
-            renderer.sprite = sprite;
-        }
-    }
-
-    /// <summary>
-    /// Finds out whether any puzzle element in the builder triggers this chest.
-    /// </summary>
-    /// <returns>True when a puzzle element triggers this chest.</returns>
-    private bool IsTriggeredByPuzzleElement()
-    {
-        foreach (BuilderEntity entity in BuilderRegistry.GetAll())
-        {
-            if (entity != null && entity.Triggers(this))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private void OnEnable()
-    {
-        if (this.isWall)
-        {
-            this.UpdateWallCell();
-        }
-    }
-
-    private void UnregisterWall()
-    {
-        if (!this.wallRegistered)
-        {
-            return;
-        }
-
-        WallGrid.Builder.Unregister(this.wallCell, this);
-        WallGrid.Builder.RefreshNeighbours(this.wallCell);
-        this.wallRegistered = false;
-    }
-
-    private void Start()
-    {
-        if (this.HasPendingReferences)
-        {
-            this.OnFinishMapLoad();
-        }
-    }
-
-    private void LateUpdate()
-    {
-        if (this.isEnemyBody)
-        {
-            this.UpdateHeadRenderer();
-        }
-
-        if (this.isWall)
-        {
-            this.UpdateWallCell();
-        }
-
-        if (this.isChest)
-        {
-            this.RefreshChestVisual();
-        }
-    }
-
-    /// <inheritdoc/>
-    protected override void OnDestroy()
-    {
-        base.OnDestroy();
-
-        if (this.isEnemyBody)
-        {
-            BuilderEntity head = this.FindConsumedHead();
-
-            if (head != null)
-            {
-                Destroy(head.gameObject);
-            }
-        }
-
-        if (this.wallRegistered)
-        {
-            WallGrid.Builder.Unregister(this.wallCell, this);
-            WallGrid.Builder.RefreshNeighbours(this.wallCell);
-        }
-
-        BuilderRegistry.Unregister(this);
-    }
-
-    private void HideHeadOutline()
-    {
-        EntitySelectionOutline outline =
-            this.headSpriteRenderer
-                .GetComponentInChildren<EntitySelectionOutline>(true);
-
-        if (outline != null)
-        {
-            outline.HideSelection();
-        }
-    }
-
-    private void OnDisable()
-    {
-        this.UnregisterWall();
-    }
-
-    private void HideSelectionOutline()
-    {
-        foreach (EntitySelectionOutline outline in
-                 this.GetComponentsInChildren<EntitySelectionOutline>(true))
-        {
-            if (this.headSpriteRenderer != null &&
-                outline.transform.IsChildOf(this.headSpriteRenderer.transform))
-            {
-                continue;
-            }
-
-            outline.HideSelection();
-            return;
         }
     }
 }

@@ -185,20 +185,10 @@ public class ReferenceButton : MonoBehaviour
         SaveableEntity head = null;
         Vector3 headDownPosition = Vector3.zero;
 
-        if (entity is BuilderEntity builderEntity)
+        if (entity is BuilderEnemyEntity enemyEntity)
         {
-            head = builderEntity.GetConsumedHead();
-
-            FieldInfo positionField =
-                typeof(BuilderEntity).GetField(
-                    "headDownPosition",
-                    BindingFlags.NonPublic | BindingFlags.Instance);
-
-            if (positionField != null)
-            {
-                headDownPosition =
-                    (Vector3)positionField.GetValue(builderEntity);
-            }
+            head = enemyEntity.GetConsumedHead();
+            headDownPosition = enemyEntity.HeadDownPosition;
         }
         else if (entity is EnemyBody)
         {
@@ -384,18 +374,9 @@ public class ReferenceButton : MonoBehaviour
         {
             overlayRenderer = wall.OverlayRenderer;
         }
-        else if (entity is BuilderEntity)
+        else if (entity is BuilderWallEntity wallEntity)
         {
-            FieldInfo overlayField =
-                entity.GetType().GetField(
-                    "wallOverlayRenderer",
-                    BindingFlags.NonPublic | BindingFlags.Instance);
-
-            if (overlayField != null)
-            {
-                overlayRenderer =
-                    overlayField.GetValue(entity) as SpriteRenderer;
-            }
+            overlayRenderer = wallEntity.OverlayRenderer;
         }
 
         if (overlayRenderer == null || overlayRenderer.sprite == null)

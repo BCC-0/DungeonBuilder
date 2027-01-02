@@ -188,6 +188,11 @@ public abstract class EnemyBody : StatusEffectEntity, IDamageable
     public string DisplayName => this.displayName;
 
     /// <summary>
+    /// Gets the local position of the head when the body faces down.
+    /// </summary>
+    public Vector3 HeadDownPosition => this.headDownPosition;
+
+    /// <summary>
     /// Gets the team of this enemy.
     /// </summary>
     public override Team Team => Team.Enemy;

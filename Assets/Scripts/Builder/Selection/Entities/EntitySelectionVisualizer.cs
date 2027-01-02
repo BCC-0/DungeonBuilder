@@ -45,13 +45,13 @@ public class EntitySelectionVisualizer : MonoBehaviour
             this.SetEntityOutline(visualizedEntity, true);
             this.highlightedEntities.Add(visualizedEntity);
 
-            if (visualizedEntity is BuilderEntity builderEntity)
+            if (visualizedEntity is BuilderEnemyEntity enemyEntity)
             {
-                BuilderEntity head = builderEntity.GetConsumedHead();
+                BuilderEntity head = enemyEntity.GetConsumedHead();
 
                 if (head != null)
                 {
-                    this.SetHeadOutline(builderEntity, head, true);
+                    this.SetHeadOutline(enemyEntity, head, true);
                 }
             }
         }
@@ -71,7 +71,7 @@ public class EntitySelectionVisualizer : MonoBehaviour
 
             this.SetEntityOutline(entity, false);
 
-            if (entity is BuilderEntity body)
+            if (entity is BuilderEnemyEntity body)
             {
                 this.HideHeadOutlines(body);
             }
@@ -131,7 +131,7 @@ public class EntitySelectionVisualizer : MonoBehaviour
     /// <param name="body">The enemy body displaying the head.</param>
     /// <param name="head">The consumed head.</param>
     /// <param name="enabled">Whether the outline should be visible.</param>
-    private void SetHeadOutline(BuilderEntity body, BuilderEntity head, bool enabled)
+    private void SetHeadOutline(BuilderEnemyEntity body, BuilderEntity head, bool enabled)
     {
         Transform headRenderer = body.transform.Find("HeadRenderer");
 
@@ -187,7 +187,7 @@ public class EntitySelectionVisualizer : MonoBehaviour
         return representative != null ? representative : current;
     }
 
-    private void HideHeadOutlines(BuilderEntity body)
+    private void HideHeadOutlines(BuilderEnemyEntity body)
     {
         Transform headRenderer = body.transform.Find("HeadRenderer");
 

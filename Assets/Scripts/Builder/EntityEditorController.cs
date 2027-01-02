@@ -146,7 +146,8 @@ public class EntityEditorController : EditorControllerBase
         go.transform.position = snappedPos;
         go.transform.SetParent(this.entityParent);
 
-        BuilderEntity builder = go.AddComponent<BuilderEntity>();
+        BuilderEntity builder =
+            BuilderEntityFactory.AddTo(go, identity.PrefabID);
         builder.Initialize(identity.PrefabID);
 
         if (MapEditorManager.Instance != null)

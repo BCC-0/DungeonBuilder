@@ -469,7 +469,7 @@ public class InventoryController : MonoBehaviour
 
         for (int i = 0; i < this.itemSlots.Length; i++)
         {
-            if (this.itemSlots[i].Item == item)
+            if (IsSameItem(this.itemSlots[i].Item, item))
             {
                 this.SelectSlot(i);
                 this.SelectBrushAfterPick();
@@ -498,6 +498,29 @@ public class InventoryController : MonoBehaviour
         this.SelectSlot(targetIndex);
 
         this.SelectBrushAfterPick();
+    }
+
+    /// <summary>
+    /// Checks whether two inventory items stand for the same prefab or tile.
+    /// Items can be recreated with a different object reference, so the
+    /// reference itself is not enough.
+    /// </summary>
+    /// <param name="first">The first item to compare.</param>
+    /// <param name="second">The second item to compare.</param>
+    /// <returns>True when both items stand for the same prefab or tile.</returns>
+    private static bool IsSameItem(InventoryItem first, InventoryItem second)
+    {
+        if (first == null || second == null)
+        {
+            return false;
+        }
+
+        if (first.Prefab != null || second.Prefab != null)
+        {
+            return first.Prefab == second.Prefab;
+        }
+
+        return first.Tile == second.Tile;
     }
 
     /// <summary>
