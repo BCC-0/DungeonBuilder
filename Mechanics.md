@@ -15,10 +15,10 @@ Connections link an input to another object.
 
 - The player interacts with the object in the cell in front.
 - On keyboard, the interact key is Space. On touch, double tap interacts.
-- A switch, a button and a locked unlockable door that needs a key can be interacted with.
+- A switch, a button and a locked unlockable (door or chest) that needs a key can be interacted with.
 - A switch and a button are always ready to interact with. A locked door is ready when the player carries a key.
 - The object in front is highlighted while it is ready to interact with.
-- Interacting with a locked door uses a key like the key tool does: it unlocks the door and consumes the key.
+- Interacting with a locked door or chest uses a key like the key tool does: it unlocks the object and consumes the key.
 
 ### Puzzle elements
 
@@ -32,7 +32,7 @@ Connections link an input to another object.
 
 ### Keys and doors
 
-- An unlockable is an object that a key or a puzzle element can unlock. Doors are unlockables.
+- An unlockable is an object that a key or a puzzle element can unlock. Doors and chests are unlockables.
 - Every unlockable has a Needs Key property. When it is on, a key can unlock the object. When it is off, only puzzle elements can unlock it.
 - An unlockable that needs a key shows its locked sprite until it is unlocked.
 - A door is an entity placed like a wall prefab. It does not connect to walls and never changes its orientation on its own.
@@ -42,6 +42,11 @@ Connections link an input to another object.
 - A key is a tool. Using a key while facing an unlockable that needs a key unlocks the object. Any simple key unlocks any unlockable that needs a key. The key is consumed when it unlocks an object.
 - An unlockable that does not need a key ignores the key. Puzzle elements choose unlockables as their triggered objects and unlock them. Puzzle elements hold the references, so one unlockable can be triggered by several puzzle elements.
 - A door opened with a key lets the player and enemies pass and stays open. A door opened by a puzzle element closes again when its trigger ends. An open door does not block enemy sight. Items can never pass through a door, also when it is open.
+- A chest is an unlockable placed like an entity. It has 4 sprites: no lock, lock, wired and open.
+- A chest that needs a key shows the lock sprite and opens with a key.
+- A chest that does not need a key shows the wired sprite while a puzzle element triggers it, and only that trigger opens it. When no puzzle element triggers it, it shows the no lock sprite and the player opens it by interacting.
+- In the builder, a chest shows the lock sprite when it needs a key, the wired sprite when a puzzle element triggers it, and the no lock sprite otherwise.
+- A chest drops its items the first time it opens. After that it shows the open sprite, cannot be closed and does nothing else.
 
 ## Traps
 

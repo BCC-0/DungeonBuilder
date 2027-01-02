@@ -28,6 +28,11 @@ public class BuilderEntity : SaveableEntity
     private bool isDoor;
     private Door doorSource;
 
+    private bool isChest;
+    private Chest chestSource;
+
+    private bool isPuzzleElement;
+
     private bool isWall;
     private SpriteRenderer wallOverlayRenderer;
     private float wallCellSize = 1f;
@@ -93,6 +98,11 @@ public class BuilderEntity : SaveableEntity
         if (this.isDoor)
         {
             this.RefreshDoorVisual();
+        }
+
+        if (this.isChest)
+        {
+            this.RefreshChestVisual();
         }
     }
 
@@ -374,6 +384,27 @@ public class BuilderEntity : SaveableEntity
     }
 
     /// <summary>
+    /// Checks whether this builder entity is a puzzle element that triggers the
+    /// given entity.
+    /// </summary>
+    /// <param name="target">The entity to check.</param>
+    /// <returns>True when this builder entity triggers the target.</returns>
+    public bool Triggers(SaveableEntity target)
+    {
+        if (!this.isPuzzleElement || target == null)
+        {
+            return false;
+        }
+
+        object value =
+            this.GetRuntimeEditableValue(
+                PuzzleElement.TriggeredObjectsFieldName);
+
+        return value is IList targets &&
+               targets.Contains(target);
+    }
+
+    /// <summary>
     /// Registers this builder entity and disables the entities behaviour.
     /// </summary>
     protected override void Awake()
@@ -554,6 +585,17 @@ public class BuilderEntity : SaveableEntity
         {
             this.isDoor = true;
             this.doorSource = door;
+        }
+
+        if (source is Chest chest)
+        {
+            this.isChest = true;
+            this.chestSource = chest;
+        }
+
+        if (source is PuzzleElement)
+        {
+            this.isPuzzleElement = true;
         }
 
         if (source is ItemObject itemSource)
@@ -1242,6 +1284,68 @@ public class BuilderEntity : SaveableEntity
         }
     }
 
+    /// <summary>
+    /// Updates the chest preview for the key setting and the puzzle elements
+    /// that trigger this chest.
+    /// </summary>
+    private void RefreshChestVisual()
+    {
+        if (this.chestSource == null)
+        {
+            return;
+        }
+
+        SpriteRenderer renderer = this.GetComponent<SpriteRenderer>();
+
+        if (renderer == null)
+        {
+            return;
+        }
+
+        bool requiresKey = true;
+
+        object keyValue =
+            this.GetRuntimeEditableValue(
+                UnlockableEntity.RequiresKeyFieldName);
+
+        if (keyValue is bool needsKey)
+        {
+            requiresKey = needsKey;
+        }
+
+        bool wired =
+            !requiresKey &&
+            this.IsTriggeredByPuzzleElement();
+
+        Sprite sprite =
+            this.chestSource.GetPreviewSprite(
+                requiresKey,
+                wired);
+
+        if (sprite != null &&
+            renderer.sprite != sprite)
+        {
+            renderer.sprite = sprite;
+        }
+    }
+
+    /// <summary>
+    /// Finds out whether any puzzle element in the builder triggers this chest.
+    /// </summary>
+    /// <returns>True when a puzzle element triggers this chest.</returns>
+    private bool IsTriggeredByPuzzleElement()
+    {
+        foreach (BuilderEntity entity in BuilderRegistry.GetAll())
+        {
+            if (entity != null && entity.Triggers(this))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     private void OnEnable()
     {
         if (this.isWall)
@@ -1280,6 +1384,11 @@ public class BuilderEntity : SaveableEntity
         if (this.isWall)
         {
             this.UpdateWallCell();
+        }
+
+        if (this.isChest)
+        {
+            this.RefreshChestVisual();
         }
     }
 

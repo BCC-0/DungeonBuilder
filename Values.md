@@ -54,7 +54,7 @@ Deviations from the shared rules:
 | slow amount | RamBody | I | V | I | Level of the Movement Speed Down effect. |
 | slow time (s) | RamBody | 0 | 300 | 5 | 0 lasts until removed. |
 | orientation | Wall, Door | Up (0) | Left (3) | Up | Values: Up, Right, Down, Left. Chosen in the builder. |
-| needs key | UnlockableEntity | Off | On | On | Boolean. When off, only puzzle elements unlock the object. |
+| needs key | UnlockableEntity | Off | On | On | Boolean. When off, only puzzle elements unlock the object, or the player interacts with a chest without a lock. |
 | press duration (s) | PuzzleButton | 0 | 300 | 5 | 0 stays pressed forever. |
 | trigger duration (s) | Target | 0 | 300 | 5 | 0 stays triggered forever. |
 
@@ -77,7 +77,7 @@ CowBody, PigBody and DogBody have no fields of their own. They use the EnemyBody
 | --- | --- | --- | --- | --- | --- |
 | head | EnemyBody | Consuming | 1 | 1 | Required. The playtest check blocks when the head is missing. |
 | triggered objects | PuzzleElement | Shared | 0 | Unlimited | Optional. Entities this element triggers. |
-| drops | DropSourceEntity | Consuming | 0 | Unlimited | Optional. Item objects that drop when the entity dies or opens. Shown right after the head on an enemy. |
+| drops | SaveableEntity (enemies, chests) | Consuming | 0 | Unlimited | Optional. Item objects that drop when the entity dies or opens. Shown right after the head on an enemy. Hidden on the player and on doors. |
 
 The SaveField reference defaults are mode Consuming, 1 minimum reference and 1 maximum reference.
 
@@ -150,6 +150,6 @@ These values are fixed in the code or the prefabs. The builder cannot change the
 | Fall animation timeout | 5 s default, in the Inspector | CrawlerPlayerHandler |
 | Death drop gravity | 12 | ItemDropMotion |
 | Death drop horizontal drift factor | 0.35 | ItemDropMotion |
-| Death drop bounce force | 3 to 5 default, 0 or more in the Inspector | DropSourceEntity prefabs |
-| Death drop allowed angle | 0 to 360 degrees default, in the Inspector | DropSourceEntity prefabs |
-| Death drop tile probe radius | 0.3 | DropSourceEntity |
+| Death drop bounce force | 3 to 5 default, 0 or more in the Inspector | Drop objects (enemies, chests) |
+| Death drop allowed angle | 0 to 360 degrees default, in the Inspector | Drop objects (enemies, chests) |
+| Death drop tile probe radius | 0.3 | ItemDropSpawner |

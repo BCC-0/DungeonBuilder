@@ -48,7 +48,7 @@ public abstract class UnlockableEntity : TriggerableEntity, IInteractable
     /// </summary>
     /// <param name="player">The player that wants to interact.</param>
     /// <returns>True when the player can unlock this object.</returns>
-    public bool CanInteract(CrawlerPlayerHandler player)
+    public virtual bool CanInteract(CrawlerPlayerHandler player)
     {
         if (player == null || !this.IsLocked)
         {
@@ -64,7 +64,7 @@ public abstract class UnlockableEntity : TriggerableEntity, IInteractable
     /// Unlocks this object with a key from the player's inventory.
     /// </summary>
     /// <param name="player">The player that interacts.</param>
-    public void Interact(CrawlerPlayerHandler player)
+    public virtual void Interact(CrawlerPlayerHandler player)
     {
         if (!this.CanInteract(player))
         {
